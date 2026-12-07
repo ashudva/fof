@@ -75,10 +75,7 @@
 
     function chainCard(chain, weekId) {
       const flow = chain.steps.map((step, i) => `<li class="step${i === 0 ? " trigger" : ""}">${dirHtml(step.dir)}<span class="step-label">${inlineMath(step.label)}</span><span class="step-concept">${conceptLink(step.id, weekId)}</span></li>`).join("");
-      // Step 1 can carry a formula or a reason too (for example how the trigger is measured), so show it when present.
-      const first = chain.steps[0];
-      const why = (first.via || first.why ? `<li><span class="why-step">1</span>${first.via ? `<span class="math-inline" data-latex-inline="${escapeHtml(first.via)}"></span>` : ""}${first.why ? ` <span>${inlineMath(first.why)}</span>` : ""}</li>` : "")
-        + chain.steps.slice(1).map((step, i) => (step.via || step.why) ? `<li><span class="why-step">${i + 1} &rarr; ${i + 2}</span>${step.via ? `<span class="math-inline" data-latex-inline="${escapeHtml(step.via)}"></span>` : ""}${step.why ? ` <span>${inlineMath(step.why)}</span>` : ""}</li>` : "").join("");
+      const why = chain.steps.slice(1).map((step, i) => (step.via || step.why) ? `<li><span class="why-step">${i + 1} &rarr; ${i + 2}</span>${step.via ? `<span class="math-inline" data-latex-inline="${escapeHtml(step.via)}"></span>` : ""}${step.why ? ` <span>${inlineMath(step.why)}</span>` : ""}</li>` : "").join("");
       const exam = chain.exam ? `<details class="exam"><summary><span class="exam-kind">${chain.exam.kind === "numerical" ? "Numerical" : "Theory"}</span> ${inlineMath(chain.exam.q)}</summary><p>${inlineMath(chain.exam.a)}</p></details>` : "";
       return `<article class="chain" id="${chain.id}">
         <h4>${inlineMath(chain.title)}</h4>
@@ -335,8 +332,9 @@
       const course = chains.filter((chain) => chain.week === "course");
       const groups = topics.map((topic, i) => `<details class="quick-card full chain-topic"${i === 0 ? " open" : ""}><summary><h3>${escapeHtml(topic)} <span class="count">${chains.filter((chain) => (chain.topic || "Other") === topic).length} chains</span></h3></summary><ul class="chain-lines">${chains.filter((chain) => (chain.topic || "Other") === topic).map((chain) => chainLine(chain).replace("</a>", `</a> <span class="week-chip">${chain.week === "course" ? "Course" : chain.week.replace("week-", "Week ")}</span>`)).join("")}</ul></details>`).join("");
       section.innerHTML = `<header class="week-header"><div class="week-number"><span>All</span><strong>&harr;</strong></div><div><p class="eyebrow">Course-wide</p><h2 id="connectionsTitle">What changes if</h2><p class="overview">Cause-and-effect chains: when one value changes, which other values change, and in which direction. These are the links that exam questions test. Open a topic, then select a chain to see its steps, formulas, and exam question. ${built.length < 13 ? `Built so far: ${built.map((id) => id.replace("week-", "Week ")).join(", ")}.` : ""}</p></div></header>
-        <div class="quick-sheet chain-index">${groups || "<p>No chains yet.</p>"}</div>
-        ${course.length ? `<section class="chains"><h3>Chains across the course</h3>${course.map((chain) => chainCard(chain, null)).join("")}</section>` : ""}`;
+        ${course.length ? `<section class="chains"><h3>Chains across the course</h3><p class="chains-intro">The big chains that join several weeks. Start your revision here.</p>${course.map((chain) => chainCard(chain, null)).join("")}</section>` : ""}
+        <h3 class="chain-index-title">All chains by topic</h3>
+        <div class="quick-sheet chain-index">${groups || "<p>No chains yet.</p>"}</div>`;
     }
 
     setMode(localStorage.getItem(modeKey) || "detailed", false);

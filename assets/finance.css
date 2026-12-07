@@ -230,6 +230,7 @@ svg.fin-chart .grid .domain { display: none; }
 .mini-step { display: inline-flex; flex-wrap: wrap; gap: .5ch; align-items: baseline; }
 .mini-arrow { color: var(--ink-subtle); }
 .chain-index { margin-top: var(--s4); }
+.chain-index-title { margin: var(--s6) 0 0; }
 .chain-topic summary { cursor: pointer; list-style-position: inside; }
 .chain-topic summary h3 { display: inline; }
 .chain-topic .count { margin-left: var(--s2); color: var(--ink-subtle); font-size: var(--wb-font-body-size-small); font-weight: normal; }
