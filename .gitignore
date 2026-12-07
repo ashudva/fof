@@ -1,0 +1,21 @@
+.DS_Store
+
+# Working files: reviews, QA screenshots, catalogs. The page does not need them.
+_work/
+
+# Archives and course source files. The page does not need them.
+*.zip
+*.tgz
+*.tar
+*.tar.gz
+*.gz
+*.7z
+*.rar
+*.pdf
+*.vtt
+*.srt
+*.mp4
+*.mov
+*.docx
+*.pptx
+*.xlsx
