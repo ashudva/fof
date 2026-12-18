@@ -101,7 +101,56 @@
       return `<div class="block connects"><div class="label">What if</div>${rows ? `<ul>${rows}</ul>` : ""}${section.connectsNote ? `<p class="rel-note">${inlineMath(section.connectsNote)}</p>` : ""}</div>`;
     }
 
+    const exampleHtml = (ex) => `<div class="block example"><div class="label">Example</div><h5>${inlineMath(ex.title)}</h5>${ex.given ? `<p class="given"><b>Given:</b> ${inlineMath(ex.given)}</p>` : ""}<ol>${ex.steps.map((s) => `<li>${inlineMath(s)}</li>`).join("")}</ol>${ex.result ? `<div class="result">${inlineMath(ex.result)}</div>` : ""}</div>`;
+
+    // Schema v2: a section has a takeaway and free blocks in any order. See _work/schema.md section 3.
+    function miniChainHtml(block, weekId) {
+      const flow = block.steps.map((step, i) => `<li class="step${i === 0 ? " trigger" : ""}">${dirHtml(step.dir)}<span class="step-label">${inlineMath(step.label)}</span>${step.id ? `<span class="step-concept">${conceptLink(step.id, weekId)}</span>` : ""}</li>`).join("");
+      const why = block.steps.slice(1).map((step, i) => (step.via || step.why) ? `<li><span class="why-step">${i + 1} &rarr; ${i + 2}</span>${step.via ? `<span class="math-inline" data-latex-inline="${escapeHtml(step.via)}"></span>` : ""}${step.why ? ` <span>${inlineMath(step.why)}</span>` : ""}</li>` : "").join("");
+      return `<div class="block blk-chain">${block.label ? `<div class="label">${escapeHtml(block.label)}</div>` : ""}<ol class="chain-flow">${flow}</ol>${why ? `<ol class="chain-why">${why}</ol>` : ""}</div>`;
+    }
+    function blockHtml(block, weekId) {
+      const label = block.label ? `<div class="label">${escapeHtml(block.label)}</div>` : "";
+      const list = (items, ordered) => `<${ordered ? "ol" : "ul"}>${items.map((item) => `<li>${inlineMath(item)}</li>`).join("")}</${ordered ? "ol" : "ul"}>`;
+      switch (block.type) {
+        case "text": return `<div class="block blk-text">${label}${rich(block.text)}</div>`;
+        case "list": return `<div class="block blk-list">${label}${list(block.items, block.ordered)}${block.hook ? `<p class="hook"><b>Memory hook:</b> ${inlineMath(block.hook)}</p>` : ""}</div>`;
+        case "steps": return `<div class="block blk-steps">${label || '<div class="label">Steps</div>'}${list(block.items, true)}</div>`;
+        case "compare": return `<div class="block blk-compare">${label}${tableHtml(block)}</div>`;
+        case "chain": return miniChainHtml(block, weekId);
+        case "formula": return `<div class="block"><div class="label">${escapeHtml(block.label || "Formula")}</div>${block.items.map(formulaHtml).join("")}</div>`;
+        case "example": return exampleHtml(block);
+        case "visual": return visualHtml(block);
+        case "mistakes": return `<div class="block pitfalls"><div class="label">${escapeHtml(block.label || "Common mistakes")}</div>${rich(block.items)}</div>`;
+        default: return "";
+      }
+    }
+    function sectionV2Html(week, weekId, section) {
+      const chips = section.conceptIds.map((id) => `<a class="chip ${catalog.concepts[id]?.core ? "core" : ""}" href="#${id}" title="${escapeHtml(catalog.concepts[id]?.gist || "")}">${escapeHtml(conceptName(id))}${catalog.concepts[id]?.core ? " \u00B7 core" : ""}</a>`).join("");
+      const builds = section.builds ? `<p class="builds"><span class="builds-label">Builds on</span> <a href="#${section.builds.id}" data-concept-link="${section.builds.id}">${escapeHtml(conceptName(section.builds.id))}</a>${ownerWeek(section.builds.id) && ownerWeek(section.builds.id) !== weekId ? ` <span class="week-chip">${ownerWeek(section.builds.id).replace("week-", "Week ")}</span>` : ""}. ${inlineMath(section.builds.text)}</p>` : "";
+      const background = section.background ? `<details class="background"><summary>Background</summary>${rich(section.background)}</details>` : "";
+      return `<section class="concept v2" id="${section.id}" data-concepts="${section.conceptIds.join(" ")}" data-modes="detailed">
+        <div class="concept-head"><h3>${inlineMath(section.heading)}</h3><div class="chips">${chips}</div></div>
+        <p class="takeaway">${inlineMath(section.takeaway)}</p>
+        ${builds}
+        ${section.blocks.map((block) => blockHtml(block, weekId)).join("")}
+        ${background}
+        ${whatIfHtml(week, weekId, section)}
+      </section>`;
+    }
+    function bigIdeasHtml(week) {
+      if (!week.bigIdeas?.length) return week.bigIdea ? `<div class="big-idea"><b>Big idea</b>${inlineMath(week.bigIdea)}</div>` : "";
+      const headingOf = (id) => week.detailed.sections.find((s) => s.id === id)?.heading || id;
+      return `<div class="big-idea big-ideas"><b>Big ideas of the week</b><ol>${week.bigIdeas.map((idea) => `<li>${inlineMath(idea.text)}${idea.sections?.length ? `<span class="idea-links">${idea.sections.map((id) => `<a href="#${id}">${inlineMath(headingOf(id))}</a>`).join("")}</span>` : ""}</li>`).join("")}</ol></div>`;
+    }
+    function storylineHtml(week) {
+      if (!week.storyline?.length) return "";
+      const headingOf = (id) => week.detailed.sections.find((s) => s.id === id)?.heading || id;
+      return `<section class="storyline"><h3>How the sections connect</h3><ol>${week.storyline.map((step) => `<li><a href="#${step.section}">${inlineMath(headingOf(step.section))}</a><span>${inlineMath(step.text)}</span></li>`).join("")}</ol></section>`;
+    }
+
     function sectionHtml(week, weekId, section) {
+      if (section.blocks) return sectionV2Html(week, weekId, section);
       const chips = section.conceptIds.map((id) => `<a class="chip ${catalog.concepts[id]?.core ? "core" : ""}" href="#${id}" title="${escapeHtml(catalog.concepts[id]?.gist || "")}">${escapeHtml(conceptName(id))}${catalog.concepts[id]?.core ? " · core" : ""}</a>`).join("");
       const body = section.body || {};
       const example = section.example ? `<div class="block example"><div class="label">Example</div><h5>${inlineMath(section.example.title)}</h5>${section.example.given ? `<p class="given"><b>Given:</b> ${inlineMath(section.example.given)}</p>` : ""}<ol>${section.example.steps.map((s) => `<li>${inlineMath(s)}</li>`).join("")}</ol>${section.example.result ? `<div class="result">${inlineMath(section.example.result)}</div>` : ""}</div>` : "";
@@ -124,7 +173,8 @@
     function quickHtml(week, weekId) {
       const q = week.quick;
       return `<div class="quick-sheet" data-modes="quick">
-        <section class="quick-card"><h3>Key ideas</h3>${rich(q.keyIdeas)}</section>
+        ${week.bigIdeas?.length ? `<section class="quick-card full"><h3>Big ideas</h3>${rich(week.bigIdeas.map((idea) => idea.text))}</section>` : ""}
+        ${q.keyIdeas?.length ? `<section class="quick-card"><h3>${week.bigIdeas?.length ? "Remember" : "Key ideas"}</h3>${rich(q.keyIdeas)}</section>` : ""}
         <section class="quick-card"><h3>Formulas</h3><div class="quick-formulas">${q.formulas.map(formulaHtml).join("")}</div></section>
         <section class="quick-card traps"><h3>Traps</h3>${rich(q.traps)}</section>
         ${weekChains(weekId).length ? `<section class="quick-card full"><h3>What changes if</h3><ul class="chain-lines">${weekChains(weekId).map(chainLine).join("")}</ul></section>` : ""}
@@ -141,8 +191,9 @@
           <div><p class="eyebrow">${escapeHtml(week.module || "")}</p><h2>${escapeHtml(week.title)}</h2><p class="overview">${inlineMath(week.overview || "")}</p></div>
           <label class="done-toggle"><input type="checkbox" data-complete="${weekId}"> Studied</label>
         </header>
-        ${week.bigIdea ? `<div class="big-idea"><b>Big idea</b>${inlineMath(week.bigIdea)}</div>` : ""}
+        ${week.bigIdeas ? "" : bigIdeasHtml(week)}
         ${week.detailed.sections.map((section) => sectionHtml(week, weekId, section)).join("")}
+        ${week.bigIdeas ? `<section class="together" data-modes="detailed"><h3>Putting the week together</h3>${storylineHtml(week)}${bigIdeasHtml(week)}</section>` : ""}
         ${weekChains(weekId).length ? `<section class="chains" data-modes="detailed"><h3>What changes if</h3><p class="chains-intro">Each chain starts with one change and follows it step by step. The formula under each step shows why it moves. Each chain ends with an exam-style question.</p>${weekChains(weekId).map((chain) => chainCard(chain, weekId)).join("")}</section>` : ""}
         ${quickHtml(week, weekId)}
       </article>`;
@@ -316,6 +367,7 @@
     }
     searchInput.addEventListener("input", runSearch);
     document.getElementById("printButton").addEventListener("click", () => window.print());
+    window.addEventListener("beforeprint", () => document.querySelectorAll("details.background").forEach((node) => { node.open = true; }));
     document.getElementById("menuButton").addEventListener("click", () => sidebar.classList.toggle("open"));
     nav.addEventListener("click", () => sidebar.classList.remove("open"));
     const links = [...document.querySelectorAll(".nav-link")];
