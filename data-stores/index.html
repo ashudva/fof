@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data Stores and Pipelines — Solved Papers &amp; Comprehensive Sample Paper</title>
+  <link rel="stylesheet" href="assets/wonder-blocks/vars.css">
+  <style>
+    @font-face { font-family: "Lato"; font-weight: 400; font-display: swap; src: url(assets/wonder-blocks/fonts/LatoLatin-Regular.woff2) format("woff2"); }
+    @font-face { font-family: "Lato"; font-weight: 700; font-display: swap; src: url(assets/wonder-blocks/fonts/LatoLatin-Bold.woff2) format("woff2"); }
+    :root {
+      --ink: var(--wb-semanticColor-core-foreground-neutral-strong, #21242c);
+      --ink-muted: var(--wb-semanticColor-core-foreground-neutral-default, #555961);
+      --surface: var(--wb-semanticColor-core-background-base-default, #ffffff);
+      --canvas: var(--wb-semanticColor-core-background-base-subtle, #f7f8fa);
+      --line: var(--wb-semanticColor-core-border-neutral-subtle, #d6d8da);
+      --accent: var(--wb-semanticColor-core-foreground-instructive-default, #1865f2);
+      --accent-soft: var(--wb-semanticColor-core-background-instructive-subtle, #eef4ff);
+      --good-soft: #eefaf1;
+      --good-line: #1b8040;
+      --code-bg: #f4f5f7;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 62.5%; scroll-behavior: smooth; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font-family: "Lato", system-ui, -apple-system, sans-serif; font-size: 1.6rem; line-height: 1.6; }
+    .topbar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1rem 2rem; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .brand { flex: 1; min-width: 220px; }
+    .brand b { display: block; font-size: 1.7rem; }
+    .brand span { font-size: 1.3rem; color: var(--ink-muted); }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+    input[type="search"] { padding: 0.6rem 1rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 1.4rem; min-width: 220px; }
+    button { cursor: pointer; font: inherit; font-size: 1.4rem; padding: 0.6rem 1.1rem; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 700; }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .shell { display: grid; grid-template-columns: 280px minmax(0, 1fr); max-width: 1320px; margin: 0 auto; gap: 2.4rem; padding: 2rem; }
+    .sidebar { position: sticky; top: 7.4rem; align-self: start; max-height: calc(100vh - 9rem); overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.2rem; }
+    .sidebar h2 { font-size: 1.3rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); margin: 0 0 0.8rem; }
+    .nav-link { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; padding: 0.6rem 0.8rem; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 1.4rem; }
+    .nav-link:hover { background: var(--accent-soft); color: var(--accent); }
+    .badge { font-size: 1.2rem; font-weight: 700; padding: 0.1rem 0.6rem; border-radius: 99px; background: var(--canvas); color: var(--ink-muted); }
+    main { min-width: 0; }
+    .intro { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.8rem 2.2rem; margin-bottom: 2.4rem; }
+    .intro h1 { margin: 0 0 0.6rem; font-size: 2.6rem; line-height: 1.25; }
+    .group { margin-bottom: 3.2rem; }
+    .group-title { font-size: 2.2rem; margin: 0 0 0.8rem; padding-bottom: 0.6rem; border-bottom: 2px solid var(--accent); }
+    .group-meta { color: var(--ink-muted); font-size: 1.45rem; margin-bottom: 1.4rem; }
+    .q-card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.8rem 2.2rem; margin-bottom: 1.8rem; }
+    .q-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.8rem; }
+    .q-head h3 { margin: 0; font-size: 1.8rem; line-height: 1.35; color: var(--accent); }
+    .toggle-ans { flex-shrink: 0; font-size: 1.3rem; padding: 0.4rem 0.9rem; }
+    .q-prompt { font-weight: 400; padding-bottom: 1rem; border-bottom: 1px dashed var(--line); margin-bottom: 1.2rem; }
+    .q-answer.collapsed { display: none; }
+    .ans-label { display: inline-block; font-size: 1.2rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--good-line); background: var(--good-soft); padding: 0.2rem 0.7rem; border-radius: 4px; margin-bottom: 0.8rem; }
+    h4 { font-size: 1.6rem; margin: 1.4rem 0 0.5rem; }
+    p { margin: 0 0 0.9rem; }
+    ul, ol { margin: 0 0 1rem; padding-left: 2.2rem; }
+    li { margin-bottom: 0.4rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; background: var(--code-bg); padding: 0.15rem 0.4rem; border-radius: 4px; overflow-wrap: anywhere; }
+    pre.code-block { background: #1e222a; color: #f0f2f5; padding: 1.2rem 1.4rem; border-radius: 6px; overflow-x: auto; font-size: 1.35rem; line-height: 1.45; margin: 0.8rem 0 1.2rem; }
+    pre.code-block code { background: none; padding: 0; color: inherit; }
+    .table-wrap { overflow-x: auto; margin: 0.8rem 0 1.2rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 1.4rem; }
+    th, td { border: 1px solid var(--line); padding: 0.65rem 0.9rem; text-align: left; vertical-align: top; }
+    th { background: var(--canvas); font-weight: 700; }
+    blockquote { margin: 0.8rem 0 1.2rem; padding: 0.8rem 1.2rem; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 6px 6px 0; }
+    .mermaid-wrap { overflow-x: auto; margin: 1rem 0 1.4rem; padding: 0.8rem; background: var(--canvas); border-radius: 6px; text-align: center; }
+    .hidden-search { display: none; }
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; padding: 1.2rem; }
+      .sidebar { position: static; max-height: none; }
+      .q-card { padding: 1.4rem; }
+      .topbar { padding: 1rem 1.2rem; }
+      input[type="search"] { min-width: 0; flex: 1; }
+    }
+    @media print {
+      .topbar, .sidebar, .toggle-ans { display: none !important; }
+      .shell { display: block; padding: 0; }
+      .q-answer.collapsed { display: block !important; }
+      .q-card { break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <b>Data Stores and Pipelines (MDS DF406)</b>
+      <span>Solved Slot 1 &amp; Slot 2 Papers + Comprehensive Sample Paper (45 Questions)</span>
+    </div>
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="Filter questions by topic or keyword">
+      <button id="toggleAllBtn" type="button" class="primary">Practice Mode (Hide Answers)</button>
+      <button id="printBtn" type="button">Print / Save PDF</button>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar">
+      <h2>Sections</h2>
+      <nav><a class="nav-link" href="#section-a-comprehensive-exam-slot-1"><span>Section A: Comprehensive Exam — Slot 1</span><span class="badge">8</span></a>
+<a class="nav-link" href="#section-b-comprehensive-exam-slot-2"><span>Section B: Comprehensive Exam — Slot 2</span><span class="badge">8</span></a>
+<a class="nav-link" href="#unit-1-storage-foundations-reliability-and-cloud-data-warehouses-weeks-1-2"><span>Unit 1: Storage Foundations, Reliability, and Cloud Data Warehouses (Weeks 1–2)</span><span class="badge">6</span></a>
+<a class="nav-link" href="#unit-2-cloud-object-storage-file-formats-and-modern-table-formats-weeks-3-5"><span>Unit 2: Cloud Object Storage, File Formats, and Modern Table Formats (Weeks 3 &amp; 5)</span><span class="badge">4</span></a>
+<a class="nav-link" href="#unit-3-modern-data-stack-cloud-ecosystems-and-spark-internals-weeks-4-5"><span>Unit 3: Modern Data Stack, Cloud Ecosystems, and Spark Internals (Weeks 4–5)</span><span class="badge">3</span></a>
+<a class="nav-link" href="#unit-4-ingestion-patterns-cdc-batch-connectors-and-etl-elt-weeks-6-8"><span>Unit 4: Ingestion Patterns, CDC, Batch Connectors, and ETL/ELT (Weeks 6–8)</span><span class="badge">5</span></a>
+<a class="nav-link" href="#unit-5-data-cleaning-scalable-joins-skew-and-data-quality-week-9"><span>Unit 5: Data Cleaning, Scalable Joins, Skew, and Data Quality (Week 9)</span><span class="badge">3</span></a>
+<a class="nav-link" href="#unit-6-streaming-orchestration-ci-cd-governance-security-and-observability-weeks-10-13"><span>Unit 6: Streaming, Orchestration, CI/CD, Governance, Security, and Observability (Weeks 10–13)</span><span class="badge">8</span></a></nav>
+    </aside>
+    <main>
+      <div class="intro">
+        <h1>Solved Question Papers &amp; Comprehensive Sample Paper</h1>
+        <p><strong>Part I</strong> gives complete answers to every question in Comprehensive Exam <strong>Slot 1</strong> and <strong>Slot 2</strong>. <strong>Part II</strong> covers all concepts across <strong>Weeks 1 to 13</strong> in conceptual order using the same exam formats (theory, comparisons, Medallion scenarios, and fill-in-the-blank code).</p>
+      </div>
+      
+    <section class="group" id="section-a-comprehensive-exam-slot-1">
+      <h2 class="group-title">Section A: Comprehensive Exam — Slot 1</h2>
+      <div class="group-meta"><p><em>Course: MDS DF406 | Nature: Close Book | Weightage: 40% | Duration: 2 Hours | Total: 40 Marks</em></p></div>
+      
+      <article class="q-card" id="section-a-comprehensive-exam-slot-1-q1">
+        <div class="q-head">
+          <h3>Question 1a [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Explain the evolution of data storage systems starting from Flat Files -&gt; File Systems -&gt; DBMS -&gt; NoSQL -&gt; Distributed Storage Systems. Highlight key limitations that led to each transition.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Each new storage generation solved the scale, schema, concurrency, or speed limit of the generation before it.</p>
+<div class="mermaid-wrap"><div class="mermaid">flowchart TD
+  A[&quot;1. Flat Files (No schema, no relations)&quot;] --&gt;|&quot;Added directories &amp; OS paths&quot;| B[&quot;2. File Systems (Slow search, no ACID)&quot;]
+  B --&gt;|&quot;Added tables, SQL, keys, ACID&quot;| C[&quot;3. DBMS / RDBMS (Vertical limit, rigid schema)&quot;]
+  C --&gt;|&quot;Added flexible schemas, horizontal scale&quot;| D[&quot;4. NoSQL (Lacks cross-node analytics)&quot;]
+  D --&gt;|&quot;Added cluster storage &amp; parallel compute&quot;| E[&quot;5. Distributed Storage Systems&quot;]</div></div>
+<ol><li><strong>Flat Files (CSV, TXT, LOG)</strong>
+<ul><li><strong>How it works:</strong> Stores one record per line in plain text with commas or tabs (for example, <code>101, Alice, 22, CS</code>).
+</li><li><strong>Limitations that forced the move to File Systems:</strong> All data sits in isolated files with no folder structure, no indexing, and no access control. Programs must scan entire files line by line.
+</li></ul>
+</li></ol>
+<ol><li><strong>File Systems (OS Directories + Structured Files)</strong>
+<ul><li><strong>How it works:</strong> Organizes files inside operating-system folders with basic OS permissions.
+</li><li><strong>Limitations that forced the move to DBMS:</strong>
+<ul><li><strong>No schema enforcement:</strong> One row can hold <code>22</code> while another holds <code>&quot;twenty-two&quot;</code>.
+</li><li><strong>Data duplication:</strong> The same customer record repeats across separate department files and drifts out of sync.
+</li><li><strong>No concurrency or relationships:</strong> Two users editing one file overwrite each other, and files cannot link via keys.
+</li></ul>
+</li></ul>
+</li></ol>
+<ol><li><strong>DBMS / RDBMS (Relational Model, Edgar F. Codd, 1970)</strong>
+<ul><li><strong>How it works:</strong> Stores structured data in tables linked by primary keys and foreign keys. Uses SQL and enforces <strong>ACID</strong> transactions (MySQL, PostgreSQL, Oracle).
+</li><li><strong>Limitations that forced the move to NoSQL (driven by the 3 Vs: Volume, Velocity, Variety):</strong>
+<ul><li><strong>Vertical scaling wall:</strong> Scaling requires upgrading CPU, RAM, and disk on one machine, which hits hardware and cost limits.
+</li><li><strong>Rigid schema-on-write:</strong> Adding new attributes or storing unstructured data (JSON, images, logs — 99% of modern data) is hard and slow.
+</li></ul>
+</li></ul>
+</li></ol>
+<ol><li><strong>NoSQL Databases (Document, Key-Value, Column, Graph)</strong>
+<ul><li><strong>How it works:</strong> Relaxes strict relational joins and rigid schemas to scale horizontally across commodity servers (MongoDB, Redis, Cassandra, Neo4j). Favors <strong>BASE</strong> availability over strict global locks.
+</li><li><strong>Limitations that forced the move to Distributed Storage Systems:</strong>
+<ul><li>Individual NoSQL stores target operational lookups, not petabyte-scale batch analytics, multi-format data lakes, or multi-engine SQL processing across all enterprise files.
+</li></ul>
+</li></ul>
+</li></ol>
+<ol><li><strong>Distributed Storage Systems (HDFS, Cloud Object Storage, MPP Warehouses, Lakehouses)</strong>
+<ul><li><strong>How it works:</strong> Splits massive structured, semi-structured, and unstructured datasets across clusters of independent machines with built-in replication (such as HDFS replication factor 3 or S3 11-nines durability) and parallel processing (Spark, Redshift, Snowflake, Delta Lake, Iceberg, Hudi).
+</li><li><strong>Result:</strong> Handles petabytes of raw and curated data with fault tolerance, horizontal scaling, and low cost.
+</li></ul>
+</li></ol>
+<div class="table-wrap"><table><thead><tr><th>Stage</th><th>Primary Strength</th><th>Key Limitation That Triggered Next Stage</th></tr></thead><tbody><tr><td><strong>Flat Files</strong></td><td>Simple and human-readable</td><td>No structure, no index, slow full-file scans</td></tr><tr><td><strong>File Systems</strong></td><td>OS folders and file permissions</td><td>Data duplication, no schema rules, no safe concurrent writes</td></tr><tr><td><strong>DBMS / RDBMS</strong></td><td>ACID, SQL, primary and foreign keys</td><td>Vertical scaling limit, rigid schema, poor unstructured fit</td></tr><tr><td><strong>NoSQL</strong></td><td>Flexible schema, horizontal scale</td><td>Weak cross-dataset analytics and multi-format lake support</td></tr><tr><td><strong>Distributed Storage</strong></td><td>Petabyte scale, replication, parallel compute</td><td>Needs metadata/table layers (Lakehouse) for ACID</td></tr></tbody></table></div>
+        </div>
+      </article>
+
+      <article class="q-card" id="section-a-comprehensive-exam-slot-1-q2">
+        <div class="q-head">
+          <h3>Question 1b [4 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Explain the architecture of a Data Lake. How does it differ from a Data Warehouse in terms of schema, storage, and processing?</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> A Data Lake stores all raw data types cheaply at scale using schema-on-read, while a Data Warehouse stores cleaned structured data for fast SQL analytics using schema-on-write.</p>
+<p><strong>Architecture of a Data Lake:</strong></p>
+<ol><li><strong>Ingestion Layer:</strong> Pulls batch files (daily exports, CSV) and real-time streams (Kafka, Kinesis, IoT) from operational databases, APIs, and logs.
+</li><li><strong>Raw Landing / Storage Layer:</strong> Keeps native files on low-cost distributed object storage (AWS S3, Azure ADLS, Google GCS, or HDFS) without forcing upfront cleaning.
+</li><li><strong>Catalog and Governance Layer:</strong> Tracks dataset locations, schemas, permissions, and lineage (AWS Glue Catalog, Hive Metastore, Unity Catalog) so the lake does not turn into an unusable &quot;data swamp&quot;.
+</li><li><strong>Processing and Serving Layer:</strong> Engines such as Apache Spark, Trino, and Presto transform raw files into curated tables (Bronze -&gt; Silver -&gt; Gold) for ML, data science, and BI dashboards.
+</li></ol>
+<p><strong>Data Lake vs Data Warehouse:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Feature</th><th>Data Lake</th><th>Data Warehouse</th></tr></thead><tbody><tr><td><strong>Schema</strong></td><td><strong>Schema-on-Read:</strong> Data lands as-is. Schema applies only when a query or job reads it.</td><td><strong>Schema-on-Write:</strong> Data must match a strict predefined table schema before loading.</td></tr><tr><td><strong>Storage</strong></td><td>Low-cost cloud object storage (S3, ADLS, GCS). Holds structured, semi-structured (JSON, Parquet), and unstructured data (images, logs, video).</td><td>Higher-cost managed columnar storage (Snowflake, Redshift, BigQuery). Holds mainly structured and curated historical tables.</td></tr><tr><td><strong>Processing</strong></td><td>Flexible multi-engine processing (Spark, Flink, Python, ML) for ETL, streaming, and AI, but slower for raw unindexed BI queries.</td><td><strong>MPP</strong> SQL engines optimized for fast aggregations, joins, and BI dashboards (Power BI, Tableau).</td></tr></tbody></table></div>
+        </div>
+      </article>
+
+      <article class="q-card" id="section-a-comprehensive-exam-slot-1-q3">
+        <div class="q-head">
+          <h3>Question 2a [3 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Describe the concept of Schema-on-Read vs Schema-on-Write with suitable examples.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Schema-on-Write checks structure before data enters storage, while Schema-on-Read saves raw data first and applies structure only at query time.</p>
+<ol><li><strong>Schema-on-Write</strong>
+<ul><li><strong>Definition:</strong> You define columns, data types, and constraints (<code>NOT NULL</code>, <code>CHECK</code>) before inserting any record. The database rejects rows that break the rules.
+</li><li><strong>Pros and Cons:</strong> Guarantees high data quality and fast queries, but slows ingestion when source formats change.
+</li><li><strong>Example:</strong> A PostgreSQL <code>bookings</code> table defines <code>fare NUMERIC(10,2) CHECK (fare &gt;= 0)</code>. Inserting a booking with <code>fare = -500</code> or <code>&quot;free&quot;</code> fails immediately at write time. Traditional Data Warehouses (Redshift, Snowflake) also use Schema-on-Write for curated tables.
+</li></ul>
+</li></ol>
+<ol><li><strong>Schema-on-Read</strong>
+<ul><li><strong>Definition:</strong> Data lands in storage in its raw native form without upfront type checks. The reading application applies a schema when parsing the file.
+</li><li><strong>Pros and Cons:</strong> Ingestion is fast and handles changing or nested sources easily, but queries run slower and can fail if raw records contain unexpected formats.
+</li><li><strong>Example:</strong> A mobile app sends raw JSON clickstream logs to AWS S3 (<code>{&quot;user_id&quot;: 101, &quot;event&quot;: &quot;click&quot;}</code>). Later, a marketing team adds a <code>&quot;campaign&quot;</code> field without changing S3 storage. PySpark reads the files with <code>spark.read.schema(custom_schema).json(...)</code> to extract only the fields it needs.
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="section-a-comprehensive-exam-slot-1-q4">
+        <div class="q-head">
+          <h3>Question 2b [7 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Explain the concept of ETL vs ELT pipelines. Discuss their advantages and use cases in modern data systems.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> ETL transforms data on a separate compute server before loading it into the warehouse, while ELT loads raw data into the warehouse first and transforms it inside using cloud SQL compute.</p>
+<div class="mermaid-wrap"><div class="mermaid">flowchart LR
+  subgraph ETL[&quot;ETL (Transform before Load)&quot;]
+    S1[&quot;Sources&quot;] --&gt; E1[&quot;Extract&quot;] --&gt; T1[&quot;Transform (Spark / Glue)&quot;] --&gt; L1[&quot;Load to DW&quot;]
+  end
+  subgraph ELT[&quot;ELT (Transform after Load)&quot;]
+    S2[&quot;Sources&quot;] --&gt; E2[&quot;Extract&quot;] --&gt; L2[&quot;Load Raw to Cloud DW&quot;] --&gt; T2[&quot;Transform (SQL / dbt)&quot;]
+  end</div></div>
+<ol><li><strong>ETL (Extract, Transform, Load)</strong>
+<ul><li><strong>How it works:</strong> Data is extracted from OLTP databases, APIs, and files into a staging server (such as Spark or AWS Glue), where it is cleaned, masked, joined, and aggregated before loading into the target warehouse.
+</li><li><strong>Advantages:</strong>
+<ul><li>Protects privacy because sensitive fields (PII such as Aadhaar or card numbers) are masked or removed before reaching the warehouse.
+</li><li>Works well when transformations need complex Python, ML, or non-SQL logic.
+</li><li>Saves warehouse storage because only clean, reduced tables are loaded.
+</li></ul>
+</li><li><strong>Modern Use Cases:</strong>
+<ul><li>Banking and healthcare pipelines that must mask PII or PHI before cloud storage.
+</li><li>Real-time streaming transformations (Kafka + Spark Structured Streaming) before writing alerts or Gold tables.
+</li><li>Legacy on-premises warehouses with limited compute power.
+</li></ul>
+</li></ul>
+</li></ol>
+<ol><li><strong>ELT (Extract, Load, Transform)</strong>
+<ul><li><strong>How it works:</strong> Ingestion tools (Fivetran, Airbyte, NiFi) extract raw data and load it directly into a scalable cloud Data Warehouse or Lakehouse (Snowflake, BigQuery, Redshift, Databricks). Analysts then run SQL and <strong>dbt</strong> inside the warehouse to build clean and aggregated tables.
+</li><li><strong>Advantages:</strong>
+<ul><li>Faster initial ingestion because transformation does not block loading.
+</li><li>Scales elastically using the cloud warehouse's <strong>MPP</strong> compute engine.
+</li><li>Keeps raw data inside the warehouse, so teams can reprocess or build new models anytime without re-extracting from source systems.
+</li><li>Empowers SQL-first analytics engineers.
+</li></ul>
+</li><li><strong>Modern Use Cases:</strong>
+<ul><li>High-volume e-commerce clickstream analytics in BigQuery or Snowflake.
+</li><li>Fast-changing SaaS and startup analytics where schemas evolve often and new KPIs emerge weekly.
+</li></ul>
+</li></ul>
+</li></ol>
+<ol><li><strong>Summary Comparison:</strong>
+</li></ol>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>ETL</th><th>ELT</th></tr></thead><tbody><tr><td><strong>Order</strong></td><td>Extract -&gt; Transform -&gt; Load</td><td>Extract -&gt; Load -&gt; Transform</td></tr><tr><td><strong>Where Transform Runs</strong></td><td>External engine (Spark, Glue, Informatica)</td><td>Inside target Cloud DW (Snowflake, BigQuery, dbt)</td></tr><tr><td><strong>Raw Data Saved?</strong></td><td>Usually in staging only</td><td>Preserved inside DW or Lakehouse</td></tr><tr><td><strong>Best Fit</strong></td><td>PII masking, complex Python/ML, streaming</td><td>Cloud DWs, SQL teams, rapid schema changes</td></tr></tbody></table></div>
+        </div>
+      </article>
+
+      <article class="q-card" id="section-a-comprehensive-exam-slot-1-q5">
+        <div class="q-head">
+          <h3>Question 3a [5 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Scenario:</strong> A social media platform collects posts, likes, comments, and user interactions (2 TB/day). Data is highly unstructured and rapidly evolving.</p>
+<ul><li><strong>Design the data pipeline using Medallion Architecture.</strong>
+</li><li><strong>Explain how you will handle schema evolution and unstructured data.</strong>
+</li><li><strong>Describe how gold layer supports trending analytics.</strong>
+</li></ul></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Land raw nested social events in Bronze as-is, standardize and flatten schemas in Silver with Delta or Iceberg, and pre-aggregate time-window counts in Gold for trending feeds.</p>
+<ol><li><strong>Medallion Architecture Design (2 TB/day):</strong>
+<ul><li><strong>Ingestion:</strong> Stream high-velocity likes, comments, and posts through <strong>Apache Kafka</strong> (partitioned by <code>post_id</code> or <code>user_id</code>) and ingest media metadata or batch logs into cloud object storage (S3 / GCS).
+</li><li><strong>Bronze Layer (Raw):</strong> Store raw JSON payloads, text posts, and media pointers (images/videos stored in object storage with S3 URIs in metadata) in append-only <strong>Avro</strong> or compressed JSON partitioned by ingestion date and hour. Keep all duplicates and malformed payloads for replay and audit.
+</li><li><strong>Silver Layer (Cleaned and Enriched):</strong> Use <strong>Spark Structured Streaming</strong> (or Spark batch) to parse JSON, remove duplicate <code>event_id</code> records, cast timestamps to UTC, filter bot traffic, enrich events with user/post metadata, and write to <strong>Delta Lake</strong> or <strong>Apache Iceberg</strong> (backed by Parquet).
+</li><li><strong>Gold Layer (Curated Analytics):</strong> Build aggregate tables partitioned by <code>event_date</code> and <code>hour</code> for trending hashtags, engagement scores, and user activity.
+</li></ul>
+</li></ol>
+<ol><li><strong>Handling Schema Evolution and Unstructured Data:</strong>
+<ul><li><strong>Unstructured Data:</strong> Keep heavy binary media (images, short videos) directly in S3/GCS object storage and store only their object URLs, content type, and extracted tags in structured metadata tables. Parse semi-structured JSON payloads with Spark <code>from_json</code> and <code>explode</code> for nested comments or reactions.
+</li><li><strong>Schema Evolution:</strong> When new reaction types (such as <code>&quot;celebrate&quot;</code>) or new JSON fields appear, <strong>Delta Lake</strong> (<code>option(&quot;mergeSchema&quot;, &quot;true&quot;)</code>) or <strong>Apache Iceberg</strong> (tracking columns by numeric column ID) adds new columns without rewriting the existing 2 TB/day historical Parquet files. Older rows automatically show <code>null</code> for new fields.
+</li></ul>
+</li></ol>
+<ol><li><strong>How Gold Layer Supports Trending Analytics:</strong>
+<ul><li>Gold stores pre-computed <strong>tumbling and sliding window</strong> summaries (for example, 5-minute and 1-hour counts of likes, comments, shares, and hashtag mentions per <code>post_id</code> and <code>region</code>).
+</li><li>BI tools and recommendation APIs query small Gold <strong>Parquet/Delta</strong> tables (or load them into Snowflake/Redshift or Redis) in milliseconds instead of scanning terabytes of raw Bronze JSON.
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="section-a-comprehensive-exam-slot-1-q6">
+        <div class="q-head">
+          <h3>Question 3b [5 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Scenario:</strong> A smart city project collects sensor data (traffic, pollution, weather) in real time. Data is noisy and may contain missing or duplicate values.</p>
+<ul><li><strong>Design ingestion and transformation layers.</strong>
+</li><li><strong>Explain how you will clean and standardize data in the silver layer.</strong>
+</li><li><strong>Suggest optimizations for time-series queries in the gold layer.</strong>
+</li></ul></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Ingest noisy streams via Kafka into Bronze, apply Spark watermarking, deduplication, and range cleaning in Silver, and optimize Gold time-series queries with date/hour partitioning, Parquet/Z-Ordering, and pre-aggregated rollups.</p>
+<ol><li><strong>Ingestion and Transformation Layers:</strong>
+<ul><li><strong>Ingestion Layer:</strong> Edge IoT sensors publish JSON/Avro readings (<code>sensor_id, sensor_type, timestamp, value, city_zone</code>) to <strong>Apache Kafka</strong> (or AWS Kinesis / GCP Pub/Sub). <strong>Spark Structured Streaming</strong> reads from Kafka and writes raw events untouched into the <strong>Bronze</strong> zone on S3/ADLS with a <code>checkpointLocation</code> for fault tolerance.
+</li><li><strong>Transformation Layer (Bronze -&gt; Silver -&gt; Gold):</strong> Spark Structured Streaming cleans, deduplicates, and validates records into <strong>Silver</strong> (Delta Lake or Apache Hudi for incremental upserts), then aggregates window metrics into <strong>Gold</strong> Parquet tables or a time-series store (such as InfluxDB or AWS Timestream) plus dashboards.
+</li></ul>
+</li></ol>
+<ol><li><strong>Cleaning and Standardization in the Silver Layer:</strong>
+<ul><li><strong>Deduplication:</strong> Apply <code>.withWatermark(&quot;event_time&quot;, &quot;15 minutes&quot;).dropDuplicates([&quot;sensor_id&quot;, &quot;event_time&quot;])</code> so network retries do not create duplicate readings.
+</li><li><strong>Timestamp and Unit Standardization:</strong> Cast all local time strings to a uniform UTC <code>TimestampType</code>, and convert units (for example, Fahrenheit to Celsius, or inconsistent pollutant units to standard ppm).
+</li><li><strong>Missing Values:</strong> For non-critical short sensor gaps, fill missing readings using previous valid values (forward-fill) or zone averages. Drop or quarantine rows missing <code>sensor_id</code> or <code>event_time</code>.
+</li><li><strong>Noise and Outlier Filtering:</strong> Apply physical range rules (for example, reject negative traffic counts or temperature <code>&gt; 70°C</code> / <code>&lt; -50°C</code>) and statistical checks (<strong>IQR</strong> or <strong>Z-score</strong>) to route faulty sensor spikes to a <strong>Dead Letter Queue / Quarantine</strong> table.
+</li></ul>
+</li></ol>
+<ol><li><strong>Gold Layer Optimizations for Time-Series Queries:</strong>
+<ul><li><strong>Time-Based Partitioning:</strong> Partition Gold Parquet/Delta tables by <code>date</code> (and <code>hour</code> or <code>city_zone</code>) so queries like <code>&quot;last 24 hours traffic in Zone A&quot;</code> prune old folders automatically.
+</li><li><strong>Columnar Storage + Compaction (<code>OPTIMIZE</code> + <code>ZORDER</code>):</strong> Use <strong>Parquet</strong> (with Snappy compression) and compact small streaming files into larger files using <code>OPTIMIZE ... ZORDER BY (sensor_id, event_time)</code> so row-group <code>min</code>/<code>max</code> stats skip irrelevant chunks fast.
+</li><li><strong>Pre-Aggregated Rollup Tables:</strong> Store pre-computed 5-minute, hourly, and daily rollups (min, max, average AQI, peak traffic) so dashboards avoid scanning raw second-by-second records.
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="section-a-comprehensive-exam-slot-1-q7">
+        <div class="q-head">
+          <h3>Question 4a [5 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Explain the Lakehouse architecture and how it combines features of Data Lakes and Data Warehouses.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> A Data Lakehouse adds a metadata and ACID transaction layer directly on top of low-cost cloud object storage, removing the need to maintain and sync a separate Data Lake and Data Warehouse.</p>
+<div class="mermaid-wrap"><div class="mermaid">flowchart TD
+  D[&quot;4. Governance &amp; Serving (Unity Catalog / Glue, BI, ML, SQL)&quot;]
+  C[&quot;3. Compute Engines (Spark, Trino, Flink, Databricks SQL)&quot;]
+  B[&quot;2. Metadata &amp; ACID Layer (Delta Lake, Iceberg, Hudi)&quot;]
+  A[&quot;1. Cloud Object Storage (S3, ADLS, GCS in Parquet / ORC)&quot;]
+  A --&gt; B --&gt; C --&gt; D</div></div>
+<p><strong>Four Layers of a Lakehouse:</strong></p>
+<ol><li><strong>Storage Layer:</strong> Low-cost, infinitely scalable object storage (S3, ADLS, GCS) storing open columnar files such as Parquet and ORC.
+</li><li><strong>Metadata and Transaction Layer:</strong> Open table formats (<strong>Delta Lake</strong>, <strong>Apache Iceberg</strong>, <strong>Apache Hudi</strong>) track file versions, schemas, and stats.
+</li><li><strong>Compute Layer:</strong> Decoupled engines (Spark, Flink, Trino, Snowflake, Databricks SQL) run batch ETL, streaming, SQL BI, and ML on the same copy of data.
+</li><li><strong>Governance and Security Layer:</strong> Unified catalogs (AWS Glue, Unity Catalog, Hive Metastore) enforce RBAC, column masking, lineage, and audit logs.
+</li></ol>
+<p><strong>How It Combines Data Lake and Data Warehouse Strengths:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Capability</th><th>From Data Lake</th><th>From Data Warehouse</th><th>How Lakehouse Delivers Both</th></tr></thead><tbody><tr><td><strong>Cost &amp; Scale</strong></td><td>Cheap object storage for structured, semi-structured, and raw files</td><td>—</td><td>Keeps single copy of open Parquet files on S3/ADLS/GCS (no duplicate ETL)</td></tr><tr><td><strong>Reliability (ACID)</strong></td><td>—</td><td>Safe concurrent reads, updates, deletes</td><td>Table format logs (<code>_delta_log</code>, Iceberg snapshots, Hudi timeline) give ACID</td></tr><tr><td><strong>Schema &amp; Quality</strong></td><td>Flexible schema evolution</td><td>Strict schema enforcement</td><td>Rejects bad types while letting new columns evolve safely</td></tr><tr><td><strong>Speed &amp; BI</strong></td><td>—</td><td>Columnar pruning, caching, fast SQL</td><td>Uses Parquet stats, <code>ZORDER</code> clustering, and engine caching for BI dashboards</td></tr><tr><td><strong>Workloads</strong></td><td>ML, Python, streaming</td><td>SQL reporting</td><td>Unified batch + streaming + ML + BI on one platform</td></tr></tbody></table></div>
+        </div>
+      </article>
+
+      <article class="q-card" id="section-a-comprehensive-exam-slot-1-q8">
+        <div class="q-head">
+          <h3>Question 4b [5 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>What are Delta Tables / ACID transactions in Data Lakes, and why are they important?</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Delta Tables add a JSON transaction log (<code>_delta_log</code>) over Parquet files in a Data Lake so multiple pipelines can safely update, delete, merge, and query data with full ACID guarantees.</p>
+<p><strong>What Are Delta Tables?</strong></p>
+<ul><li>Standard Data Lakes store raw immutable Parquet files on S3/ADLS/GCS. They cannot update one row without rewriting entire files, and concurrent jobs can leave half-written broken tables.
+</li><li>A <strong>Delta Table</strong> (from <strong>Delta Lake</strong>) stores data in standard <strong>Parquet</strong> files and maintains an ordered transaction log inside a <code>_delta_log/</code> folder at the table root. Every commit records which Parquet files were added or removed.
+</li></ul>
+<p><strong>How ACID Transactions Work in Data Lakes:</strong></p>
+<ul><li><strong>Atomicity:</strong> A job either commits its entire list of new Parquet files into <code>_delta_log</code> or nothing at all. Crashed jobs never leave partial dirty files visible to readers.
+</li><li><strong>Consistency (Schema Enforcement):</strong> Writes validate column names and types before committing, blocking corrupted schemas.
+</li><li><strong>Isolation (Optimistic Concurrency):</strong> Readers always see a consistent snapshot while writers run. Concurrent writers check <code>_delta_log</code> for conflicts before committing.
+</li><li><strong>Durability:</strong> Both Parquet files and <code>_delta_log</code> JSON files live on durable cloud object storage (such as S3 with 11-nines durability).
+</li></ul>
+<p><strong>Why They Are Important:</strong></p>
+<ol><li><strong>Row-Level Upserts and Deletes (<code>MERGE INTO</code>):</strong> Makes CDC syncs and GDPR/CCPA <em>&quot;Right to be Forgotten&quot;</em> user deletions practical without rebuilding whole petabyte tables.
+</li><li><strong>Time Travel and Rollback:</strong> Lets engineers query older table snapshots (<code>VERSION AS OF</code> or <code>TIMESTAMP AS OF</code>) for audits, ML reproducibility, and instant rollback from bad writes.
+</li><li><strong>Unified Batch and Streaming:</strong> One Delta table can act as both a streaming sink and a batch/streaming source at the same time.
+</li><li><strong>Small-File Compaction and Speed:</strong> Commands like <code>OPTIMIZE</code> and <code>ZORDER BY</code> merge tiny streaming files and cluster data for fast BI reads.
+</li></ol>
+        </div>
+      </article>
+    </section>
+
+    <section class="group" id="section-b-comprehensive-exam-slot-2">
+      <h2 class="group-title">Section B: Comprehensive Exam — Slot 2</h2>
+      <div class="group-meta"><p><em>Course: MDS DF406 | Nature: Close Book | Weightage: 40% | Duration: 2 Hours 30 Minutes | Total: 40 Marks</em></p></div>
+      
+      <article class="q-card" id="section-b-comprehensive-exam-slot-2-q1">
+        <div class="q-head">
+          <h3>Question 1a [4 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>What are the challenges in handling streaming data pipelines compared to batch processing?</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Batch pipelines process bounded static snapshots on a schedule, while streaming pipelines must process unbounded, continuous events in real time without losing data, blowing up memory, or breaking on late arrivals.</p>
+<ol><li><strong>Out-of-Order and Late-Arriving Events:</strong> Network delays or offline mobile apps cause events to arrive minutes or hours after they occurred (<code>event_time</code> lags <code>processing_time</code>). Batch waits until all files arrive, whereas streaming must use <strong>Watermarking</strong> (<code>withWatermark</code>) to hold window state briefly and drop overly late records.
+</li><li><strong>Duplicates and Delivery Semantics:</strong> Producer retries or consumer crashes cause duplicate events (<code>at-least-once</code>). Achieving <strong>exactly-once</strong> processing (no loss and no duplicates) requires idempotent producers, transactional sinks, checkpoints (<code>checkpointLocation</code>), and <code>dropDuplicates</code> with watermarks.
+</li><li><strong>Unbounded State and Memory Management:</strong> Running joins or windowed counts across endless streams can exhaust executor RAM unless state is bounded by time windows and watermarks.
+</li><li><strong>Backpressure and Latency Spikes:</strong> If incoming event throughput exceeds processing speed, consumer lag and backlogs grow continuously (causing failures in legacy micro-batch systems).
+</li><li><strong>Schema Drift and 24/7 Fault Tolerance:</strong> Upstream apps adding a new JSON field can crash live consumers if schemas are not validated (for example, Avro Schema Registry or Dead Letter Queues). Unlike batch jobs that simply rerun overnight, streams run 24/7 and must recover cleanly from <strong>checkpoints</strong> and <strong>Write-Ahead Logs (WAL)</strong>.
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="section-b-comprehensive-exam-slot-2-q2">
+        <div class="q-head">
+          <h3>Question 1b [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Explain the Lakehouse architecture and how it combines features of Data Lakes and Data Warehouses.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> A Lakehouse unifies Data Lake cost/flexibility with Data Warehouse ACID reliability, schema governance, and fast SQL performance on a single open storage layer.</p>
+<p><em>(See the 4-layer diagram in Slot 1 Q4a. Below is the full 6-mark breakdown.)</em></p>
+<p><strong>1. Why Traditional Split Architectures Failed:</strong> Previously, companies kept cheap raw files in a <strong>Data Lake</strong> (for ML/Spark) and copied subsets via fragile ETL pipelines into an expensive <strong>Data Warehouse</strong> (for BI). This caused <strong>data duplication</strong>, <strong>stale reports</strong>, <strong>higher cost</strong>, and <strong>governance drift</strong> between the two copies.</p>
+<p><strong>2. Four Core Layers of the Lakehouse:</strong></p>
+<ul><li><strong>Storage Layer:</strong> Scalable, cheap object storage (AWS S3, Azure ADLS, Google GCS) holding open columnar files (<strong>Parquet</strong>, <strong>ORC</strong>). Compute and storage scale independently.
+</li><li><strong>Metadata and Transaction Layer:</strong> Open table formats (<strong>Delta Lake</strong>, <strong>Apache Iceberg</strong>, <strong>Apache Hudi</strong>) maintain transaction logs or snapshot manifests over the files. They deliver:
+<ul><li><strong>ACID transactions</strong> for safe concurrent reads, updates, and deletes.
+</li><li><strong>Time travel</strong> and versioning for audits and rollbacks.
+</li><li><strong>Schema enforcement and evolution</strong> without rewriting old data.
+</li></ul>
+</li><li><strong>Compute Layer:</strong> Multiple engines (Spark, Flink, Trino, Databricks SQL, Snowflake) run batch, streaming, SQL BI, and ML directly on the same tables.
+</li><li><strong>Governance and Security Layer:</strong> Central catalogs (Unity Catalog, AWS Glue Catalog, Apache Atlas) enforce fine-grained access control, PII masking, and data lineage.
+</li></ul>
+<p><strong>3. How Lakehouse Combines Lake + Warehouse Features:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Need</th><th>Data Lake Alone</th><th>Data Warehouse Alone</th><th>Lakehouse Solution</th></tr></thead><tbody><tr><td><strong>Data Variety &amp; Low Cost</strong></td><td>Yes (all formats on S3)</td><td>No (expensive, structured focus)</td><td>Stores open Parquet/ORC on S3/ADLS/GCS</td></tr><tr><td><strong>ACID Updates &amp; Deletes</strong></td><td>No</td><td>Yes</td><td><code>_delta_log</code> / Iceberg OCC / Hudi timeline</td></tr><tr><td><strong>Fast SQL &amp; BI</strong></td><td>Slow unindexed scans</td><td>Yes (MPP + stats)</td><td>File pruning (<code>min</code>/<code>max</code>), <code>ZORDER</code>, caching</td></tr><tr><td><strong>ML &amp; Streaming</strong></td><td>Yes (Python, Spark)</td><td>Limited SQL focus</td><td>Native Spark/Flink batch + streaming + ML</td></tr></tbody></table></div>
+        </div>
+      </article>
+
+      <article class="q-card" id="section-b-comprehensive-exam-slot-2-q3">
+        <div class="q-head">
+          <h3>Question 2a [7 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Describe the different types of joins supported by Spark, including:</strong> <em>Inner Join, Left Outer Join, Right Outer Join, Full Outer Join, Broadcast Join, Left Semi Join, Left Anti Join, Cross Join.</em> <strong>For each join type: (i) Provide a brief explanation, (ii) Give a small sample input (2–3 rows per table), (iii) Show the expected output, (iv) Include skeleton code indicating the join condition.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Spark joins combine two DataFrames by key (or all pairs in Cross Join) to enrich rows, filter matches, find missing records, or avoid shuffles with Broadcast.</p>
+<p>Assume we have two small tables, <strong><code>orders</code></strong> (<code>df1</code>) and <strong><code>customers</code></strong> (<code>df2</code>), joined on <code>cust_id</code> (except Cross Join, which uses <code>colors</code> and <code>sizes</code> to keep it clear):</p>
+<p><strong>Sample Input <code>orders</code> (<code>df1</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>order_id</th><th>cust_id</th><th>amount</th></tr></thead><tbody><tr><td>101</td><td>1</td><td>500</td></tr><tr><td>102</td><td>2</td><td>300</td></tr><tr><td>103</td><td>4</td><td>200</td></tr></tbody></table></div>
+<p><strong>Sample Input <code>customers</code> (<code>df2</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>cust_id</th><th>name</th></tr></thead><tbody><tr><td>1</td><td>Asha</td></tr><tr><td>2</td><td>Ravi</td></tr><tr><td>3</td><td>Maya</td></tr></tbody></table></div>
+<h4>1. Inner Join (<code>&quot;inner&quot;</code>)</h4>
+<ul><li><strong>(i) How it works:</strong> Returns only rows whose <code>cust_id</code> exists in <strong>both</strong> <code>df1</code> and <code>df2</code>. Unmatched rows (<code>cust_id</code> 3 and 4) are dropped.
+</li><li><strong>(ii) Input:</strong> <code>orders</code> (3 rows above) and <code>customers</code> (3 rows above).
+</li><li><strong>(iii) Expected Output:</strong>
+</li></ul>
+<div class="table-wrap"><table><thead><tr><th>cust_id</th><th>order_id</th><th>amount</th><th>name</th></tr></thead><tbody><tr><td>1</td><td>101</td><td>500</td><td>Asha</td></tr><tr><td>2</td><td>102</td><td>300</td><td>Ravi</td></tr></tbody></table></div>
+<ul><li><strong>(iv) Skeleton Code:</strong>
+</li></ul>
+<pre class="code-block"><code class="lang-python">result = df1.join(df2, on=df1.cust_id == df2.cust_id, how=&quot;inner&quot;)</code></pre>
+<h4>2. Left Outer Join (<code>&quot;left&quot;</code> / <code>&quot;left_outer&quot;</code>)</h4>
+<ul><li><strong>(i) How it works:</strong> Keeps <strong>all</strong> rows from the left DataFrame (<code>df1</code>), attaches matching columns from <code>df2</code>, and fills <code>null</code> where <code>df2</code> has no match.
+</li><li><strong>(ii) Input:</strong> <code>orders</code> (3 rows) and <code>customers</code> (3 rows).
+</li><li><strong>(iii) Expected Output:</strong>
+</li></ul>
+<div class="table-wrap"><table><thead><tr><th>cust_id</th><th>order_id</th><th>amount</th><th>name</th></tr></thead><tbody><tr><td>1</td><td>101</td><td>500</td><td>Asha</td></tr><tr><td>2</td><td>102</td><td>300</td><td>Ravi</td></tr><tr><td>4</td><td>103</td><td>200</td><td>null</td></tr></tbody></table></div>
+<ul><li><strong>(iv) Skeleton Code:</strong>
+</li></ul>
+<pre class="code-block"><code class="lang-python">result = df1.join(df2, on=&quot;cust_id&quot;, how=&quot;left&quot;)</code></pre>
+<h4>3. Right Outer Join (<code>&quot;right&quot;</code> / <code>&quot;right_outer&quot;</code>)</h4>
+<ul><li><strong>(i) How it works:</strong> Keeps <strong>all</strong> rows from the right DataFrame (<code>df2</code>), attaches matching columns from <code>df1</code>, and fills <code>null</code> where <code>df1</code> has no match.
+</li><li><strong>(ii) Input:</strong> <code>orders</code> (3 rows) and <code>customers</code> (3 rows).
+</li><li><strong>(iii) Expected Output:</strong>
+</li></ul>
+<div class="table-wrap"><table><thead><tr><th>cust_id</th><th>order_id</th><th>amount</th><th>name</th></tr></thead><tbody><tr><td>1</td><td>101</td><td>500</td><td>Asha</td></tr><tr><td>2</td><td>102</td><td>300</td><td>Ravi</td></tr><tr><td>3</td><td>null</td><td>null</td><td>Maya</td></tr></tbody></table></div>
+<ul><li><strong>(iv) Skeleton Code:</strong>
+</li></ul>
+<pre class="code-block"><code class="lang-python">result = df1.join(df2, on=&quot;cust_id&quot;, how=&quot;right&quot;)</code></pre>
+<h4>4. Full Outer Join (<code>&quot;outer&quot;</code> / <code>&quot;full&quot;</code>)</h4>
+<ul><li><strong>(i) How it works:</strong> Keeps <strong>all</strong> rows from both <code>df1</code> and <code>df2</code>. Matches pairs where keys agree, and fills <code>null</code> for missing columns on either side.
+</li><li><strong>(ii) Input:</strong> <code>orders</code> (3 rows) and <code>customers</code> (3 rows).
+</li><li><strong>(iii) Expected Output:</strong>
+</li></ul>
+<div class="table-wrap"><table><thead><tr><th>cust_id</th><th>order_id</th><th>amount</th><th>name</th></tr></thead><tbody><tr><td>1</td><td>101</td><td>500</td><td>Asha</td></tr><tr><td>2</td><td>102</td><td>300</td><td>Ravi</td></tr><tr><td>3</td><td>null</td><td>null</td><td>Maya</td></tr><tr><td>4</td><td>103</td><td>200</td><td>null</td></tr></tbody></table></div>
+<ul><li><strong>(iv) Skeleton Code:</strong>
+</li></ul>
+<pre class="code-block"><code class="lang-python">result = df1.join(df2, on=&quot;cust_id&quot;, how=&quot;outer&quot;)</code></pre>
+<h4>5. Broadcast Join (<code>F.broadcast(small_df)</code>)</h4>
+<ul><li><strong>(i) How it works:</strong> A performance join strategy (commonly inner or left). Spark sends a complete copy of the small DataFrame (<code>df2</code>, under the <strong>10 MB</strong> default auto-broadcast threshold) to every executor so the huge left table (<code>df1</code>) never shuffles across the network.
+</li><li><strong>(ii) Input:</strong> Large <code>orders</code> (<code>df1</code>, 3 sample rows above) and small <code>customers</code> (<code>df2</code>, 3 sample rows above).
+</li><li><strong>(iii) Expected Output (with <code>how=&quot;inner&quot;</code>):</strong>
+</li></ul>
+<div class="table-wrap"><table><thead><tr><th>cust_id</th><th>order_id</th><th>amount</th><th>name</th></tr></thead><tbody><tr><td>1</td><td>101</td><td>500</td><td>Asha</td></tr><tr><td>2</td><td>102</td><td>300</td><td>Ravi</td></tr></tbody></table></div>
+<ul><li><strong>(iv) Skeleton Code:</strong>
+</li></ul>
+<pre class="code-block"><code class="lang-python">from pyspark.sql.functions import broadcast
+result = df1.join(broadcast(df2), on=&quot;cust_id&quot;, how=&quot;inner&quot;)</code></pre>
+<h4>6. Left Semi Join (<code>&quot;left_semi&quot;</code>)</h4>
+<ul><li><strong>(i) How it works:</strong> Acts like SQL <code>EXISTS</code>. Keeps rows from <code>df1</code> that have a match in <code>df2</code>, <strong>returning only columns from <code>df1</code></strong> (none from <code>df2</code>).
+</li><li><strong>(ii) Input:</strong> <code>orders</code> (3 rows) and <code>customers</code> (3 rows).
+</li><li><strong>(iii) Expected Output:</strong>
+</li></ul>
+<div class="table-wrap"><table><thead><tr><th>order_id</th><th>cust_id</th><th>amount</th></tr></thead><tbody><tr><td>101</td><td>1</td><td>500</td></tr><tr><td>102</td><td>2</td><td>300</td></tr></tbody></table></div>
+<ul><li><strong>(iv) Skeleton Code:</strong>
+</li></ul>
+<pre class="code-block"><code class="lang-python">result = df1.join(df2, on=&quot;cust_id&quot;, how=&quot;left_semi&quot;)</code></pre>
+<h4>7. Left Anti Join (<code>&quot;left_anti&quot;</code>)</h4>
+<ul><li><strong>(i) How it works:</strong> Acts like SQL <code>NOT EXISTS</code>. Keeps rows from <code>df1</code> that have <strong>no match</strong> in <code>df2</code>, returning only <code>df1</code> columns. Ideal for finding orphan records or new inserts.
+</li><li><strong>(ii) Input:</strong> <code>orders</code> (3 rows) and <code>customers</code> (3 rows).
+</li><li><strong>(iii) Expected Output:</strong>
+</li></ul>
+<div class="table-wrap"><table><thead><tr><th>order_id</th><th>cust_id</th><th>amount</th></tr></thead><tbody><tr><td>103</td><td>4</td><td>200</td></tr></tbody></table></div>
+<ul><li><strong>(iv) Skeleton Code:</strong>
+</li></ul>
+<pre class="code-block"><code class="lang-python">result = df1.join(df2, on=&quot;cust_id&quot;, how=&quot;left_anti&quot;)</code></pre>
+<h4>8. Cross Join (<code>df1.crossJoin(df2)</code>)</h4>
+<ul><li><strong>(i) How it works:</strong> Produces the Cartesian product by pairing every row of <code>df1</code> with every row of <code>df2</code> (<code>N x M</code> rows). Uses no join key.
+</li><li><strong>(ii) Input:</strong> <code>colors</code> (<code>[&quot;Red&quot;, &quot;Blue&quot;]</code>, 2 rows) and <code>sizes</code> (<code>[&quot;S&quot;, &quot;M&quot;]</code>, 2 rows).
+</li><li><strong>(iii) Expected Output (2 x 2 = 4 rows):</strong>
+</li></ul>
+<div class="table-wrap"><table><thead><tr><th>color</th><th>size</th></tr></thead><tbody><tr><td>Red</td><td>S</td></tr><tr><td>Red</td><td>M</td></tr><tr><td>Blue</td><td>S</td></tr><tr><td>Blue</td><td>M</td></tr></tbody></table></div>
+<ul><li><strong>(iv) Skeleton Code:</strong>
+</li></ul>
+<pre class="code-block"><code class="lang-python">result = colors_df.crossJoin(sizes_df)</code></pre>
+        </div>
+      </article>
+
+      <article class="q-card" id="section-b-comprehensive-exam-slot-2-q4">
+        <div class="q-head">
+          <h3>Question 2b [3 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>What are Delta Tables / ACID transactions in Data Lakes, and why are they important?</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Delta Tables add a <code>_delta_log</code> JSON transaction log over Data Lake Parquet files to provide ACID guarantees, safe row-level updates, and time travel.</p>
+<ol><li><strong>What They Are:</strong> A <strong>Delta Table</strong> pairs standard Parquet data files on object storage (S3, ADLS, GCS) with an ordered <code>_delta_log/</code> transaction log that records every commit atomically.
+</li><li><strong>How ACID Works:</strong>
+<ul><li><strong>Atomicity &amp; Isolation:</strong> Readers always see a clean committed snapshot while writers execute. Failed jobs never expose half-written files.
+</li><li><strong>Consistency &amp; Durability:</strong> Schema enforcement blocks invalid column types on write, and committed changes persist on durable cloud object storage.
+</li></ul>
+</li><li><strong>Why They Are Important:</strong>
+<ul><li>Enables reliable <code>MERGE INTO</code> upserts and deletes (critical for CDC pipelines and GDPR user deletions).
+</li><li>Supports <strong>Time Travel</strong> (<code>versionAsOf</code>, <code>timestampAsOf</code>) for audits and instant error recovery.
+</li><li>Allows batch and streaming jobs to read and write the same table concurrently without corruption.
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="section-b-comprehensive-exam-slot-2-q5">
+        <div class="q-head">
+          <h3>Question 3a [5 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Scenario:</strong> A fintech company processes real-time payment transactions (500 GB/day) from multiple sources (mobile apps, POS systems, APIs). Data may arrive out-of-order and requires fraud detection within seconds.</p>
+<ol><li><strong>Design a Bronze -&gt; Silver -&gt; Gold pipeline for this system.</strong>
+</li><li><strong>Suggest storage formats for each layer.</strong>
+</li><li><strong>Explain how you will handle late events and real-time processing requirements.</strong>
+</li></ol></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Stream payment events through Kafka into Bronze Avro/JSON, run low-latency Spark Structured Streaming with watermarking and fraud scoring in Silver, and store Gold aggregates and alerts in Delta/Parquet plus low-latency serving stores.</p>
+<div class="mermaid-wrap"><div class="mermaid">flowchart LR
+  SRC[&quot;Apps / POS / APIs&quot;] --&gt; K[&quot;Kafka (TLS + Keyed by account_id)&quot;]
+  K --&gt; B[&quot;Bronze: Raw Avro/JSON&quot;]
+  K --&gt; SS[&quot;Spark Structured Streaming (Watermark + Fraud Rules)&quot;]
+  SS --&gt; S[&quot;Silver: Delta Lake / Hudi (Parquet)&quot;]
+  SS --&gt; AL[&quot;Fraud Alert Topic -&gt; Block / PagerDuty (&lt; 5s)&quot;]
+  S --&gt; G[&quot;Gold: Delta / Parquet + Snowflake/Redis&quot;]</div></div>
+<ol><li><strong>Bronze -&gt; Silver -&gt; Gold Pipeline Design (500 GB/day):</strong>
+<ul><li><strong>Ingestion:</strong> Mobile apps, POS terminals, and payment APIs publish events (serialized in <strong>Avro</strong> or JSON over TLS) to <strong>Apache Kafka</strong> topics partitioned by <code>account_id</code> or <code>card_id</code> with <code>acks=all</code> for zero message loss.
+</li><li><strong>Bronze Layer (Raw):</strong> Spark Structured Streaming writes raw events untouched with Kafka metadata (topic, offset, ingestion timestamp) to cloud object storage (S3/ADLS) partitioned by <code>ingest_date</code> and <code>hour</code>.
+</li><li><strong>Silver Layer (Cleaned &amp; Fraud-Scored):</strong> Spark Structured Streaming parses schemas, validates <code>amount &gt; 0</code> and non-null <code>transaction_id</code>, removes duplicates, enriches with cached/broadcast customer risk profiles (stream-to-static join), runs real-time fraud rules (such as sudden location change or amount spike), and triggers immediate fraud alerts within seconds while persisting clean records to Silver.
+</li><li><strong>Gold Layer (Business &amp; Compliance):</strong> Aggregates daily and hourly transaction counts, merchant volumes, and confirmed fraud rates for BI dashboards and regulatory reporting.
+</li></ul>
+</li></ol>
+<ol><li><strong>Storage Formats for Each Layer:</strong>
+<ul><li><strong>Bronze:</strong> <strong>Apache Avro</strong> (compact row-based format with embedded JSON schema, fast streaming writes, clean schema evolution) or compressed JSON.
+</li><li><strong>Silver:</strong> <strong>Delta Lake</strong> or <strong>Apache Hudi (Merge-on-Read)</strong> backed by <strong>Parquet</strong> — supports fast streaming upserts (such as updating a transaction from <code>pending</code> to <code>flagged</code> or <code>settled</code>), ACID transactions, and time travel.
+</li><li><strong>Gold:</strong> <strong>Parquet</strong> (or Delta Lake) partitioned by <code>txn_date</code> for fast columnar BI analytics and warehouse queries.
+</li></ul>
+</li></ol>
+<ol><li><strong>Handling Late Events and Real-Time Fraud Requirements:</strong>
+<ul><li><strong>Late &amp; Out-of-Order Events:</strong> Use <strong>Event Time</strong> (<code>txn_timestamp</code>) rather than arrival time. Apply <strong>Watermarking</strong> and deduplication:
+</li></ul>
+</li></ol>
+<p><code>.withWatermark(&quot;txn_timestamp&quot;, &quot;10 minutes&quot;).dropDuplicates([&quot;transaction_id&quot;, &quot;txn_timestamp&quot;])</code> This keeps state bounded in memory while correctly updating sliding fraud windows (such as <code>&quot;5 transactions in 10 minutes&quot;</code>) when delayed POS events arrive within 10 minutes.</p>
+<ul><li><strong>Sub-Second / Few-Second Fraud Detection:</strong> Use Spark Structured Streaming <strong>continuous processing</strong> (<code>trigger(continuous=&quot;1 second&quot;)</code>) or tight micro-batches (<code>trigger(processingTime=&quot;2 seconds&quot;)</code>) with <code>checkpointLocation</code> on S3/HDFS, routing flagged events immediately to a high-priority Kafka <code>fraud_alerts</code> topic rather than waiting for Gold batch jobs.
+</li></ul>
+        </div>
+      </article>
+
+      <article class="q-card" id="section-b-comprehensive-exam-slot-2-q6">
+        <div class="q-head">
+          <h3>Question 3b [5 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Scenario:</strong> A hospital collects patient vitals, lab reports, and IoT device data. Data is sensitive, partially structured, and must comply with strict audit requirements.</p>
+<ul><li><strong>Design a Medallion Architecture for this system.</strong>
+</li><li><strong>Explain how you will ensure data privacy, consistency, and auditability.</strong>
+</li><li><strong>Recommend formats and partitioning strategies.</strong>
+</li></ul></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Isolate raw PHI/PII in encrypted Bronze storage, standardize and mask/tokenize sensitive fields in ACID-backed Silver tables with full lineage, and serve only anonymized or role-restricted Gold aggregates.</p>
+<ol><li><strong>Medallion Architecture Design:</strong>
+<ul><li><strong>Ingestion:</strong> Stream IoT vitals (Kafka over TLS) and pull lab reports (HL7/FHIR JSON) plus EHR database changes (CDC/JDBC over SSL) into an isolated, encrypted landing zone.
+</li><li><strong>Bronze Layer (Restricted Raw):</strong> Store raw vitals, lab JSON payloads, and device logs untouched with ingestion metadata (<code>source_system</code>, <code>ingest_time</code>). Access is locked strictly to automated service accounts.
+</li><li><strong>Silver Layer (Cleaned, Standardized, Protected):</strong> Spark cleans missing or noisy IoT spikes, normalizes units and timestamps, converts nested lab JSON into typed columns, enforces schema rules, and applies <strong>masking, tokenization, and de-identification</strong> before analysts can touch the data.
+</li><li><strong>Gold Layer (Clinical &amp; Compliance Analytics):</strong> Pre-computed patient-risk views, ward occupancy KPIs, and de-identified research cohorts exposed through RBAC-controlled BI views.
+</li></ul>
+</li></ol>
+<ol><li><strong>Ensuring Data Privacy, Consistency, and Auditability:</strong>
+<ul><li><strong>Privacy (HIPAA / PII Compliance):</strong>
+<ul><li><strong>Classify &amp; Minimize:</strong> Tag <strong>PHI</strong> (diagnoses, lab results) and <strong>PII</strong> (patient name, SSN/Aadhaar, phone) at ingestion. Drop direct identifiers like SSN where not needed.
+</li><li><strong>Masking, Tokenization, Encryption:</strong> Replace direct IDs with vault-backed <strong>tokens</strong> (<code>patient_token</code>) in Silver/Gold, and mask contact fields for non-clinical analysts. Encrypt data <strong>at rest</strong> (S3 SSE with KMS customer-managed keys) and <strong>in transit</strong> (TLS 1.3 mTLS).
+</li><li><strong>Access Control &amp; Secrets:</strong> Apply <strong>Least Privilege</strong> with <strong>RBAC</strong> and <strong>ABAC</strong> (for example, doctors see their ward patients while researchers see only anonymized aggregates) and store DB/vault keys in <strong>HashiCorp Vault</strong> or <strong>AWS Secrets Manager</strong>.
+</li></ul>
+</li><li><strong>Consistency:</strong> Enforce explicit <code>StructType</code> schemas and <strong>Great Expectations / Deequ</strong> rules (valid vital ranges such as heart rate <code>20–250 bpm</code>) in Silver, routing invalid IoT rows to a quarantine table. Use ACID table transactions so partial writes never appear.
+</li><li><strong>Auditability:</strong> Use <strong>Delta Lake</strong> (<code>_delta_log</code>) or <strong>Apache Iceberg</strong> snapshots for <strong>Time Travel</strong> (reproducing the exact data state at any past clinical date). Track end-to-end <strong>Data Lineage</strong> (<code>Apache Atlas</code> / <code>OpenLineage</code>) and log every data access (<code>user_id</code>, timestamp, table, purpose) into immutable centralized logs (<strong>ELK / CloudWatch</strong>).
+</li></ul>
+</li></ol>
+<ol><li><strong>Recommended Formats and Partitioning Strategies:</strong>
+<ul><li><strong>Formats:</strong> <strong>Avro</strong> or compressed JSON in <strong>Bronze</strong> (handles partially structured lab/IoT payloads). Use <strong>Delta Lake</strong> or <strong>Apache Iceberg (Parquet)</strong> in <strong>Silver</strong> and <strong>Gold</strong> (gives ACID, schema evolution, time travel, and fast columnar analytics).
+</li><li><strong>Partitioning Strategies:</strong>
+<ul><li>Partition <strong>Bronze/Silver IoT vitals</strong> by <code>event_date</code> (and <code>facility_id</code> or <code>department</code> if high volume) to prune time-range scans while avoiding tiny files per patient.
+</li><li>Do <strong>not</strong> partition directly by <code>patient_id</code> (too many small files and privacy leakage in folder names). Instead use <strong><code>ZORDER BY (patient_token, event_time)</code></strong> (Delta) or Iceberg <strong>hidden partitioning</strong> by day.
+</li></ul>
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="section-b-comprehensive-exam-slot-2-q7">
+        <div class="q-head">
+          <h3>Question 4a [7 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Explain the working of Apache Spark architecture, including Driver, Executor, DAG, and Cluster Manager.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Spark separates coordination (Driver), resource allocation (Cluster Manager), execution planning (DAG), and parallel worker computation (Executors) to process data in memory across a cluster.</p>
+<div class="mermaid-wrap"><div class="mermaid">flowchart TD
+  DRV[&quot;Driver Program (SparkSession / SparkContext)&lt;br/&gt;Builds DAG -&gt; DAGScheduler -&gt; TaskScheduler&quot;]
+  CM[&quot;Cluster Manager&lt;br/&gt;(YARN / Kubernetes / Standalone / Mesos)&quot;]
+  E1[&quot;Worker Node 1: Executor&lt;br/&gt;(Tasks + RAM Cache + Disk Spill)&quot;]
+  E2[&quot;Worker Node 2: Executor&lt;br/&gt;(Tasks + RAM Cache + Disk Spill)&quot;]
+  DRV --&gt;|&quot;Requests resources&quot;| CM
+  CM --&gt;|&quot;Launches &amp; allocates&quot;| E1
+  CM --&gt;|&quot;Launches &amp; allocates&quot;| E2
+  DRV --&gt;|&quot;Sends serialized tasks &amp; monitors&quot;| E1
+  DRV --&gt;|&quot;Sends serialized tasks &amp; monitors&quot;| E2</div></div>
+<ol><li><strong>Driver Program (<code>SparkSession</code> / <code>SparkContext</code>):</strong>
+<ul><li>Acts as the &quot;brain&quot; or head chef of the Spark application.
+</li><li>Runs the user's main code, defines DataFrames/RDDs, tracks metadata and RDD lineage, asks the Cluster Manager for resources, schedules tasks onto executors, and collects final results (for actions like <code>collect()</code> or <code>show()</code>).
+</li></ul>
+</li></ol>
+<ol><li><strong>Cluster Manager (YARN, Kubernetes, Apache Mesos, Spark Standalone):</strong>
+<ul><li>Allocates CPU cores and RAM across competing applications on the cluster.
+</li><li>Starts <strong>Executors</strong> on worker nodes for the Driver, then steps back from task-level execution.
+</li></ul>
+</li></ol>
+<ol><li><strong>DAG (Directed Acyclic Graph) &amp; Lazy Evaluation:</strong>
+<ul><li><strong>Transformations</strong> (<code>filter</code>, <code>map</code>, <code>withColumn</code>, <code>join</code>, <code>groupBy</code>) do <strong>not</strong> run immediately (<strong>lazy evaluation</strong>). Instead, Spark records them as a <strong>DAG</strong> of logical steps.
+</li><li>When an <strong>Action</strong> (<code>count</code>, <code>show</code>, <code>write</code>, <code>collect</code>) is called, the <strong>Catalyst Optimizer</strong> (for DataFrames) and <strong>DAGScheduler</strong> optimize the plan and split the DAG at <strong>shuffle boundaries</strong> (wide dependencies like <code>groupBy</code> or <code>join</code>) into sequential <strong>Stages</strong> (<code>ShuffleMapStage</code> and final <code>ResultStage</code>).
+</li><li>Each Stage breaks into parallel <strong>Tasks</strong> (one task per data partition).
+</li></ul>
+</li></ol>
+<ol><li><strong>Executors (Worker Nodes):</strong>
+<ul><li>Long-lived JVM worker processes running on cluster machines (&quot;cooks&quot;).
+</li><li>Each Executor runs assigned <strong>Tasks</strong> in parallel across its CPU cores, holds intermediate partitions in <strong>RAM</strong> (spilling to disk only if RAM fills), exchanges shuffle blocks with other executors, and sends task metrics/results back to the Driver.
+</li><li>The <strong>TaskScheduler</strong> assigns tasks using <strong>data locality</strong> (sending code to the node holding the data), retries failed tasks automatically, and can launch <strong>speculative execution</strong> copies for slow straggler tasks.
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="section-b-comprehensive-exam-slot-2-q8">
+        <div class="q-head">
+          <h3>Question 4b [3 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>List any three techniques to optimize Spark jobs performance.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Fast Spark jobs minimize network shuffles, minimize disk I/O read size, and reuse intermediate data in RAM.</p>
+<ol><li><strong>Broadcast Join (and Skew Handling / AQE):</strong>
+<ul><li>Wrap small lookup DataFrames (under the 10 MB default threshold or small enough for executor RAM) in <code>broadcast(small_df)</code>. Spark copies the small table to every executor and avoids shuffling the huge fact table.
+</li><li>For skewed joins (where one hot key holds most rows), enable <strong>Adaptive Query Execution (AQE)</strong> (<code>spark.sql.adaptive.enabled = true</code>) or apply key <strong>salting</strong>.
+</li></ul>
+</li></ol>
+<ol><li><strong>Columnar Formats + Partition Pruning (<code>Parquet</code> + <code>partitionBy</code> + <code>coalesce</code>/<code>repartition</code>):</strong>
+<ul><li>Store data in <strong>Parquet</strong> or <strong>ORC</strong> rather than CSV/JSON so Spark reads only needed columns (<strong>projection pushdown</strong>) and skips irrelevant row groups using <code>min</code>/<code>max</code> statistics (<strong>predicate pushdown</strong>).
+</li><li>Partition output by query filters (such as <code>date</code> or <code>year</code>) and tune partition counts (<code>repartition</code> before large shuffles/joins, and <code>coalesce</code> before writing output to avoid thousands of tiny files).
+</li></ul>
+</li></ol>
+<ol><li><strong>Caching / Persisting Reused DataFrames and Filtering Early:</strong>
+<ul><li>Call <code>.cache()</code> or <code>.persist(StorageLevel.MEMORY_AND_DISK)</code> when a DataFrame is reused across multiple downstream actions or Gold aggregations so Spark does not recompute the DAG from scratch.
+</li><li>Filter rows (<code>filter</code>/<code>where</code>) and drop unused columns (<code>select</code>) as early as possible, and avoid calling <code>collect()</code> on large DataFrames so the Driver does not run out of memory.
+</li></ul>
+</li></ol>
+<p># Part II: Full-Course Comprehensive Sample Paper (Weeks 1–13)</p>
+<p><em>Ordered conceptually from storage foundations to production governance and observability. Follows the question styles of Slot 1, Slot 2, and live-lecture exam hints (Theory, Comparisons, Scenarios, and Fill-in-the-Blank Code).</em></p>
+        </div>
+      </article>
+    </section>
+
+    <section class="group" id="unit-1-storage-foundations-reliability-and-cloud-data-warehouses-weeks-1-2">
+      <h2 class="group-title">Unit 1: Storage Foundations, Reliability, and Cloud Data Warehouses (Weeks 1–2)</h2>
+      
+      
+      <article class="q-card" id="unit-1-storage-foundations-reliability-and-cloud-data-warehouses-weeks-1-2-q1">
+        <div class="q-head">
+          <h3>Question 1 (Week 1 — OLTP vs OLAP and CRUD) [5 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Compare OLTP and OLAP systems across purpose, schema, workload, latency, and tools. Explain how CRUD operations feed an OLAP Data Warehouse.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> OLTP keeps the business running today with fast row-level transactions, while OLAP plans tomorrow by scanning historical aggregates.</p>
+<ol><li><strong>OLTP vs OLAP Comparison:</strong>
+</li></ol>
+<div class="table-wrap"><table><thead><tr><th>Feature</th><th>OLTP (Online Transaction Processing)</th><th>OLAP (Online Analytical Processing)</th></tr></thead><tbody><tr><td><strong>Purpose</strong></td><td>Runs daily operations (orders, bookings, payments)</td><td>Supports BI dashboards, trends, and forecasting</td></tr><tr><td><strong>Data Scope</strong></td><td>Current operational state</td><td>Historical data across months or years</td></tr><tr><td><strong>Query Pattern</strong></td><td>Short, frequent reads and writes on single records</td><td>Long, complex scans, joins, <code>GROUP BY</code>, roll-ups</td></tr><tr><td><strong>Schema Design</strong></td><td>Highly <strong>normalized</strong> (reduces write duplication)</td><td><strong>Denormalized</strong> (star or snowflake schemas)</td></tr><tr><td><strong>Storage Layout</strong></td><td>Row-oriented (stores full row together)</td><td>Column-oriented (stores each column together)</td></tr><tr><td><strong>Concurrency &amp; Scale</strong></td><td>Thousands to millions of short concurrent ops/sec</td><td>Fewer concurrent queries, huge scan volume</td></tr><tr><td><strong>Tools</strong></td><td>PostgreSQL, MySQL, Oracle, SQL Server</td><td>Amazon Redshift, Snowflake, BigQuery, ClickHouse, Druid</td></tr></tbody></table></div>
+<ol><li><strong>How CRUD Connects OLTP to OLAP:</strong>
+<ul><li>User apps execute <strong>CRUD</strong> (<strong>C</strong>reate = <code>INSERT</code>, <strong>R</strong>ead = <code>SELECT</code>, <strong>U</strong>pdate = <code>UPDATE</code>, <strong>D</strong>elete = <code>DELETE</code>) against the OLTP database (such as PostgreSQL <code>ride_booking_db</code>).
+</li><li>Running heavy BI queries directly on OLTP slows down customer bookings (especially during sale spikes like Big Billion Days).
+</li><li>Therefore, an <strong>ETL or ELT pipeline</strong> extracts changed rows from OLTP (or via CDC/exports), transforms and cleans them, and loads them into an <strong>OLAP Data Warehouse</strong> (such as Redshift Serverless or Snowflake) for dashboards and reporting.
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-1-storage-foundations-reliability-and-cloud-data-warehouses-weeks-1-2-q2">
+        <div class="q-head">
+          <h3>Question 2 (Week 1 &amp; 3 — Row-Oriented vs Column-Oriented Storage) [4 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Explain how row-oriented and column-oriented databases store data physically on disk. Why are columnar databases faster for analytical queries?</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Row stores optimize <code>&quot;give me this one record&quot;</code> lookups, while column stores optimize <code>&quot;summarize these two columns across millions of records&quot;</code> scans.</p>
+<ol><li><strong>Physical Disk Layout:</strong>
+<ul><li><strong>Row-Oriented Storage (RDBMS / OLTP):</strong> Writes all columns of Row 1 together on a disk block, followed by all columns of Row 2 (<code>[101, Asha, Delhi, 500] [102, Ravi, Mumbai, 800]</code>). Inserting or updating one customer record touches one contiguous spot.
+</li><li><strong>Column-Oriented Storage (OLAP / Parquet / Redshift):</strong> Writes all values of Column 1 together, then all values of Column 2 (<code>[101, 102] [Asha, Ravi] [Delhi, Mumbai] [500, 800]</code>).
+</li></ul>
+</li></ol>
+<ol><li><strong>Why Columnar Databases Are Faster for Analytics:</strong>
+<ul><li><strong>Column Projection (Less Disk I/O):</strong> A query like <code>SELECT city, SUM(fare) FROM bookings GROUP BY city</code> reads only the <code>city</code> and <code>fare</code> column blocks instead of loading 20 unused columns per row.
+</li><li><strong>Higher Compression:</strong> Similar values sit next to each other (for example, repeated city names or numbers of the same type). Run-length and dictionary encoding shrink storage by 2x to 4x, fitting more data in RAM.
+</li><li><strong>Vectorized CPU Execution:</strong> CPUs scan tight arrays of identical types in batches instead of jumping across mixed-type fields.
+</li></ul>
+</li></ol>
+<p><strong>Exam Watch-Out:</strong> In the Week 3 live lecture, DuckDB was momentarily described as row-oriented during Q&amp;A, but DuckDB is an analytical columnar engine (<code>week-01</code> &amp; <code>dsp-summary-notes</code> confirm analytical engines store/process columnarly, and DuckDB reads Parquet directly).</p>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-1-storage-foundations-reliability-and-cloud-data-warehouses-weeks-1-2-q3">
+        <div class="q-head">
+          <h3>Question 3 (Week 1 &amp; 2 — ACID, BASE, and the CAP Theorem) [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Distinguish ACID from BASE using concrete examples. Explain the CAP theorem and justify why ride-booking payments choose CP while social media feeds choose AP.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> ACID guarantees strict correctness for single-record or multi-step transactions, while BASE and AP trade immediate consistency for high availability across distributed nodes.</p>
+<ol><li><strong>ACID Properties (RDBMS / OLTP — such as PostgreSQL):</strong>
+<ul><li><strong>Atomicity:</strong> All steps succeed together or the entire transaction rolls back (<code>BEGIN; INSERT rider 1100; INSERT booking with invalid driver 9999; ROLLBACK;</code> leaves zero partial rows).
+</li><li><strong>Consistency:</strong> Data must obey all table rules (<code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>, <code>CHECK (fare &gt;= 0)</code>). Inserting <code>fare = -500</code> fails immediately.
+</li><li><strong>Isolation:</strong> Concurrent transactions do not corrupt each other or expose uncommitted <strong>dirty reads</strong> (row locks pause Terminal 2 while Terminal 1 updates <code>booking_id = 1001</code>).
+</li><li><strong>Durability:</strong> Once <code>COMMIT</code> finishes, data survives power loss or server restarts. <em>(Exam distinction: <strong>Integrity</strong> enforces table rules, while <strong>Durability</strong> guarantees crash recovery.)</em>
+</li></ul>
+</li></ol>
+<ol><li><strong>BASE Model (NoSQL / Distributed Systems — such as Cassandra, DynamoDB):</strong>
+<ul><li><strong>Basically Available:</strong> Every request gets a response, even if some nodes are down or data is slightly stale.
+</li><li><strong>Soft State:</strong> Data across nodes can keep changing in the background without new user input as replication catches up.
+</li><li><strong>Eventual Consistency:</strong> Replicas converge to the same value after a short delay rather than instantly (for example, Instagram like counts or WhatsApp <code>&quot;sent&quot;</code> state syncing across regions).
+</li></ul>
+</li></ol>
+<ol><li><strong>CAP Theorem (<code>Consistency</code>, <code>Availability</code>, <code>Partition Tolerance</code>):</strong>
+<ul><li>A single-server database has no network partition (<code>P</code>), so it achieves <strong>CA</strong>.
+</li><li>In a distributed cluster, network failures (<strong>Partitions, <code>P</code></strong>) always happen. When <code>P</code> occurs, the system must choose <strong>CP</strong> or <strong>AP</strong>:
+<ul><li><strong>CP (Consistency over Availability — MongoDB, HBase):</strong> During a network split between Server A and Server B, the system rejects writes on the isolated side rather than risk two riders double-booking the same driver <code>D100</code> (or two customers spending the same bank balance).
+</li><li><strong>AP (Availability over Consistency — Cassandra, DynamoDB):</strong> Both servers keep accepting reads and writes even during a partition, then sync later. Ideal for social media likes, product views, or train-search browsing where brief staleness causes no financial harm.
+</li></ul>
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-1-storage-foundations-reliability-and-cloud-data-warehouses-weeks-1-2-q4">
+        <div class="q-head">
+          <h3>Question 4 (Week 1 — Polyglot Persistence and NoSQL / Specialized Stores) [5 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Classify the four NoSQL database types and four specialized data stores. Design a polyglot storage architecture for a food-delivery app like Zomato or Swiggy.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> No single database handles transactions, fast search, caching, and analytics equally well, so modern apps match each workload to the right store (<strong>polyglot persistence</strong>).</p>
+<ol><li><strong>Four NoSQL Store Types:</strong>
+<ul><li><strong>Document Store (MongoDB):</strong> Stores flexible nested JSON/BSON documents. Ideal for catalogs, menus, and user profiles with varying attributes.
+</li><li><strong>Key-Value Store (Redis):</strong> Ultra-fast in-memory lookup by key. Ideal for session state and hot caches.
+</li><li><strong>Wide-Column Store (Cassandra):</strong> High-throughput distributed writes partitioned by key. Ideal for time-ordered logs, telemetry, and messaging.
+</li><li><strong>Graph Database (Neo4j):</strong> Stores nodes and edges. Ideal for social networks, LinkedIn connections, and fraud rings.
+</li></ul>
+</li></ol>
+<ol><li><strong>Four Specialized Data Stores:</strong>
+<ul><li><strong>In-Memory Cache (Redis):</strong> Sub-millisecond reads to reduce database load.
+</li><li><strong>Search Engine (Elasticsearch / OpenSearch):</strong> Full-text fuzzy search, autocomplete, and faceted filtering.
+</li><li><strong>Cloud Object Storage (AWS S3, Azure ADLS, GCS):</strong> Cheap petabyte storage for raw logs, images, and Parquet files.
+</li><li><strong>Time-Series Database (InfluxDB, AWS Timestream):</strong> Optimized for timestamped IoT and GPS metrics.
+</li></ul>
+</li></ol>
+<ol><li><strong>Polyglot Design for Food Delivery (Swiggy / Zomato):</strong>
+<ul><li><strong>Payments and Orders:</strong> <strong>PostgreSQL (RDBMS)</strong> for strict ACID compliance and zero double-charging.
+</li><li><strong>Restaurant Menus and Reviews:</strong> <strong>MongoDB (Document)</strong> for flexible, nested dish options and add-ons.
+</li><li><strong>Menu Search and Autocomplete:</strong> <strong>Elasticsearch</strong> for fast typo-tolerant food search.
+</li><li><strong>Live Driver GPS and Surge Cache:</strong> <strong>Redis</strong> (or <strong>Cassandra / Timestream</strong>) for rapid location updates.
+</li><li><strong>Raw Clickstream and Historical Analytics:</strong> <strong>AWS S3 + Redshift / Snowflake</strong> for monthly delivery-time KPIs and ML recommendations.
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-1-storage-foundations-reliability-and-cloud-data-warehouses-weeks-1-2-q5">
+        <div class="q-head">
+          <h3>Question 5 (Week 2 — Traditional vs Modern Data Warehouses and MPP) [5 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Contrast Traditional and Modern Data Warehouses. Trace the 6-step MPP query parallelization flow and state when a data shuffle is avoided.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Modern cloud warehouses decouple compute from storage and use Massively Parallel Processing (MPP) across shared-nothing nodes to scan billions of rows in seconds.</p>
+<ol><li><strong>Traditional vs Modern Data Warehouse:</strong>
+</li></ol>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Traditional DWH (Teradata, Netezza, Exadata)</th><th>Modern Cloud DWH (Snowflake, Redshift, BigQuery)</th></tr></thead><tbody><tr><td><strong>Cost &amp; Setup</strong></td><td>High upfront CapEx (<em>crores</em> before first query)</td><td>Pay-as-you-go, low upfront cost</td></tr><tr><td><strong>Compute &amp; Storage</strong></td><td>Tightly coupled (buying compute forces storage)</td><td><strong>Decoupled</strong> (scale compute and storage separately)</td></tr><tr><td><strong>Scaling Speed</strong></td><td>Slow hardware procurement (weeks/months)</td><td>Elastic auto-scaling in seconds (handles Diwali surges)</td></tr><tr><td><strong>Data Types</strong></td><td>Structured tables only</td><td>Native structured + semi-structured (JSON, Parquet, Avro)</td></tr><tr><td><strong>Lake Integration</strong></td><td>Rigid overnight batch ETL</td><td>Direct external queries (Redshift Spectrum, ELT)</td></tr></tbody></table></div>
+<ol><li><strong>MPP Shared-Nothing Architecture &amp; 6-Step Query Flow:</strong>
+<ul><li><strong>Shared-Nothing:</strong> Each <strong>Compute Node</strong> owns its own CPU, RAM, and local storage so nodes never fight over shared disks. A <strong>Leader / Coordinator Node</strong> manages SQL planning and final assembly.
+</li><li><strong>6-Step Flow:</strong>
+<ol><li>Client submits SQL query to the <strong>Leader / Coordinator Node</strong>.
+</li><li>Leader parses SQL and builds an optimized parallel execution plan.
+</li><li>Leader pushes query fragments down to the <strong>Compute Nodes</strong> holding relevant partitions.
+</li><li>Compute Nodes scan columnar slices, filter, and compute <strong>partial aggregations</strong> locally in parallel.
+</li><li>Nodes exchange intermediate rows over a <strong>high-speed interconnect</strong> (<strong>Data Shuffle</strong>) only when grouping or join keys live on different nodes.
+</li><li>Leader merges partial results, sorts, and returns the final answer.
+</li></ol>
+</li><li><strong>When Shuffle Is Avoided:</strong> If a table is already distributed/partitioned by <code>region</code> (North on Node 1, South on Node 2, West on Node 3) and the query runs <code>SELECT region, SUM(sales) FROM orders GROUP BY region</code>, each node completes its region locally with <strong>zero network shuffle</strong>.
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-1-storage-foundations-reliability-and-cloud-data-warehouses-weeks-1-2-q6">
+        <div class="q-head">
+          <h3>Question 6 (Week 2 — Snowflake vs Amazon Redshift) [4 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Describe Snowflake's 3-layer architecture and compare it with Amazon Redshift (Provisioned vs Serverless).</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Snowflake separates storage, multi-cluster virtual warehouses, and cloud services across clouds, while Redshift is an AWS-native MPP warehouse offering both fixed Provisioned clusters and pay-per-second Serverless workgroups.</p>
+<ol><li><strong>Snowflake 3-Layer Multi-Cluster Shared Data Architecture:</strong>
+<ul><li><strong>Database Storage Layer:</strong> Stores structured and semi-structured (<code>VARIANT</code> for JSON/Parquet/Avro) data in compressed, micro-partitioned columnar format.
+</li><li><strong>Query Processing (Compute) Layer:</strong> Independent <strong>Virtual Warehouses</strong> (MPP compute clusters). Teams run separate warehouses (one for BI, one for ETL, one for Data Science) on the same storage without blocking each other. Supports zero-copy cloning and time travel.
+</li><li><strong>Cloud Services Layer (&quot;The Brain&quot;):</strong> Handles SQL parsing, optimization, metadata, authentication, and RBAC security. Runs across AWS, Azure, and GCP.
+</li></ul>
+</li></ol>
+<ol><li><strong>Amazon Redshift (Provisioned vs Serverless):</strong>
+<ul><li><strong>Architecture:</strong> <strong>Leader Node</strong> (parses SQL, builds plans, aggregates results) + <strong>Compute Nodes</strong> (columnar storage + parallel execution). Loads S3 files fast via <code>COPY</code> using an <strong>IAM Role</strong> (for example, 49,989 <code>tickit</code> users in 4.1 s), and queries raw S3 archives directly via <strong>Redshift Spectrum</strong>.
+</li><li><strong>Provisioned Cluster:</strong> Fixed node types and counts. Best for steady, predictable 24/7 workloads.
+</li><li><strong>Redshift Serverless:</strong> Auto-scales compute and charges <strong>pay-per-second</strong> using a <strong>Namespace</strong> (databases, tables, users, data shares) and a <strong>Workgroup</strong> (compute capacity). Best for spiky or ad-hoc workloads.
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+    </section>
+
+    <section class="group" id="unit-2-cloud-object-storage-file-formats-and-modern-table-formats-weeks-3-5">
+      <h2 class="group-title">Unit 2: Cloud Object Storage, File Formats, and Modern Table Formats (Weeks 3 &amp; 5)</h2>
+      
+      
+      <article class="q-card" id="unit-2-cloud-object-storage-file-formats-and-modern-table-formats-weeks-3-5-q1">
+        <div class="q-head">
+          <h3>Question 7 (Week 3 &amp; 4 — Cloud Object Storage and Parquet Internals) [5 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Explain the structure of an object in Cloud Object Storage and why S3 is durable. Then trace how Parquet internals enable Predicate Pushdown and Projection Pushdown.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Cloud Object Storage holds immutable objects at 11-nines durability, and Parquet organizes each file into row groups, column chunks, and metadata statistics so engines skip both irrelevant rows and unused columns.</p>
+<ol><li><strong>Cloud Object Storage (AWS S3, Azure ADLS, GCS, Local MinIO):</strong>
+<ul><li><strong>Three Parts of an Object:</strong> (1) <strong>Data</strong> (file payload such as Parquet, CSV, image), (2) <strong>Metadata</strong> (size, content type, creation time), (3) <strong>Unique Identifier</strong> (object key/URI).
+</li><li><strong>Durability:</strong> Stores multiple copies across independent storage facilities. AWS S3 provides <strong>99.999999999% (11 nines)</strong> durability at low pay-per-use cost.
+</li></ul>
+</li></ol>
+<ol><li><strong>Parquet Physical Internals and Pushdowns:</strong>
+<ul><li><strong>File Structure:</strong> <code>Parquet File -&gt; Row Groups</code> (horizontal row batches, for example rows 1–1000) <code>-&gt; Column Chunks</code> (one per column per row group) <code>-&gt; Pages + File Footer Metadata</code> (<code>min</code>/<code>max</code> and <code>null</code> count per column chunk).
+</li><li><strong>Three Complementary Optimization Axes:</strong>
+<ol><li><strong>Partitioning (Folder Pruning):</strong> Directory layout (such as <code>year=2026/month=10/</code>) skips entire folders before opening files.
+</li><li><strong>Predicate Pushdown (Row-Group Pruning):</strong> When querying <code>WHERE fare &gt; 5000</code>, the engine reads the Parquet footer metadata first and skips any Row Group whose <code>max(fare)</code> is <code>1500</code>.
+</li><li><strong>Projection Pushdown (Column Pruning):</strong> Reads only the column chunks listed in <code>SELECT driver_name, fare</code> instead of scanning all columns.
+</li></ol>
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-2-cloud-object-storage-file-formats-and-modern-table-formats-weeks-3-5-q2">
+        <div class="q-head">
+          <h3>Question 8 (Week 3 — Data Lake File Formats and NYC Taxi Benchmarks) [5 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Compare CSV, Apache Avro, Apache Parquet, and Apache ORC using storage layout, schema support, the 1-million-row NYC Taxi benchmarks, and best-fit workloads.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Avro wins for fast row-based streaming writes with schema evolution, while Parquet and ORC win for compressed columnar analytics.</p>
+<div class="table-wrap"><table><thead><tr><th>Format</th><th>Layout</th><th>Storage Size (1M Rows)</th><th>Read Time</th><th>Write Time</th><th>Compression</th><th>Schema &amp; Nested</th><th>Best Use Case</th></tr></thead><tbody><tr><td><strong>CSV</strong></td><td>Row (text)</td><td><strong>250 MB</strong></td><td><strong>3.2 s</strong></td><td><strong>0.8 s</strong></td><td>None</td><td>No</td><td>Small exports, human inspection</td></tr><tr><td><strong>Avro</strong></td><td>Row (binary)</td><td><strong>120 MB</strong></td><td><strong>2.5 s</strong></td><td><strong>0.9 s</strong></td><td>Snappy</td><td>Yes (JSON header)</td><td><strong>Kafka / streaming ingestion</strong>, schema evolution</td></tr><tr><td><strong>Parquet</strong></td><td>Columnar</td><td><strong>60 MB</strong></td><td><strong>0.6 s</strong></td><td><strong>1.4 s</strong></td><td>Snappy, GZIP</td><td>Yes</td><td><strong>General data lakes, Spark, DuckDB, BI</strong></td></tr><tr><td><strong>ORC</strong></td><td>Columnar</td><td><strong>55 MB</strong></td><td><strong>0.5 s</strong></td><td><strong>1.5 s</strong></td><td>Zlib, Snappy</td><td>Yes</td><td><strong>Hadoop / Apache Hive</strong> heavy analytics</td></tr></tbody></table></div>
+<ul><li><strong>Why CSV Fails at Scale:</strong> No embedded schema (allows <code>&quot;30&quot;</code> string inside an integer column), no compression, and forces full-row scans.
+</li><li><strong>Why Avro Fits Streaming:</strong> Stores its schema as a JSON header inside the file, handles forward/backward schema evolution cleanly, and appends rows fast (<code>0.9 s</code>).
+</li><li><strong>Exam Watch-Out:</strong> In the Week 3 video transcript, the speaker accidentally said &quot;Avro&quot; when reading ORC's <code>1.5 s</code> write time. <code>0.9 s</code> is Avro and <code>1.5 s</code> is ORC.
+</li></ul>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-2-cloud-object-storage-file-formats-and-modern-table-formats-weeks-3-5-q3">
+        <div class="q-head">
+          <h3>Question 9 (Week 5 — Modern Table Formats: Iceberg vs Delta Lake vs Apache Hudi) [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Compare Apache Iceberg, Delta Lake, and Apache Hudi across architecture, concurrency, schema/partition evolution, storage modes, and ideal workloads.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> All three add ACID transactions, upserts, and time travel to Data Lakes, with Iceberg leading multi-engine neutrality, Delta Lake leading Spark simplicity, and Hudi leading streaming upserts.</p>
+<div class="table-wrap"><table><thead><tr><th>Feature</th><th>Apache Iceberg (Netflix)</th><th>Delta Lake (Databricks)</th><th>Apache Hudi (Uber)</th></tr></thead><tbody><tr><td><strong>Metadata Architecture</strong></td><td>Tree: <code>metadata.json -&gt; Snapshots -&gt; Manifest Lists -&gt; Manifest Files -&gt; Data</code></td><td>Ordered JSON transaction log in <strong><code>_delta_log/</code></strong></td><td><strong>Hudi Timeline</strong> + <code>_hoodie_commit_time</code> metadata columns</td></tr><tr><td><strong>Concurrency / ACID</strong></td><td><strong>Optimistic Concurrency Control (OCC)</strong> across engines</td><td>OCC serialized in <code>_delta_log</code></td><td>Atomic timeline commits + rollbacks</td></tr><tr><td><strong>Schema Evolution</strong></td><td>Tracks <strong>unique numeric Column IDs</strong> (safe rename, reorder, add)</td><td><code>mergeSchema = true</code> + strict schema enforcement on write</td><td><code>hoodie.datasource.write.schema.allow.auto.evolution</code></td></tr><tr><td><strong>Partitioning</strong></td><td><strong>Hidden partitioning</strong> + <strong>Partition evolution</strong> without rewrite</td><td>Explicit partition columns</td><td>Explicit <code>partitionpath.field</code> + <code>recordkey</code> + <code>precombine</code></td></tr><tr><td><strong>Storage / Update Model</strong></td><td>Copy-on-Write or Merge-on-Read (<strong>Position &amp; Equality Deletes</strong>)</td><td><code>MERGE INTO</code> + <code>OPTIMIZE</code> compaction + <strong><code>ZORDER BY</code></strong> + <strong>CDF</strong></td><td><strong>Copy-on-Write (CoW)</strong> vs <strong>Merge-on-Read (MoR)</strong> + Avro delta logs</td></tr><tr><td><strong>Indexing &amp; Pruning</strong></td><td>Manifest <code>min</code>/<code>max</code>/<code>null</code> stats</td><td>File stats + <code>ZORDER</code> clustering</td><td><code>min</code>/<code>max</code>, <strong>Bloom filters</strong>, automated compaction</td></tr><tr><td><strong>Best Fit</strong></td><td>Multi-engine warehouses on lakes (Spark, Flink, Trino, Snowflake)</td><td>Spark/Databricks unified batch + streaming</td><td><strong>CDC, streaming ingestion, heavy row-level upserts</strong></td></tr></tbody></table></div>
+<ul><li><strong>Hudi CoW vs MoR Rule:</strong>
+<ul><li><strong>Copy-on-Write (CoW):</strong> Rewrites affected Parquet base files on every update. Gives <strong>fast reads</strong> and <strong>slower writes</strong> (best for <strong>read-heavy</strong> analytics).
+</li><li><strong>Merge-on-Read (MoR):</strong> Appends changes to row-based Avro delta logs and merges on read or via async compaction. Gives <strong>fast writes</strong> and slightly slower reads (best for <strong>write-heavy streaming</strong>).
+</li></ul>
+</li><li><strong>Exam Watch-Out:</strong> In Live Lecture 7, the instructor briefly swapped CoW and MoR (saying CoW is for write-heavy). Always state the true technical rule: <strong>MoR optimizes heavy writes, and CoW optimizes heavy reads.</strong>
+</li></ul>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-2-cloud-object-storage-file-formats-and-modern-table-formats-weeks-3-5-q4">
+        <div class="q-head">
+          <h3>Question 10 (Week 5 &amp; 8 — Fill-in-the-Blank Code: Apache Hudi Upsert and Incremental Read) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><em>This matches the 10-mark fill-in-the-blank programming question pattern highlighted in the Week 11 and Week 13 live lectures.</em></p>
+<p><strong>Fill in the five missing blanks (<code>[A]</code> through <code>[E]</code>) in the PySpark + Apache Hudi Silver-layer pipeline below:</strong></p>
+<pre class="code-block"><code class="lang-python">from pyspark.sql import functions as F
+
+hudi_path = &quot;/home/cloud/lakehouse/silver/hudi/ride_bookings&quot;
+
+hudi_options = {
+    &quot;hoodie.table.name&quot;: &quot;ride_bookings&quot;,
+    &quot;hoodie.datasource.write.[A]&quot;: &quot;booking_id&quot;,
+    &quot;hoodie.datasource.write.[B]&quot;: &quot;updated_at&quot;,
+    &quot;hoodie.datasource.write.table.type&quot;: &quot;[C]&quot;,   # read-heavy Silver table
+    &quot;hoodie.datasource.write.operation&quot;: &quot;[D]&quot;     # update existing + insert new
+}
+
+changes_df.write.format(&quot;hudi&quot;).options(**hudi_options).mode(&quot;append&quot;).save(hudi_path)
+
+# Read only records changed since latest_commit_before_upsert
+incremental_df = (
+    spark.read.format(&quot;hudi&quot;)
+    .option(&quot;hoodie.datasource.query.type&quot;, &quot;[E]&quot;)
+    .option(&quot;hoodie.datasource.read.begin.instanttime&quot;, latest_commit_before_upsert)
+    .load(hudi_path)
+)</code></pre></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Hudi uses a primary key (<code>recordkey</code>), a tie-breaker timestamp (<code>precombine</code>), a table storage type, a write operation, and a query type for incremental reads.</p>
+<div class="table-wrap"><table><thead><tr><th>Blank</th><th>Correct Code</th><th>Why It Belongs There</th></tr></thead><tbody><tr><td><strong><code>[A]</code></strong></td><td><code>recordkey.field</code></td><td>Identifies the unique primary key (<code>booking_id</code>) so Hudi matches existing rows during upserts.</td></tr><tr><td><strong><code>[B]</code></strong></td><td><code>precombine.field</code></td><td>Breaks ties using <code>updated_at</code> when two records share the same <code>booking_id</code> in one batch (keeps the latest timestamp).</td></tr><tr><td><strong><code>[C]</code></strong></td><td><code>COPY_ON_WRITE</code></td><td>Read-heavy Silver table mode that merges updates into Parquet base files at write time for fast downstream reads.</td></tr><tr><td><strong><code>[D]</code></strong></td><td><code>upsert</code></td><td>Updates matching keys (<code>booking_id</code>) and inserts new keys in one atomic commit (use <code>&quot;insert&quot;</code> only for initial load).</td></tr><tr><td><strong><code>[E]</code></strong></td><td><code>incremental</code></td><td>Switches <code>spark.read.format(&quot;hudi&quot;)</code> from snapshot mode to incremental mode, reading only rows changed after <code>begin.instanttime</code>.</td></tr></tbody></table></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="group" id="unit-3-modern-data-stack-cloud-ecosystems-and-spark-internals-weeks-4-5">
+      <h2 class="group-title">Unit 3: Modern Data Stack, Cloud Ecosystems, and Spark Internals (Weeks 4–5)</h2>
+      
+      
+      <article class="q-card" id="unit-3-modern-data-stack-cloud-ecosystems-and-spark-internals-weeks-4-5-q1">
+        <div class="q-head">
+          <h3>Question 11 (Week 4 — Modern Data Stack, Microservices, and Distributed Processing) [5 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>List the 7 layers of the Modern Enterprise Data Stack. Contrast Monolithic vs Microservices architectures and explain how distributed processing cuts batch runtime.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Modern data platforms replace rigid single-server monoliths with modular cloud layers and parallel cluster compute.</p>
+<ol><li><strong>Seven Layers of the Modern Data Stack (serving the 5-stage Data Lifecycle: Ingestion -&gt; Storage -&gt; Processing -&gt; Analytics -&gt; Governance):</strong>
+<ol><li><strong>Data Sources:</strong> OLTP databases, SaaS apps (Salesforce), clickstreams, IoT sensors.
+</li><li><strong>Data Ingestion:</strong> Batch (Fivetran, Airbyte, Glue) and Streaming (Kafka, Kinesis, Pub/Sub).
+</li><li><strong>Data Storage:</strong> Lakes (S3, ADLS, GCS), Warehouses (Snowflake, Redshift, BigQuery), Lakehouses (Delta, Iceberg, Hudi).
+</li><li><strong>Data Processing:</strong> Batch (Spark, dbt) and Streaming (Flink, Spark Structured Streaming).
+</li><li><strong>Analytics and BI:</strong> Power BI, Tableau, Looker, QuickSight.
+</li><li><strong>Orchestration:</strong> Apache Airflow, Dagster, Prefect.
+</li><li><strong>Governance and Security:</strong> Catalogs, lineage, RBAC, PII masking (Lake Formation, Collibra, Purview).
+</li></ol>
+</li></ol>
+<ol><li><strong>Monolith vs Microservices:</strong>
+<ul><li><strong>Monolith:</strong> One codebase and one shared database. A UPI payment spike forces scaling the whole app, one bug crashes everything, and teams are locked into one language.
+</li><li><strong>Microservices:</strong> Independent services (User, Cart, Order, Payment, Notification) communicate over APIs, gRPC, or Kafka. Each owns its best-fit database (polyglot persistence), scales independently, and isolates faults.
+</li></ul>
+</li></ol>
+<ol><li><strong>Distributed Processing Impact:</strong>
+<ul><li>Splits huge datasets across worker nodes coordinated by a Master node. For example, analyzing <strong>100 TB</strong> of 50-year weather/accident data takes <strong>24 hours</strong> on one top server, drops to <strong>2 hours 40 minutes</strong> across <strong>10 nodes</strong> (10 TB each), and drops to minutes with indexing and caching.
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-3-modern-data-stack-cloud-ecosystems-and-spark-internals-weeks-4-5-q2">
+        <div class="q-head">
+          <h3>Question 12 (Week 4 — Cloud Deployment Models and AWS / Azure / GCP Ecosystems) [5 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Compare Public, Private, Hybrid, and Multi-Cloud models with real-world examples. Map equivalent data engineering services across AWS, Azure, and GCP.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Organizations pick cloud models to balance elasticity, compliance, and vendor lock-in, using functionally parallel services across AWS, Azure, and GCP.</p>
+<ol><li><strong>Four Cloud Deployment Models (vs On-Premises):</strong>
+<ul><li><em>(On-Premises: full physical control and air-gapped security, such as defense labs, but slow hardware provisioning and high CapEx.)</em>
+</li><li><strong>Public Cloud:</strong> Multi-tenant shared cloud infrastructure (AWS, Azure, GCP) with pay-as-you-go elasticity (Zomato scaling for lunch/dinner peaks).
+</li><li><strong>Private Cloud:</strong> Dedicated single-tenant infrastructure for strict regulatory control at higher cost (RBI banking systems).
+</li><li><strong>Hybrid Cloud:</strong> Keeps sensitive data on-premises while bursting heavy analytics to public cloud (a private bank storing customer KYC on-prem and running marketing analytics on AWS EMR).
+</li><li><strong>Multi-Cloud:</strong> Combines &gt;1 public cloud to avoid vendor lock-in, raise disaster resilience, and use best-of-breed services (storing data on AWS S3 while training ML models on GCP Vertex AI GPUs).
+</li></ul>
+</li></ol>
+<ol><li><strong>AWS vs Azure vs GCP Data Ecosystem Map:</strong>
+</li></ol>
+<div class="table-wrap"><table><thead><tr><th>Pipeline Layer</th><th>AWS</th><th>Microsoft Azure</th><th>Google Cloud (GCP)</th></tr></thead><tbody><tr><td><strong>Streaming Ingestion</strong></td><td>Kinesis Data Streams / Firehose</td><td>Azure Event Hubs / IoT Hub</td><td>GCP Pub/Sub</td></tr><tr><td><strong>Object Storage / Lake</strong></td><td>Amazon S3</td><td>Azure Data Lake Storage (ADLS)</td><td>Google Cloud Storage (GCS)</td></tr><tr><td><strong>Processing &amp; ETL</strong></td><td>AWS Glue, Amazon EMR, Lambda</td><td>Azure Databricks, Data Factory</td><td>Dataflow (Beam), Dataproc (Spark)</td></tr><tr><td><strong>Data Warehouse</strong></td><td>Amazon Redshift</td><td>Azure Synapse Analytics</td><td>Google BigQuery (serverless)</td></tr><tr><td><strong>AI / ML</strong></td><td>Amazon SageMaker</td><td>Azure Machine Learning</td><td>Vertex AI</td></tr><tr><td><strong>BI &amp; Visualization</strong></td><td>Amazon QuickSight</td><td>Power BI</td><td>Looker / Looker Studio</td></tr><tr><td><strong>Governance &amp; Security</strong></td><td>IAM, Lake Formation, KMS</td><td>Azure Purview</td><td>IAM, Data Catalog</td></tr></tbody></table></div>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-3-modern-data-stack-cloud-ecosystems-and-spark-internals-weeks-4-5-q3">
+        <div class="q-head">
+          <h3>Question 13 (Week 4 &amp; 5 — Hadoop MapReduce/YARN vs Spark, RDD vs DataFrame, Lazy Evaluation) [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Explain why Spark is 10x–100x faster than Hadoop MapReduce (including HDFS and YARN). Compare RDD vs DataFrame, and contrast Transformations vs Actions.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> MapReduce writes every intermediate stage to disk, while Spark keeps data in RAM, optimizes DataFrames via Catalyst, and waits for an Action before running its DAG.</p>
+<ol><li><strong>Hadoop (HDFS + MapReduce + YARN) vs Spark:</strong>
+<ul><li><strong>HDFS:</strong> Splits files into blocks across DataNodes managed by a NameNode with default <strong>Replication Factor = 3</strong> (2 copies on one rack + 1 copy on another rack for fault tolerance).
+</li><li><strong>YARN (Hadoop 2.0):</strong> Separates cluster resource allocation (<strong>ResourceManager</strong>) from per-job coordination (<strong>ApplicationMaster</strong>) and node execution (<strong>NodeManager</strong>).
+</li><li><strong>Why Spark Wins:</strong> MapReduce reads from disk, maps, writes to disk, reduces, and writes to disk again at every step. Spark keeps intermediate data <strong>in RAM</strong> (<code>MEMORY_ONLY</code>, <code>MEMORY_AND_DISK</code>, <code>MEMORY_ONLY_SER</code>, <code>DISK_ONLY</code>, <code>OFF_HEAP</code>), cutting a 4-hour MapReduce job down to <strong>15 minutes</strong> (10x–100x faster).
+</li></ul>
+</li></ol>
+<ol><li><strong>RDD vs DataFrame:</strong>
+<ul><li><strong>RDD (Resilient Distributed Dataset):</strong> Low-level, immutable distributed objects without column schemas. Recovers lost partitions by replaying its <strong>Lineage Graph</strong>. Good only when low-level custom control is needed.
+</li><li><strong>DataFrame:</strong> Distributed table with named columns and a <strong>schema</strong>, built over RDDs. Optimized automatically by the <strong>Catalyst Query Optimizer</strong> and supports SQL. Standard choice for ETL and analytics.
+</li></ul>
+</li></ol>
+<ol><li><strong>Transformations vs Actions (Lazy Evaluation):</strong>
+<ul><li><strong>Transformations (<code>filter</code>, <code>map</code>, <code>flatMap</code>, <code>reduceByKey</code>, <code>withColumn</code>, <code>join</code>, <code>groupBy</code>):</strong> Build the logical DAG without executing immediately (<strong>lazy evaluation</strong>). Because DataFrames are immutable, you must reassign (<code>df = df.withColumn(...)</code>).
+</li><li><strong>Actions (<code>show</code>, <code>count</code>, <code>collect</code>, <code>take(n)</code>, <code>write</code>):</strong> Trigger DAG execution and return results or write output. <em>(Caution: avoid <code>collect()</code> on big tables because it pulls all data into Driver RAM.)</em>
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+    </section>
+
+    <section class="group" id="unit-4-ingestion-patterns-cdc-batch-connectors-and-etl-elt-weeks-6-8">
+      <h2 class="group-title">Unit 4: Ingestion Patterns, CDC, Batch Connectors, and ETL/ELT (Weeks 6–8)</h2>
+      
+      
+      <article class="q-card" id="unit-4-ingestion-patterns-cdc-batch-connectors-and-etl-elt-weeks-6-8-q1">
+        <div class="q-head">
+          <h3>Question 14 (Week 6 — Data Ingestion Patterns and Change Data Capture) [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Compare Batch, Micro-Batch, and Real-Time ingestion. Then compare the four Change Data Capture (CDC) approaches and list three CDC tools.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Batch moves large scheduled snapshots cheaply, real-time moves events in milliseconds, and Log-Based CDC captures only row changes from database logs without hurting OLTP performance.</p>
+<ol><li><strong>Batch vs Micro-Batch vs Real-Time Ingestion:</strong>
+</li></ol>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Batch Ingestion</th><th>Micro-Batch Ingestion</th><th>Real-Time / Streaming</th></tr></thead><tbody><tr><td><strong>Mechanism</strong></td><td>Scheduled intervals (hourly, daily, nightly)</td><td>Small time windows (every 5–10 seconds or minutes)</td><td>Continuous event-by-event processing</td></tr><tr><td><strong>Latency &amp; Freshness</strong></td><td>High latency (minutes to hours)</td><td>Medium latency (seconds to minutes)</td><td>Sub-second to seconds</td></tr><tr><td><strong>Complexity &amp; Recovery</strong></td><td>Very low complexity, easy job retries</td><td>Moderate complexity, batch recovery semantics</td><td>High complexity, needs checkpoints and state</td></tr><tr><td><strong>Tools</strong></td><td>Apache Sqoop, AWS Glue, NiFi, Airflow</td><td>Spark Structured Streaming, Flink</td><td>Apache Kafka, Flink, AWS Kinesis, GCP Pub/Sub</td></tr><tr><td><strong>Use Case</strong></td><td>Nightly sales ETL, payroll</td><td>5-second driver GPS refresh</td><td>Fraud detection, SOS safety alerts</td></tr></tbody></table></div>
+<ol><li><strong>Four Change Data Capture (CDC) Approaches (<code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>):</strong>
+<ul><li><strong>Log-Based CDC (&quot;Gold Standard&quot;):</strong> Reads database transaction logs directly (MySQL <strong>binlog</strong>, PostgreSQL <strong>WAL</strong>, Oracle <strong>redo log</strong>). Captures every change including hard deletes with zero extra query load on OLTP.
+</li><li><strong>Trigger-Based CDC:</strong> Database triggers write changes to an audit table on every <code>INSERT/UPDATE/DELETE</code>. Works on most databases, but slows down OLTP writes under high traffic.
+</li><li><strong>Timestamp-Based CDC:</strong> Queries <code>WHERE last_updated_at &gt; last_checkpoint</code>. Simple to build, but misses hard <code>DELETE</code>s and relies on trustworthy timestamp columns.
+</li><li><strong>Query-Based CDC:</strong> Compares full snapshots between yesterday and today via joins or checksums. Very slow and costly, so use it only as a last resort.
+</li><li><strong>CDC Tools:</strong> <strong>Debezium</strong> (open-source, log-based, Kafka-native), <strong>AWS DMS</strong> (cloud migrations and continuous CDC), <strong>Oracle GoldenGate</strong>, <strong>StreamSets</strong>, <strong>Apache NiFi</strong>.
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-4-ingestion-patterns-cdc-batch-connectors-and-etl-elt-weeks-6-8-q2">
+        <div class="q-head">
+          <h3>Question 15 (Week 6 — Lambda vs Kappa Architecture and Event-Driven Brokers) [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Compare Lambda and Kappa processing architectures. Explain Event-Driven Architecture (EDA) and compare Apache Kafka, GCP Pub/Sub, and AWS Kinesis.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Lambda pairs a batch layer with a speed layer for exact historical accuracy, Kappa simplifies operations to one replayable stream, and EDA brokers decouple producers from consumers.</p>
+<ol><li><strong>Lambda vs Kappa Architecture:</strong>
+</li></ol>
+<div class="table-wrap"><table><thead><tr><th>Feature</th><th>Lambda Architecture</th><th>Kappa Architecture</th></tr></thead><tbody><tr><td><strong>Layers</strong></td><td><strong>Batch Layer</strong> (Spark/Hive historical exact) + <strong>Speed Layer</strong> (Flink/Storm live approx) + <strong>Serving Layer</strong></td><td><strong>Single Stream Layer</strong> (Kafka durable log + Flink/Spark) + <strong>Serving Layer</strong></td></tr><tr><td><strong>Codebases</strong></td><td>Two separate codebases (batch + stream)</td><td>One unified streaming codebase</td></tr><tr><td><strong>Reprocessing</strong></td><td>Easy full historical backfills in batch</td><td>Replays stored events from Kafka log (costly for huge multi-year backfills)</td></tr><tr><td><strong>Drift Risk</strong></td><td>Higher (two pipelines can produce slightly different results)</td><td>Low (single logic path)</td></tr><tr><td><strong>Best Fit</strong></td><td>Heavy historical backfills, complex long-window joins (Twitter trends + exact hourly audit)</td><td>Streaming-first telemetry, alerts, monitoring (Netflix service monitoring)</td></tr></tbody></table></div>
+<ol><li><strong>Event-Driven Architecture (EDA):</strong>
+<ul><li>Instead of polling databases or calling services synchronously, an <strong>Event Producer</strong> emits lightweight state-change events (<code>order-placed</code>, <code>payment-succeeded</code>) to an <strong>Event Broker</strong>, and independent <strong>Event Consumers</strong> (inventory, email, analytics) react asynchronously.
+</li><li><strong>Benefits:</strong> Loose coupling, real-time speed, and easy scaling (add new consumers without changing the producer).
+</li></ul>
+</li></ol>
+<ol><li><strong>Three Major Event Brokers:</strong>
+<ul><li><strong>Apache Kafka:</strong> Open-source distributed commit log handling millions of events/sec with partition ordering, durable retention, and Kafka Streams. Best for self-managed or multi-cloud high-throughput streaming.
+</li><li><strong>Google Cloud Pub/Sub:</strong> Fully managed serverless GCP messaging with automatic scaling and deep integration with <strong>Dataflow</strong> and <strong>BigQuery</strong>.
+</li><li><strong>AWS Kinesis:</strong> Managed AWS streaming scaled via <strong>Shards</strong> across Data Streams, Data Firehose (auto-loads S3/Redshift), and Data Analytics.
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-4-ingestion-patterns-cdc-batch-connectors-and-etl-elt-weeks-6-8-q3">
+        <div class="q-head">
+          <h3>Question 16 (Week 7 — PySpark Batch Ingestion: Files, JDBC, and REST APIs) [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Explain how PySpark reads and optimizes file formats, ingests RDBMS tables via JDBC, and collects paginated REST API data into a Data Lake.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> PySpark uses unified DataFrame readers for files, JDBC connectors with driver JARs for databases, and Python HTTP loops (<code>requests</code>) for paginated REST APIs.</p>
+<ol><li><strong>File Ingestion and Read Optimization:</strong>
+<ul><li>Read CSV with <code>spark.read.option(&quot;header&quot;, True).option(&quot;inferSchema&quot;, True).csv(path)</code> (or prefer an explicit <code>StructType</code> schema in production). Read JSON via <code>spark.read.json(path)</code> and Parquet via <code>spark.read.parquet(path)</code>.
+</li><li><strong>Optimization:</strong> Write curated files in <strong>Parquet</strong> or <strong>ORC</strong> and partition folders by common filters (<code>.partitionBy(&quot;year&quot;)</code> or <code>date=2025-08-28/</code>). Queries reading one year skip all other folders automatically.
+</li></ul>
+</li></ol>
+<ol><li><strong>Database Ingestion via JDBC:</strong>
+<ul><li><strong>JDBC</strong> lets JVM-based Spark read bulk batch tables or SQL subqueries directly from PostgreSQL, MySQL, or Oracle without manual CSV exports.
+</li><li><strong>Required Options:</strong> <code>format(&quot;jdbc&quot;)</code>, <code>url</code> (<code>jdbc:postgresql://host:5432/ecommerce</code>), <code>dbtable</code> (<code>products</code> or subquery <code>&quot;(SELECT ...) AS sub&quot;</code>), <code>user</code>, <code>password</code> (pulled from secrets, never hardcoded), and <code>driver</code> (<code>org.postgresql.Driver</code> or <code>com.mysql.cj.jdbc.Driver</code>). You must pass the database driver JAR on the Spark classpath (<code>--packages</code>).
+</li></ul>
+</li></ol>
+<ol><li><strong>REST API Batch Ingestion and Pagination:</strong>
+<ul><li>Used when no direct database access exists (SaaS APIs, weather/traffic feeds). Use Python <code>requests</code> (standard synchronous) or <code>httpx</code> (async parallel calls).
+</li><li><strong>Pagination Pattern:</strong> APIs cap records per response (for example, 100 rows per page). Loop with <code>page = 1</code>, send <code>GET</code> request, verify <code>response.status_code == 200</code>, parse <code>.json()</code>, append to a list, increment <code>page += 1</code>, and stop when empty.
+</li><li><strong>Persist to Lake:</strong> Convert the collected JSON list with <code>spark.createDataFrame(data)</code> (or <code>spark.sparkContext.parallelize([json_str])</code> -&gt; <code>spark.read.json(rdd)</code>) and write as <strong>Parquet</strong> (<code>mode(&quot;overwrite&quot;)</code>).
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-4-ingestion-patterns-cdc-batch-connectors-and-etl-elt-weeks-6-8-q4">
+        <div class="q-head">
+          <h3>Question 17 (Week 7 &amp; 8 — Data Validation, Error Handling, DLQ, and Incremental Watermarking) [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Describe the 6 common validation rules and compare the 6 error-handling techniques (including DLQ). How does incremental timestamp watermarking optimize modular ETL?</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Validation splits bad data from good data without silent failure, while incremental watermarking avoids re-reading old rows on every daily ETL run.</p>
+<ol><li><strong>Four Validation Dimensions &amp; Six Rules:</strong>
+<ul><li><strong>Dimensions:</strong> <strong>Accuracy</strong> (sensible values), <strong>Completeness</strong> (required fields present), <strong>Consistency</strong> (standard formats), <strong>Integrity</strong> (valid cross-table references).
+</li><li><strong>Six Rules:</strong> (1) Null checks (<code>email</code> present), (2) Data type validation (<code>.cast(&quot;double&quot;)</code>), (3) Value range bounds (<code>0 &lt;= age &lt;= 120</code>), (4) Uniqueness (<code>groupBy(&quot;transaction_id&quot;).count() &gt; 1</code>), (5) Regex pattern matching (valid email or 10-digit phone), (6) Referential integrity (<code>order.customer_id</code> exists in <code>customers</code>).
+</li></ul>
+</li></ol>
+<ol><li><strong>Six Error-Handling Techniques:</strong>
+<ul><li><strong>Fail Fast (<code>mode=&quot;FAILFAST&quot;</code>):</strong> Stops the entire job on the first invalid record (strict financial ledgers).
+</li><li><strong>Data Rejection with Logging:</strong> Splits valid rows (<code>amount.isNotNull()</code>) from invalid rows, loads the 99 good rows, and logs the 1 bad row.
+</li><li><strong>Dead Letter Queue (DLQ) / Quarantine Zone:</strong> Routes bad records with a <code>validation_error</code> reason into a dedicated Kafka DLQ topic or S3 quarantine folder (<code>clean/rejected.jsonl</code>) for inspection and replay.
+</li><li><strong>Try-Catch Blocks:</strong> Catches transient API or connection failures safely.
+</li><li><strong>Retries:</strong> Re-attempts transient failures such as network timeouts or API rate limits.
+</li><li><strong>Monitoring and Alerts:</strong> Triggers Slack/email/PagerDuty alerts via Great Expectations, Airflow, Datadog, or CloudWatch.
+</li></ul>
+</li></ol>
+<ol><li><strong>Incremental Watermarking &amp; Spark UI (Week 8 Modular ETL):</strong>
+<ul><li>Instead of re-reading all 1,000 historical rows daily, the pipeline stores <code>last_timestamp</code> in a Delta watermark table (<code>get_last_timestamp</code>), filters <code>updated_at &gt; last_timestamp</code> (reading only 50 new rows), performs a Delta <code>MERGE</code> upsert, and updates the watermark (<code>set_last_timestamp</code>).
+</li><li><strong>Spark UI Inspection:</strong> Engineers monitor <strong>Jobs -&gt; Stages -&gt; Tasks</strong>, <strong>Executors</strong> (RAM/disk usage), <strong>Shuffle Read/Write</strong>, and the <strong>SQL/DataFrame DAG</strong> to spot slow stages or skew.
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-4-ingestion-patterns-cdc-batch-connectors-and-etl-elt-weeks-6-8-q5">
+        <div class="q-head">
+          <h3>Question 18 (Week 8 — 6-Layer ETL vs 5-Component Cloud ELT Scenario) [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Describe the 6 layers of a production ETL architecture and the 5 components of a cloud ELT stack. Which pattern would you choose for (a) masking bank PII before cloud storage and (b) e-commerce clickstream analytics in Snowflake?</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Production ETL separates extraction, staging, transformation, loading, audit metadata, and orchestration, whereas cloud ELT leans on automated sync tools plus in-warehouse SQL/dbt.</p>
+<ol><li><strong>Six Layers of a Production ETL Architecture:</strong>
+<ol><li><strong>Extract Layer:</strong> Pulls from RDBMS (JDBC), REST APIs, files, and Kafka streams.
+</li><li><strong>Staging Layer:</strong> Temporary landing zone (S3/GCS in Parquet/Avro/CSV) so failed transforms can retry without hitting source OLTP databases again.
+</li><li><strong>Transformation Layer:</strong> Cleans, casts, deduplicates, masks, joins, and runs DQ rules (PySpark, Beam, Great Expectations).
+</li><li><strong>Load Layer:</strong> Writes curated tables into DWs (Snowflake, BigQuery, Redshift) or Lakehouses (Delta, Iceberg).
+</li><li><strong>Metadata, Audit, and Logging Layer:</strong> Records row counts, lineage, and errors (Apache Atlas, Airflow logs).
+</li><li><strong>Orchestration Layer:</strong> Schedules and enforces task order (Airflow, Dagster, Prefect, Step Functions).
+</li></ol>
+</li></ol>
+<ol><li><strong>Five Components of Cloud ELT:</strong>
+<ul><li>(1) Data Sources -&gt; (2) Automated Sync (<strong>Fivetran, Airbyte, NiFi</strong>) -&gt; (3) Cloud DW storing raw + curated (<strong>Snowflake, BigQuery, Redshift</strong>) -&gt; (4) In-DW Transformations (<strong>SQL, dbt</strong>) -&gt; (5) BI / ML Layer (<strong>Looker, Power BI, Tableau</strong>).
+</li></ul>
+</li></ol>
+<ol><li><strong>Scenario Choices:</strong>
+<ul><li><strong>(a) Bank PII Before Cloud Storage -&gt; Choose ETL:</strong> Transform and mask/tokenize sensitive Aadhaar, PAN, and card numbers inside a secure Spark ETL step <em>before</em> loading data into the cloud warehouse.
+</li><li><strong>(b) E-Commerce Clickstream in Snowflake -&gt; Choose ELT:</strong> Load raw clickstream events quickly via Airbyte/Fivetran or external stages into Snowflake, then run <strong>dbt</strong> SQL models inside Snowflake's elastic MPP compute to test new funnel KPIs rapidly.
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+    </section>
+
+    <section class="group" id="unit-5-data-cleaning-scalable-joins-skew-and-data-quality-week-9">
+      <h2 class="group-title">Unit 5: Data Cleaning, Scalable Joins, Skew, and Data Quality (Week 9)</h2>
+      
+      
+      <article class="q-card" id="unit-5-data-cleaning-scalable-joins-skew-and-data-quality-week-9-q1">
+        <div class="q-head">
+          <h3>Question 19 (Week 9 — Data Cleaning, Missing Values, and Outliers) [5 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Why is explicit <code>StructType</code> schema preferred over <code>inferSchema</code>? List the 5 strategies for handling missing values and explain how IQR and Z-score handle outliers.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Poor data quality costs organizations trillions (<code>~$3.1 trillion/year</code> in the US per IBM) and breaks downstream joins and models, so Silver cleaning enforces explicit schemas, imputes nulls carefully, and flags extreme outliers.</p>
+<ol><li><strong>Explicit <code>StructType</code> vs <code>inferSchema</code>:</strong>
+<ul><li><code>inferSchema=True</code> forces Spark to scan files twice and guesses types badly (for instance, treating numeric strings <code>&quot;1000&quot; &lt; &quot;500&quot;</code> incorrectly or breaking on mixed dates).
+</li><li>Defining an explicit <code>StructType</code> reads once, loads invalid values safely with <code>mode=&quot;PERMISSIVE&quot;</code>, and casts columns explicitly (<code>decimal(18,2)</code> for money, <code>to_timestamp</code> for dates).
+</li><li>Remove retry duplicates using <code>df.dropDuplicates([&quot;transaction_id&quot;])</code>.
+</li></ul>
+</li></ol>
+<ol><li><strong>Five Missing / Null Value Strategies:</strong>
+<ol><li><strong>Drop records:</strong> Use <code>.dropna(subset=[&quot;transaction_id&quot;, &quot;account_id&quot;])</code> only when key IDs are missing or affected rows are tiny.
+</li><li><strong>Default substitution:</strong> Fill categoricals cleanly with <code>.fillna({&quot;merchant_category&quot;: &quot;unknown&quot;, &quot;channel&quot;: &quot;unknown&quot;})</code>.
+</li><li><strong>Statistical imputation:</strong> Replace missing numbers with mean, median, or mode.
+</li><li><strong>Model-based imputation:</strong> Predict missing values using ML (such as <code>KNNImputer</code>).
+</li><li><strong>Domain-specific rules:</strong> Impute missing <code>salary</code> using the department median (<code>F.percentile_approx(&quot;salary&quot;, 0.5).over(Window.partitionBy(&quot;dept&quot;))</code>).
+</li></ol>
+</li></ol>
+<ol><li><strong>Outlier Detection and Normalization:</strong>
+<ul><li><strong>Static Bounds:</strong> Reject impossible values (such as <code>age &lt; 0</code> or <code>age &gt; 120</code>).
+</li><li><strong>IQR (Interquartile Range):</strong> Filters values outside <code>[Q1 - 1.5*IQR, Q3 + 1.5*IQR]</code> to remove extreme spikes without distorting normal business totals.
+</li><li><strong>Z-Score Normalization:</strong> Scales values by standard deviations from the mean <code>(x - mean) / std</code> to standardize features for ML and detect statistical anomalies.
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-5-data-cleaning-scalable-joins-skew-and-data-quality-week-9-q2">
+        <div class="q-head">
+          <h3>Question 20 (Week 9 — Partitioning and Skew Handling in Spark Joins) [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Compare <code>repartition</code> and <code>coalesce</code> in Spark. Explain what causes Data Skew in joins and describe all four techniques used to fix it.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> <code>repartition</code> balances keys across partitions with a full shuffle before joins, <code>coalesce</code> shrinks file counts cheaply before writes, and salting or AQE rescues joins stalled by one hot key.</p>
+<ol><li><strong><code>repartition</code> vs <code>coalesce</code>:</strong>
+</li></ol>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Shuffle?</th><th>Can Increase or Decrease?</th><th>Partition Balance</th><th>Best Use Case</th></tr></thead><tbody><tr><td><strong><code>repartition(n, &quot;key&quot;)</code></strong></td><td>Full network shuffle</td><td>Both increase and decrease</td><td>Evenly balanced</td><td>Pre-partitioning large DataFrames on a join key before a big join</td></tr><tr><td><strong><code>coalesce(n)</code></strong></td><td>No full shuffle (merges adjacent partitions)</td><td>Decrease only</td><td>Can be uneven</td><td>Merging 500 small output files into 50 larger Parquet files before writing to S3</td></tr></tbody></table></div>
+<ol><li><strong>Data Skew Problem:</strong>
+<ul><li>Happens when one key dominates the dataset (for example, <code>user_id = 9999</code>, <code>null</code>, <code>&quot;unknown&quot;</code>, or a celebrity ID accounts for <strong>80% of rows</strong>).
+</li><li>Every row with <code>9999</code> lands on <strong>one single executor</strong>, which runs slowly or hits Out-of-Memory (OOM) while all other executors sit idle waiting.
+</li></ul>
+</li></ol>
+<ol><li><strong>Four Techniques to Fix Join Skew:</strong>
+<ol><li><strong>Broadcast Join:</strong> If the other table is small (under 10 MB default), wrap it in <code>broadcast(small_df)</code>. No shuffle occurs, so the skewed key never moves.
+</li><li><strong>Salting (with Explode):</strong> Add a random salt <code>0..9</code> (<code>F.floor(F.rand() * 10)</code>) to the hot key (<code>9999</code>) in the large table (splitting 1 hot partition into 10 balanced partitions). Replicate (<code>explode</code>) only the hot key <code>10x</code> in the dimension table with keys <code>0..9</code>, leave normal keys unsalted, and join on <code>(key, salt)</code>.
+</li><li><strong>Spark 3.0 Skew Hint:</strong> Add <code>df.hint(&quot;skew&quot;, &quot;user_id&quot;)</code> so Spark splits oversized partitions automatically.
+</li><li><strong>Adaptive Query Execution (AQE):</strong> Enable <code>spark.sql.adaptive.enabled = true</code> (paired with tuning <code>spark.sql.shuffle.partitions</code>, default <strong>200</strong>) so Spark dynamically splits skewed shuffle partitions and switches join strategies at runtime.
+</li></ol>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-5-data-cleaning-scalable-joins-skew-and-data-quality-week-9-q3">
+        <div class="q-head">
+          <h3>Question 21 (Week 9 — Data Quality Metrics, Quarantine, and DQ Frameworks) [5 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Distinguish basic DQ checks from advanced DQ metrics. Explain how YAML-driven quarantine alerting works and compare Great Expectations, AWS Deequ, Soda Core, and dbt Tests.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Automated DQ frameworks act as &quot;unit tests for data&quot;, routing bad batches to quarantine and alerting teams before bad metrics reach dashboards.</p>
+<ol><li><strong>Basic vs Advanced DQ Checks:</strong>
+<ul><li><strong>Basic Checks:</strong> Schema match, non-null mandatory IDs, uniqueness, numeric ranges (<code>amount &gt; 0</code>), referential integrity.
+</li><li><strong>Advanced Checks:</strong> Cross-column business rules (<code>end_time &gt; start_time</code>), <strong>Volume checks</strong> (alert if daily orders drop by <strong>90%</strong>, from 1M to 10K), <strong>Timeliness / SLA</strong> (data must land before <strong>8:00 AM</strong>), <strong>Value distribution shifts</strong> (average transaction suddenly drops 90%), and statistical <strong>anomaly detection</strong>.
+</li></ul>
+</li></ol>
+<ol><li><strong>YAML-Parameterized Rules and Quarantine Alerting:</strong>
+<ul><li>Store thresholds (<code>min_price: 0.0</code>, <code>allowed_currencies</code>, email regex) in external <strong>YAML or JSON</strong> config files so pipelines stay reusable without code edits.
+</li><li>Route failing records to a <strong>Quarantine Zone</strong> (never drop silently), log DQ pass %, and trigger Slack, PagerDuty, or CloudWatch alerts whenever the invalid rate breaches a threshold (such as <strong><code>&gt; 1%</code></strong>).
+</li></ul>
+</li></ol>
+<ol><li><strong>Data Quality Frameworks Comparison:</strong>
+<ul><li><strong>Great Expectations (GX):</strong> Open-source Python framework expressing declarative rules (&quot;expectations&quot; like <code>expect_column_values_to_not_be_null</code> and <code>expect_column_values_to_be_between</code>). It builds HTML validation docs and plugs into Airflow.
+</li><li><strong>AWS Deequ / PyDeequ:</strong> Open-source Spark library (&quot;unit tests for data&quot;) built for fast profiling and constraint checks on large distributed datasets.
+</li><li><strong>Soda Core:</strong> Open-source SQL/YAML data quality and observability checks inside pipelines.
+</li><li><strong>dbt Tests:</strong> Built-in SQL assertions (<code>unique</code>, <code>not_null</code>, <code>accepted_values</code>, <code>relationships</code>) inside dbt ELT warehouses. <em>(Commercial enterprise platforms include <strong>BigEye</strong> and <strong>Collibra</strong>.)</em>
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+    </section>
+
+    <section class="group" id="unit-6-streaming-orchestration-ci-cd-governance-security-and-observability-weeks-10-13">
+      <h2 class="group-title">Unit 6: Streaming, Orchestration, CI/CD, Governance, Security, and Observability (Weeks 10–13)</h2>
+      
+      
+      <article class="q-card" id="unit-6-streaming-orchestration-ci-cd-governance-security-and-observability-weeks-10-13-q1">
+        <div class="q-head">
+          <h3>Question 22 (Week 10 &amp; 11 — Apache Kafka Architecture, Replication, and Delivery Guarantees) [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Why does Kafka replace $N \times M$ point-to-point integrations? Explain Kafka Topics, Partitions, Replication (Leader/Follower/ISR), Consumer Groups, KRaft vs ZooKeeper, and the three delivery guarantees.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Kafka acts as a central &quot;hub-and-spoke&quot; event log that decouples producers and consumers while scaling reads via partitions and protecting data via replica leaders.</p>
+<ol><li><strong>Hub-and-Spoke vs $N \times M$ Integration:</strong> Connecting $N$ source apps directly to $M$ target databases creates $N \times M$ fragile point-to-point pipelines. Kafka serves as one central event backbone so every producer writes once and many consumers read independently.
+</li></ol>
+<ol><li><strong>Core Kafka Mechanics:</strong>
+<ul><li><strong>Topic &amp; Partitions:</strong> A <strong>Topic</strong> (such as <code>orders</code>) splits into ordered, append-only <strong>Partitions</strong> (&quot;highway lanes&quot;) where each message receives a sequential <strong>Offset</strong> (<code>0, 1, 2...</code>). Keyed messages (<code>key = order_id</code>) hash to the same partition to preserve order, while null keys distribute round-robin.
+</li><li><strong>Brokers, Replication &amp; ISR:</strong> Brokers are Kafka servers storing partitions. With Replication Factor <code>RF=3</code>, each partition has <strong>1 Leader replica</strong> (handles all reads and writes) and <strong>2 Follower replicas</strong> (<strong>In-Sync Replicas / ISR</strong>). If the Leader crashes, an ISR follower takes over.
+</li><li><strong>Consumer Groups &amp; Rebalancing:</strong> Consumers <strong>pull</strong> (poll) messages by offset. Inside one <strong>Consumer Group</strong>, Kafka assigns each partition to <strong>at most one consumer</strong> (for example, 6 partitions across 3 consumers = 2 partitions each). If one consumer dies, Kafka <strong>rebalances</strong> its partitions to survivors.
+</li><li><strong>ZooKeeper vs KRaft:</strong> Older Kafka relied on <strong>ZooKeeper</strong> externally for cluster metadata and leader election. Modern Kafka uses <strong>KRaft (Kafka Raft)</strong> built directly into Kafka for simpler scaling (<code>kafka-storage.sh format</code> runs once at setup—never re-run on live prod clusters because it wipes metadata).
+</li></ul>
+</li></ol>
+<ol><li><strong>Producer <code>acks</code> and Delivery Guarantees:</strong>
+<ul><li><strong>At-most-once (<code>acks=0</code>):</strong> Producer does not wait for confirmation. Fastest option that never duplicates, but can lose data.
+</li><li><strong>At-least-once (<code>acks=1</code> or <code>acks=all</code> + retries):</strong> Retries until acknowledged. Never loses data, but can create duplicates on retry.
+</li><li><strong>Exactly-once (<code>acks=all</code> + idempotent producer + transactions):</strong> Guarantees no loss and no duplicates (essential for bank payments, whereas <code>acks=1</code> fits non-critical logs). Tuning <code>batch.size</code> and <code>linger.ms</code> trades minor latency for higher throughput.
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-6-streaming-orchestration-ci-cd-governance-security-and-observability-weeks-10-13-q2">
+        <div class="q-head">
+          <h3>Question 23 (Week 10 &amp; 11 — Spark DStreams vs Structured Streaming, Windows, and Joins) [5 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>List four limitations of legacy Spark Streaming (DStreams) and explain how Structured Streaming solves them using the Unbounded Table model, Output Modes, Triggers, and Windows.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Structured Streaming replaces low-level RDD DStreams with Spark SQL DataFrames over an unbounded table, unifying batch and streaming with built-in watermarks and exactly-once checkpoints.</p>
+<ol><li><strong>Limitations of Legacy DStreams (RDD-based Micro-Batching):</strong>
+<ul><li>No schema or Spark SQL Catalyst optimization (harder joins and serialization).
+</li><li>Micro-batch only (cannot achieve sub-second continuous latency).
+</li><li>Complex receiver management needing Write-Ahead Logs (WAL) to avoid data loss.
+</li><li>Hard to guarantee end-to-end <strong>exactly-once</strong> delivery and prone to growing backlogs if batch processing time exceeds the batch interval.
+</li></ul>
+</li></ol>
+<ol><li><strong>How Structured Streaming Solves Them:</strong>
+<ul><li><strong>Unbounded Table Model:</strong> Treats incoming Kafka events as new rows appended to an endlessly growing SQL table, letting you run the exact same DataFrame/SQL code on batch or stream data.
+</li><li><strong>Three Output Modes:</strong>
+<ul><li><code>append</code>: Writes only new rows added since the last trigger (default for file/Kafka sinks).
+</li><li><code>complete</code>: Rewrites the entire updated aggregation table every trigger (<code>groupBy().count()</code>).
+</li><li><code>update</code>: Writes only rows whose aggregate changed since the last trigger (ideal with <code>max_by</code> latest state).
+</li></ul>
+</li><li><strong>Three Triggers:</strong> <code>processingTime=&quot;10 seconds&quot;</code> (micro-batch), <code>once=True</code> / <code>availableNow</code> (runs once like batch and stops), <code>continuous=&quot;1 second&quot;</code> (sub-second low latency).
+</li><li><strong>Three Window Types:</strong> <strong>Tumbling</strong> (fixed non-overlapping, such as 5-minute blocks), <strong>Sliding</strong> (overlapping windows moving by a step), <strong>Session</strong> (dynamic windows grouped by activity gaps).
+</li><li><strong>Stream Joins &amp; Checkpointing:</strong> Stream-to-static joins enrich events without watermarks, whereas stream-to-stream joins require <code>withWatermark</code> to bound state. Setting <code>checkpointLocation</code> stores Kafka offsets and state for <strong>exactly-once</strong> recovery.
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-6-streaming-orchestration-ci-cd-governance-security-and-observability-weeks-10-13-q3">
+        <div class="q-head">
+          <h3>Question 24 (Week 11 — Fill-in-the-Blank Code: Kafka + Structured Streaming Operational Analytics) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><em>Matches Prof. Praveen's 10-mark fill-in-the-blank exam format using the FoodX live streaming lab (<code>week-11/labs.md</code>).</em></p>
+<p><strong>Complete the five missing blanks (<code>[A]</code> through <code>[E]</code>) in the PySpark Structured Streaming script below:</strong></p>
+<pre class="code-block"><code class="lang-python">from pyspark.sql.functions import col, from_json, to_timestamp, struct, max_by
+
+orders_stream = (
+    spark.readStream.format(&quot;[A]&quot;)
+    .option(&quot;kafka.bootstrap.servers&quot;, &quot;localhost:9092&quot;)
+    .option(&quot;subscribe&quot;, &quot;food_delivery_events&quot;)
+    .option(&quot;startingOffsets&quot;, &quot;latest&quot;)
+    .load()
+    .select(from_json(col(&quot;value&quot;).cast(&quot;string&quot;), event_schema).alias(&quot;event&quot;))
+    .select(&quot;event.*&quot;)
+    .withColumn(&quot;event_time&quot;, to_timestamp(&quot;event_time&quot;))
+)
+
+# Allow up to 2 hours for late events and remove duplicate event_id records
+dedup_stream = (
+    orders_stream
+    .[B](&quot;event_time&quot;, &quot;2 hours&quot;)
+    .[C]([&quot;event_id&quot;, &quot;event_time&quot;])
+)
+
+# Keep only the latest status per order_id
+latest_order_status = (
+    dedup_stream.groupBy(&quot;order_id&quot;)
+    .agg([D](struct(&quot;event_time&quot;, &quot;event_type&quot;, &quot;order_amount&quot;), col(&quot;event_time&quot;)).alias(&quot;latest&quot;))
+    .select(&quot;order_id&quot;, col(&quot;latest.event_type&quot;).alias(&quot;current_status&quot;))
+)
+
+query = (
+    latest_order_status.writeStream
+    .format(&quot;console&quot;)
+    .outputMode(&quot;update&quot;)
+    .option(&quot;[E]&quot;, &quot;/home/cloud/foodx_order_status_checkpoint&quot;)
+    .start()
+)</code></pre></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Structured Streaming reads Kafka binary values, parses JSON, bounds late/duplicate state with watermarks, picks the latest record per key with <code>max_by</code>, and saves offsets in a checkpoint.</p>
+<div class="table-wrap"><table><thead><tr><th>Blank</th><th>Correct Code</th><th>Why It Belongs There</th></tr></thead><tbody><tr><td><strong><code>[A]</code></strong></td><td><code>kafka</code></td><td>Connects Spark Structured Streaming to the Kafka source (<code>spark-sql-kafka-0-10</code>).</td></tr><tr><td><strong><code>[B]</code></strong></td><td><code>withWatermark</code></td><td>Sets a 2-hour late-data watermark on <code>event_time</code> so Spark drops overly old state safely.</td></tr><tr><td><strong><code>[C]</code></strong></td><td><code>dropDuplicates</code></td><td>Deduplicates repeated <code>event_id</code> messages within the 2-hour watermark window.</td></tr><tr><td><strong><code>[D]</code></strong></td><td><code>max_by</code></td><td>Selects the struct values belonging to the row with the maximum <code>event_time</code> per <code>order_id</code>.</td></tr><tr><td><strong><code>[E]</code></strong></td><td><code>checkpointLocation</code></td><td>Saves committed Kafka offsets and state store snapshots for fault-tolerant exactly-once restarts.</td></tr></tbody></table></div>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-6-streaming-orchestration-ci-cd-governance-security-and-observability-weeks-10-13-q4">
+        <div class="q-head">
+          <h3>Question 25 (Week 11 &amp; 12 — Apache Airflow Architecture, Operators, Sensors, and Advanced DAGs) [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Why does Apache Airflow replace <code>crontab</code>? Trace Airflow's internal component flow and explain Operators, Sensors (<code>poke</code> vs <code>reschedule</code>), Executors, XComs, and four advanced DAG features.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Airflow replaces brittle <code>crontab</code> scripts with Python DAGs tracked in a Metadata DB, giving retries, dependency graphs, parallel executors, and full UI observability.</p>
+<ol><li><strong>Why Airflow Over <code>crontab</code>:</strong> <code>crontab</code> has no dependency awareness (<code>t1 &gt;&gt; t2</code>), no central Web UI, no built-in retries or SLAs, and breaks down when scaling from 5 to 500 pipelines.
+</li></ol>
+<ol><li><strong>Airflow Internal Component Flow (<code>Week 12 Live Architecture</code>):</strong>
+<ul><li><strong>DAG File Processor:</strong> Scans <code>$AIRFLOW_HOME/dags/</code> periodically, parses Python DAG files, and updates the <strong>Metadata DB</strong>.
+</li><li><strong>Scheduler &amp; Executor:</strong> The Scheduler checks triggers/cron schedules (<code>minute hour day month weekday</code>) and queues runnable tasks. The <strong>Executor</strong> assigns Task Instances (<code>SequentialExecutor</code> for single-thread test, <code>LocalExecutor</code> for single-host parallel, <code>CeleryExecutor</code> or <code>KubernetesExecutor</code> for distributed prod).
+</li><li><strong>Worker &amp; API Server / Web UI:</strong> <strong>Workers</strong> run the tasks and report status back through the <strong>API Server</strong> to the Metadata DB, powering the Web UI (<code>Clear</code>, <code>Trigger</code>, <code>Pause</code>, logs, task states like <code>success</code>, <code>running</code>, <code>queued</code>, <code>deferred</code>, <code>up_for_retry</code>, <code>upstream_failed</code>, <code>skipped</code>).
+</li></ul>
+</li></ol>
+<ol><li><strong>Building Blocks &amp; Advanced Features:</strong>
+<ul><li><strong>Operators &amp; Hooks:</strong> <code>BashOperator</code> (shell / <code>spark-submit</code>), <code>PythonOperator</code>, <code>SQLOperator</code>, <code>SparkSubmitOperator</code>, and <code>EmailOperator</code> do task work. They use <strong>Hooks</strong> (<code>PostgresHook</code>, <code>S3Hook</code>) and encrypted <strong>Admin Connections / Variables</strong> (never hardcode passwords).
+</li><li><strong>Sensors (<code>poke</code> vs <code>reschedule</code> / <code>deferrable</code>):</strong> Wait for files or upstream DAGs (<code>FileSensor</code>, <code>S3KeySensor</code>, <code>ExternalTaskSensor</code>). <code>poke</code> holds a worker slot while polling, while <code>reschedule</code> / <code>deferrable</code> frees the worker slot between checks (<code>deferred</code>).
+</li><li><strong>XComs:</strong> Passes <strong>small metadata</strong> (such as a filename or row count) between tasks via <code>xcom_push</code>/<code>xcom_pull</code>. Never pass large DataFrames through XComs.
+</li><li><strong>Four Advanced Features:</strong> (1) <code>BranchPythonOperator</code> (chooses <code>full_load</code> vs <code>incremental_load</code> at runtime), (2) <code>TaskGroup</code> (visual UI grouping), (3) <strong>Dynamic Task Mapping</strong> (Airflow 2.3+ creates parallel tasks at runtime from dynamic file lists), (4) <strong>Pools, Retries, SLAs &amp; Trigger Rules</strong> (<code>pools</code> cap concurrent API calls, and rules like <code>all_success</code>, <code>one_success</code>, or <code>none_failed</code> control downstream flow).
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-6-streaming-orchestration-ci-cd-governance-security-and-observability-weeks-10-13-q5">
+        <div class="q-head">
+          <h3>Question 26 (Week 12 — Data Analysis, Git/GitHub, and CI/CD for Data Pipelines) [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Briefly distinguish the four types of data analysis. Then explain how Git/GitHub, the 6 CI/CD pipeline stages, and GitHub Actions vs Jenkins make data pipeline deployments reliable.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> CI/CD brings software discipline to data engineering—testing code (<code>pytest</code>) and data quality (<code>Great Expectations</code>) automatically on every Pull Request before deploying Airflow or Spark artifacts.</p>
+<ol><li><strong>Four Types of Data Analysis (and Pandas EDA):</strong>
+<ul><li><strong>Descriptive</strong> (what happened), <strong>Diagnostic</strong> (why it happened), <strong>Predictive</strong> (what will happen, such as forecasting stock demand), and <strong>Prescriptive</strong> (what action to take).
+</li><li>Practical Pandas EDA checks <code>shape</code>, <code>info()</code>, <code>describe()</code>, removes duplicates (<code>drop_duplicates</code>), fixes types (<code>pd.to_numeric</code>), imputes nulls (<code>fillna</code>, <code>KNNImputer</code>), and bounds outliers with 25th/75th quantiles.
+</li></ul>
+</li></ol>
+<ol><li><strong>Git and GitHub Workflow:</strong>
+<ul><li><strong>Git</strong> is a distributed VCS where every engineer holds full local history. <strong>GitHub</strong> (or GitLab/Bitbucket) hosts remotes, <strong>Pull Requests (PRs)</strong>, and code reviews.
+</li><li><strong>Safe Flow:</strong> Clone repo -&gt; create feature branch (never push straight to <code>main</code>) -&gt; commit -&gt; push -&gt; open PR -&gt; peer review + automated CI checks -&gt; merge -&gt; tag release (for fast rollback via <code>git checkout &lt;tag&gt;</code>).
+</li></ul>
+</li></ol>
+<ol><li><strong>CI vs Continuous Delivery vs Continuous Deployment &amp; 6 Stages:</strong>
+<ul><li><strong>CI (Continuous Integration):</strong> Automatically builds and tests every commit.
+</li><li><strong>Continuous Delivery vs Deployment:</strong> <em>Delivery</em> requires manual approval before production release (preferred in data pipelines to prevent data corruption, often using feature flags), whereas <em>Deployment</em> pushes automatically.
+</li><li><strong>6 Pipeline Stages:</strong> (1) <strong>Source</strong> (Git commit) -&gt; (2) <strong>Build</strong> (install <code>requirements.txt</code>, build Docker image tagged with commit SHA) -&gt; (3) <strong>Test</strong> (linting <code>flake8</code>, secret scans, unit tests <code>pytest</code>) -&gt; (4) <strong>Validate</strong> (schema &amp; data rules via <strong>Great Expectations / Deequ / SodaSQL</strong>) -&gt; (5) <strong>Deploy</strong> (Kubernetes / Airflow DAGs) -&gt; (6) <strong>Monitor</strong> (continuous observation and rollback if metrics drop).
+</li></ul>
+</li></ol>
+<ol><li><strong>GitHub Actions vs Jenkins:</strong>
+<ul><li><strong>GitHub Actions:</strong> Cloud YAML workflows (<code>.github/workflows/ci.yml</code>), zero server maintenance, event-driven (<code>push</code>, <code>pull_request</code>), great for GitHub-hosted teams.
+</li><li><strong>Jenkins:</strong> Self-hosted server using Groovy <code>Jenkinsfile</code> pipelines and <strong>1,800+ plugins</strong>. It needs higher maintenance, and works best for complex hybrid or on-premises enterprise infrastructure.
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-6-streaming-orchestration-ci-cd-governance-security-and-observability-weeks-10-13-q6">
+        <div class="q-head">
+          <h3>Question 27 (Week 13 — Data Governance, Metadata, Lineage, Quality Dimensions, and Compliance) [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Explain the three pillars of Data Governance, the six Data Quality dimensions, and how data pipelines comply with GDPR, CCPA/CPRA, and HIPAA.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Production readiness requires governance (who owns and traces data), measurable quality across six dimensions, and built-in compliance workflows for deletion, consent, and auditability.</p>
+<ol><li><strong>Three Pillars of Data Governance:</strong>
+<ul><li><strong>Ownership:</strong> Assigns clear data owners who approve access and maintain definitions.
+</li><li><strong>Metadata (3 Types):</strong> <strong>Technical</strong> (table/column names and types), <strong>Business</strong> (semantic KPI definitions, such as net revenue vs gross bookings), and <strong>Operational</strong> (job runtimes, row counts, error logs).
+</li><li><strong>Data Lineage:</strong> End-to-end provenance (<code>Kafka -&gt; Spark ETL -&gt; S3 -&gt; dbt -&gt; Snowflake -&gt; Power BI</code>) tracked via <strong>Apache Atlas</strong>, <strong>DataHub</strong>, or <strong>OpenLineage</strong>. Enables fast root-cause debugging, PII discovery, and change impact analysis.
+</li></ul>
+</li></ol>
+<ol><li><strong>Six Data Quality Dimensions:</strong>
+<ul><li><strong>Accuracy</strong> (reflects reality with no negative age), <strong>Completeness</strong> (no missing required keys), <strong>Consistency</strong> (standard units across systems), <strong>Validity</strong> (matches schema/regex), <strong>Uniqueness</strong> (no duplicate <code>transaction_id</code>), and <strong>Timeliness</strong> (arrives within SLA, such as <code>&lt; 5s</code> streaming).
+</li></ul>
+</li></ol>
+<ol><li><strong>Regulatory Compliance in Data Pipelines:</strong>
+<ul><li><strong>GDPR (EU — fines up to 4% of global revenue):</strong> Enforces <strong>Data Minimization</strong>, consent tracking, cross-border transfer controls, and <strong>Right to be Forgotten</strong> (pipelines must purge user records across Kafka/S3, Delta/Iceberg tables + vacuum storage, BI caches, and retrain ML models).
+</li><li><strong>CCPA / CPRA (California):</strong> Enforces <em>&quot;Do Not Sell My Data&quot;</em> by filtering opted-out consent flags before sharing data with third parties.
+</li><li><strong>HIPAA (US 1996 Healthcare):</strong> Protects <strong>PHI</strong> for <strong>Covered Entities</strong> (hospitals, insurers) and <strong>Business Associates</strong> (third-party administrators). Requires dropping unneeded identifiers (<code>patient_ssn</code>), masking, and complete access <strong>audit trails</strong> (<code>user_id</code>, timestamp, table, purpose).
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-6-streaming-orchestration-ci-cd-governance-security-and-observability-weeks-10-13-q7">
+        <div class="q-head">
+          <h3>Question 28 (Week 13 — End-to-End Pipeline Security, Data Protection, and Access Control) [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Classify sensitive data types and contrast Masking, Anonymization, Tokenization, Hashing, and Encryption. Explain how Least Privilege (IAM, RBAC, ABAC) and Secrets Management protect all layers of a pipeline.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> <em>&quot;Masking is not encryption, and encryption does not automatically make data anonymous&quot;</em> — secure pipelines layer classification, protection, strict access models, and vault-based secrets from ingestion to BI.</p>
+<ol><li><strong>Sensitive Data Classification (Tag Early at Ingestion):</strong>
+<ul><li><strong>PII:</strong> Name, email, phone, address, SSN, <strong>Aadhaar, PAN</strong>.
+</li><li><strong>PHI:</strong> Diagnoses, prescriptions, lab reports.
+</li><li><strong>Financial:</strong> Credit card numbers, bank accounts, transaction history.
+</li></ul>
+</li></ol>
+<ol><li><strong>Five Data Protection Techniques:</strong>
+<ul><li><strong>Masking:</strong> Replaces characters for restricted views or non-prod testing (<code>arun@example.com -&gt; ar***@example.com</code>). Reversible only if original remains elsewhere, and <em>not encryption</em>.
+</li><li><strong>Anonymization:</strong> Permanently breaks links to individuals (drop IDs, keep aggregates). Removing names alone fails if indirect fields allow re-identification.
+</li><li><strong>Tokenization:</strong> Replaces sensitive values (card numbers) with random tokens (<code>TOK_ABC123</code>) mapped inside a secure <strong>token vault</strong>.
+</li><li><strong>Cryptographic Hashing:</strong> One-way irreversible digest (for example, <strong>SHA-256</strong> on Aadhaar numbers) allowing joins without storing raw values.
+</li><li><strong>Encryption:</strong> Scrambles data <strong>at rest</strong> (S3 SSE, KMS Customer-Managed Keys, HDFS/Snowflake) and <strong>in transit</strong> (Kafka <strong>TLS 1.3 mTLS</strong>, JDBC SSL, HTTPS). Authorized keys still decrypt it, so encryption alone does not anonymize data.
+</li></ul>
+</li></ol>
+<ol><li><strong>Access Control (IAM, RBAC, ABAC) and Secrets Management:</strong>
+<ul><li><strong>Authentication vs Authorization &amp; Least Privilege:</strong> Confirm <em>who you are</em>, allow only <em>what your job needs</em> (Data Engineers maintain pipelines without raw PII, while Analysts read Gold masked/aggregated views), and review access regularly.
+</li><li><strong>Models:</strong> <strong>IAM</strong> (cloud service roles), <strong>RBAC</strong> (role permissions), <strong>ABAC</strong> (attribute rules such as <code>region == EU AND purpose == analytics</code>), and <strong>Fine-Grained Access</strong> (row/column masking).
+</li><li><strong>Secrets Management:</strong> Never commit passwords or API keys to code or Git. Fetch credentials dynamically from <strong>HashiCorp Vault</strong>, <strong>AWS Secrets Manager</strong> (auto-rotation), <strong>Kubernetes Secrets</strong>, or Airflow Connections.
+</li></ul>
+</li></ol>
+<ol><li><strong>End-to-End Layer Protection:</strong> Encrypt and validate schemas at <strong>Ingestion</strong> -&gt; encrypt at rest and tag PII/PHI in <strong>Storage</strong> -&gt; drop unneeded fields and log audits during <strong>Transformation</strong> -&gt; enforce RBAC, masking, and tokenization at <strong>Consumption</strong>.
+</li></ol>
+        </div>
+      </article>
+
+      <article class="q-card" id="unit-6-streaming-orchestration-ci-cd-governance-security-and-observability-weeks-10-13-q8">
+        <div class="q-head">
+          <h3>Question 29 (Week 13 — Monitoring, Observability, Metrics, and Root Cause Analysis) [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Contrast Monitoring and Observability (Logs, Metrics, Traces). Define SLA, SLO, and SLI, explain the three data-level failure modes, and trace the 5-step RCA workflow using a real-world FinTech incident.</strong></p></div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Monitoring tells you <em>that</em> a pipeline broke via threshold alerts, while Observability explains <em>why</em> it broke by combining structured logs, metrics, traces, and lineage.</p>
+<ol><li><strong>Monitoring vs Observability:</strong>
+<ul><li><strong>Monitoring (&quot;Are things working?&quot;):</strong> Watches known thresholds (CPU, job success/fail, latency, throughput, error rate) using <strong>Prometheus</strong> metrics and <strong>Grafana</strong> dashboards, alerting via <strong>PagerDuty</strong> or Slack (tuned to avoid <strong>alert fatigue</strong> on single transient retries).
+</li><li><strong>Observability (&quot;Why is it broken?&quot;):</strong> Diagnoses unknown failures across <strong>Three Pillars</strong>: (1) <strong>Logs</strong> (structured JSON with <code>job_id</code>, <code>dataset</code>, <code>partition</code>, <code>timestamp</code> in <strong>ELK / CloudWatch</strong>), (2) <strong>Metrics</strong> (rates, volumes, durations), and (3) <strong>Traces</strong> (end-to-end request/task flow) combined with <strong>OpenLineage</strong> and <strong>Great Expectations</strong>.
+</li></ul>
+</li></ol>
+<ol><li><strong>Key Reliability Definitions:</strong>
+<ul><li><strong>Latency &amp; Throughput:</strong> Time per record/job (5s vs 3s target) and volume per second (50,000 msgs/s normal vs 2,000 drop).
+</li><li><strong>Error Rate:</strong> Share of failed or rejected rows (for example, <code>1,500</code> rejected out of <code>100,000</code> = <code>1.5%</code>).
+</li><li><strong>SLA / SLO / SLI:</strong> <strong>SLA</strong> = formal promise (<code>data ready by 7:00 AM</code>). <strong>SLO</strong> = internal reliability target (<code>99% of runs ready by 7:00 AM</code>). <strong>SLI</strong> = actual observed score (<code>97%</code> achieved).
+</li></ul>
+</li></ol>
+<ol><li><strong>Three Data-Level Failure Modes &amp; 5-Step RCA:</strong>
+<ul><li><strong>Failure Modes:</strong> (1) <strong>Schema Drift</strong> (upstream adds or drops columns, such as a new <code>payment_method</code>), (2) <strong>Volume Anomalies</strong> (daily rows plunge from 10M to 10K), (3) <strong>Value Constraints</strong> (null spikes, duplicates, <code>age &lt; 0</code>).
+</li><li><strong>5-Step RCA (Root Cause Analysis):</strong> <code>1. Check Alerts -&gt; 2. Inspect Structured Logs -&gt; 3. Trace Data Lineage -&gt; 4. Check Schema/DQ Rules -&gt; 5. Check Infrastructure</code>.
+</li><li><strong>FinTech Masking Incident Walkthrough:</strong> Target masking compliance is <strong>100%</strong>. A partner silently adds <code>customer_dob</code> (<strong>Schema Drift</strong>). Because it is untagged, Spark skips masking and compliance drops to <strong>98%</strong> within 10 minutes. Monitoring fires a PagerDuty alert -&gt; engineer inspects logs and <strong>DataHub</strong> lineage -&gt; tags <code>customer_dob</code> as High PII -&gt; updates masking rules and reprocesses the batch before dashboards expose raw PII.
+</li></ul>
+</li></ol>
+        </div>
+      </article>
+    </section>
+    </main>
+  </div>
+  <script src="assets/mermaid/mermaid.min.js"></script>
+  <script>
+    if (window.mermaid) {
+      window.mermaid.initialize({ startOnLoad: true, securityLevel: "strict", theme: "neutral" });
+    }
+    let allHidden = false;
+    const toggleAllBtn = document.getElementById("toggleAllBtn");
+    document.querySelectorAll(".toggle-ans").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ans = btn.closest(".q-card").querySelector(".q-answer");
+        const hide = !ans.classList.contains("collapsed");
+        ans.classList.toggle("collapsed", hide);
+        btn.textContent = hide ? "Show answer" : "Hide answer";
+        btn.setAttribute("aria-expanded", String(!hide));
+      });
+    });
+    toggleAllBtn.addEventListener("click", () => {
+      allHidden = !allHidden;
+      document.querySelectorAll(".q-card").forEach((card) => {
+        card.querySelector(".q-answer").classList.toggle("collapsed", allHidden);
+        const btn = card.querySelector(".toggle-ans");
+        btn.textContent = allHidden ? "Show answer" : "Hide answer";
+        btn.setAttribute("aria-expanded", String(!allHidden));
+      });
+      toggleAllBtn.textContent = allHidden ? "Show All Answers" : "Practice Mode (Hide Answers)";
+    });
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll(".q-card").forEach((card) => {
+        card.classList.toggle("hidden-search", Boolean(q) && !card.textContent.toLowerCase().includes(q));
+      });
+    });
+  </script>
+</body>
+</html>
