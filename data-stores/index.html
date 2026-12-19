@@ -27,6 +27,8 @@
     .brand { flex: 1; min-width: 220px; }
     .brand b { display: block; font-size: 1.7rem; }
     .brand span { font-size: 1.3rem; color: var(--ink-muted); }
+    .home-link { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; padding: 0.6rem 1.1rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font-size: 1.4rem; font-weight: 700; text-decoration: none; }
+    .home-link:hover { border-color: var(--accent); color: var(--accent); }
     .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
     input[type="search"] { padding: 0.6rem 1rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 1.4rem; min-width: 220px; }
     button { cursor: pointer; font: inherit; font-size: 1.4rem; padding: 0.6rem 1.1rem; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 700; }
@@ -69,8 +71,13 @@
       .shell { grid-template-columns: 1fr; padding: 1.2rem; }
       .sidebar { position: static; max-height: none; }
       .q-card { padding: 1.4rem; }
-      .topbar { padding: 1rem 1.2rem; }
-      input[type="search"] { min-width: 0; flex: 1; }
+      .topbar { padding: 1rem 1.2rem; gap: 0.6rem; }
+      .brand { display: none; }
+      .controls { display: contents; }
+      input[type="search"] { min-width: 0; flex: 1 1 14rem; order: 1; }
+      #toggleAllBtn, #printBtn { order: 2; }
+      .home-link span { display: none; }
+      .home-link { padding: 0.6rem 0.9rem; }
     }
     @media print {
       .topbar, .sidebar, .toggle-ans { display: none !important; }
@@ -82,6 +89,7 @@
 </head>
 <body>
   <header class="topbar">
+    <a class="home-link" href="../" aria-label="Home, all courses"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20" width="16" height="16"><path d="M3 9.5 10 3l7 6.5V17h-4.5v-5h-5v5H3z" fill="currentColor"/></svg><span>Home</span></a>
     <div class="brand">
       <b>Data Stores and Pipelines (MDS DF406)</b>
       <span>Solved Slot 1 &amp; Slot 2 Papers + Comprehensive Sample Paper (45 Questions)</span>
