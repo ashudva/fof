@@ -1,6 +1,6 @@
 # Fundamentals of Finance (MDS DF414): Structured Questions
 
-Key questions in the instructor's order of exam priority: portfolio, bonds, and derivatives first, then markets and banks, then machine learning. The exam is mostly numerical, so most questions are worked step by step in a form that you can type. Look for the Instructor Stressed lines. Use Practice Mode to hide the answers and test yourself.
+Key questions in the instructor's order of exam priority: portfolio, bonds, and derivatives first (Units 1 to 3), then Weeks 1 to 4 (Units 4 and 5), then machine learning. The exam is mostly numerical, so most questions are worked step by step in a form that you can type. Write brief steps with every answer, not only the final number. Look for the Instructor Stressed lines. Use Practice Mode to hide the answers and test yourself.
 
 ## Unit 1: Equity Portfolio Management (Weeks 5–6)
 
@@ -218,7 +218,44 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 7 (Weeks 5–6 — Beta and CAPM) [8 Marks]
+### Question 7 (Weeks 5–7 — Capital Market Line and the Sharpe Ratio) [10 Marks]
+
+**The risk-free rate is 6%. The market portfolio returns 14% with a sigma of 20%. (a) Rahul puts 40% in the risk-free asset and 60% in the market. Find his return and risk. (b) Meera wants a 12% return. Find her weights and risk. (c) Fund X returns 11% with a sigma of 16%. Is it efficient? (d) How does this line differ from the security market line (SML)?**
+
+#### Answer
+
+**Core Idea:** When you mix a risk-free asset with a risky portfolio, return and risk both change in a straight line. That line is the **capital market line (CML)**.
+
+1. **Why the line is straight:** the risk-free asset has zero sigma and zero correlation with every asset. In the two-asset risk formula, only one term remains.
+   - `E(Rp) = Rf + w*(Rm - Rf)` and `sigma_p = w * sigma_m`, where w is the weight in the market.
+
+2. **(a) Rahul, w = 0.6:**
+   - Return = 6 + 0.6 x 8 = **10.8%**
+   - Risk = 0.6 x 20 = **12%**
+
+3. **Equation of the CML:** `E(Rp) = Rf + [(Rm - Rf) / sigma_m] * sigma_p`
+   - Slope = (14 - 6) / 20 = **0.40**. This is the **Sharpe ratio**: 0.40% of extra return for each 1% of total risk.
+   - It is the same at every point: for Rahul, (10.8 - 6) / 12 = 0.40.
+
+4. **(b) Meera:** 12 = 6 + w x 8, so w = **0.75 in the market** and **0.25 risk-free**. Risk = 0.75 x 20 = **15%**.
+
+5. **(c) Fund X:** at a sigma of 16%, the CML gives 6 + 0.40 x 16 = **12.4%**. The fund gives only 11%, so it lies **below the line and is not efficient**. Its Sharpe ratio is 5 / 16 = 0.31, which is less than 0.40.
+
+6. **(d) Two different lines:**
+
+| | CML | SML |
+|---|---|---|
+| **Risk used** | Sigma (total risk) | Beta (systematic risk) |
+| **Slope** | Sharpe ratio of the market | Market risk premium, `Rm - Rf` |
+| **Use it for** | Mixes of the market and the risk-free asset | Any stock or portfolio (it plots CAPM) |
+
+**Instructor Stressed:** Learn the sequence: one asset, then two assets, then the efficient frontier, then the risk-free asset and the CML. The Sharpe ratio comes from this last step. Remember the formulas.
+
+**Exam Watch-Out:** The CML touches the efficient frontier at one point only, the **market portfolio**. It has the highest Sharpe ratio of all risky portfolios.
+
+---
+
+### Question 8 (Weeks 5–6 — Beta and CAPM) [8 Marks]
 
 **The risk-free rate is 7% and the expected market return is 13%. ABC Limited (sigma 25%) rises 3% on average when the Nifty 50 rises 2%. XYZ (sigma 40%) has a required return of 10%. Calculate the beta and required return of ABC, and the beta of XYZ. What happens to each stock if the market falls 10%? Why does the stock with the higher sigma have the lower required return?**
 
@@ -251,7 +288,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 8 (Week 6 — Security Market Line and Valuation) [10 Marks]
+### Question 9 (Week 6 — Security Market Line and Valuation) [10 Marks]
 
 **The risk-free rate is 6% and the expected market return is 14%. Decide whether each stock below is undervalued or overvalued, and find its fair price today. Then value an asset with beta 1.5 that pays Rs 5,000 in one year and Rs 8,000 in two years. What happens to this value if beta rises to 2?**
 
@@ -291,7 +328,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 9 (Week 6 — Portfolio Beta, Alpha, Sharpe, and Treynor) [10 Marks]
+### Question 10 (Week 6 — Portfolio Beta, Alpha, Sharpe, and Treynor) [10 Marks]
 
 **The risk-free rate is 6% and the market returned 14%. The growth fund holds three stocks with weights 0.5, 0.3, and 0.2 and betas 1.4, 1.0, and 0.5. Find its beta. Then calculate Jensen's alpha, the Sharpe ratio, and the Treynor ratio of both funds. Which fund suits Meera, who will put all her wealth in one fund? Which suits Rahul, who will add it to a diversified portfolio?**
 
@@ -329,7 +366,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 10 (Week 6 — Correlation Matrix and Three-Stock Portfolio Risk) [10 Marks]
+### Question 11 (Week 6 — Correlation Matrix and Three-Stock Portfolio Risk) [10 Marks]
 
 **Use the data below to find the expected return and the risk of the portfolio with the matrix method. Which pair diversifies best? How many unique correlations do 3 stocks need, and how many do 20 stocks need?**
 
@@ -373,7 +410,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ## Unit 2: Bond Portfolio Management (Weeks 7–8, with the week 9 bond review)
 
-### Question 11 (Week 7 — What a Bond Is) [6 Marks]
+### Question 12 (Week 7 — What a Bond Is) [6 Marks]
 
 **You invest Rs 2,00,000 in 9% ABC Limited bonds. Each bond has a face value of Rs 1,000, annual coupons, and 4 years to maturity. Calculate your cash flows per bond and in total. Then compare a bond with a share, and compare this bond with four other types.**
 
@@ -411,7 +448,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 12 (Weeks 7–9 — Pricing a Bond by Hand) [10 Marks]
+### Question 13 (Weeks 7–9 — Pricing a Bond by Hand) [10 Marks]
 
 **ABC Limited has a 4-year bond with a face value of Rs 1,000 and a 9% annual coupon. The discount rate is 11%. (a) Calculate the price year by year. (b) Check it with the annuity shortcut. (c) Price a 4-year zero coupon bond with the same face value and discount rate.**
 
@@ -448,7 +485,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 13 (Weeks 7–8 — Coupon Rate, Discount Rate, and Yield Layers) [8 Marks]
+### Question 14 (Weeks 7–8 — Coupon Rate, Discount Rate, and Yield Layers) [8 Marks]
 
 **XYZ Infrastructure has a 5-year bond with an 8% coupon. The 5-year government bond yields 6.80%. Investors want 2.10% more for credit risk and 0.50% more for low liquidity. Calculate the discount rate and explain what it means. Contrast it with the coupon rate. What happens if (a) the RBI raises rates, or (b) only XYZ is downgraded?**
 
@@ -483,7 +520,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 14 (Weeks 7–9 — Premium, Par, Discount, and Fair Price) [8 Marks]
+### Question 15 (Weeks 7–9 — Premium, Par, Discount, and Fair Price) [8 Marks]
 
 **Three 4-year bonds have the same credit rating and a face value of Rs 100. Their annual coupons are 6% (A), 9% (B), and 12% (C). The market rate is 9%. (a) Without a calculation, say which bond sells at a premium, at par, and at a discount. (b) Calculate the price of A. Is it the best buy? (c) The market rate rises to 10%. Find the new price of B.**
 
@@ -516,7 +553,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 15 (Weeks 7–9 — Yield to Maturity) [10 Marks]
+### Question 16 (Weeks 7–9 — Yield to Maturity) [10 Marks]
 
 **(a) A 3-year bond has a face value of Rs 100 and a 9% annual coupon. It trades at Rs 95.11. Check that its yield to maturity (YTM) is 11%, and explain why it is above 9%. (b) A zero coupon bond costs Rs 75 and pays Rs 100 in 4 years. Find its YTM. (c) You can reinvest the coupons in (a) at only 6%. Find your actual return.**
 
@@ -543,11 +580,11 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 **Instructor Stressed:** YTM is your actual return, not the coupon rate. Among bonds of similar risk, choose by YTM, not by price or coupon. Money is never left idle, so bond pricing uses compound interest. Reinvestment at the YTM is an assumption, and it is the weakness of YTM.
 
-**Exam Watch-Out:** You cannot solve a coupon bond's YTM directly. Price the bond at a trial rate. If your price is too high, try a higher rate.
+**Exam Watch-Out:** You will not have to solve the YTM of a coupon bond, because that needs Excel. Know what it means, and be ready to check a given YTM by pricing the bond.
 
 ---
 
-### Question 16 (Weeks 7–8 — Interest Rate Risk, Reinvestment Risk, and Callable Bonds) [7 Marks]
+### Question 17 (Weeks 7–8 — Interest Rate Risk, Reinvestment Risk, and Callable Bonds) [7 Marks]
 
 **Compare interest rate risk with reinvestment risk. Then solve this case: ABC Limited has Rs 50 crore of 11% callable bonds, and you hold Rs 2,00,000 of them. Market rates fall to 7%, and ABC calls the bonds. Calculate the yearly effect on ABC and on you. Why must a callable bond offer a higher yield?**
 
@@ -579,7 +616,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 17 (Week 8 — Why Bond Prices Move, and Convexity) [8 Marks]
+### Question 18 (Week 8 — Why Bond Prices Move, and Convexity) [8 Marks]
 
 **A bond fund is worth Rs 10,000 crore in the morning and Rs 9,700 crore in the evening, but no issuer has defaulted. Explain how this happens and name five forces that can cause it. A 10-year 8% bond at Rs 100 goes to Rs 114.72 if its yield falls to 6%, and to Rs 87.71 if its yield rises to 10%. What do these prices show?**
 
@@ -618,7 +655,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 18 (Weeks 8–9 — Duration and Modified Duration) [10 Marks]
+### Question 19 (Weeks 8–9 — Duration and Modified Duration) [10 Marks]
 
 **A 4-year bond has a face value of Rs 100, a 10% annual coupon, and a yield to maturity (YTM) of 10%. (a) Calculate its Macaulay duration. (b) Calculate its modified duration. (c) The YTM rises to 10.5%. Estimate the percentage price change and the new price without pricing the bond again.**
 
@@ -653,7 +690,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 19 (Week 8 — Long and Short Duration, and Silicon Valley Bank) [9 Marks]
+### Question 20 (Week 8 — Long and Short Duration, and Silicon Valley Bank) [9 Marks]
 
 **(a) Explain how maturity, coupon, and yield change duration. (b) Meera holds the three bonds below, all at a yield of 8%. Calculate the portfolio duration and the loss in rupees if all yields rise by 1 percentage point. (c) Silicon Valley Bank held USD 91 billion of securities with a duration of about 6.5 years. US rates then rose by 5.25 percentage points. Estimate the loss and explain the collapse.**
 
@@ -695,7 +732,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 20 (Week 8 — Balancing Two Risks: Immunisation) [10 Marks]
+### Question 21 (Week 8 — Balancing Two Risks: Immunisation) [10 Marks]
 
 **(a) Rahul buys a 5-year 10% bond at its face value of Rs 100. Its duration is 4.17 years. Rates jump to 12% at once and stay there, and he sells after 3 years. Calculate the price effect and the reinvestment effect. (b) A fund must pay Rs 50 crore in 4 years. The yield is 8%. Bond X has a duration of 2.78 years, and Bond Y has 6.21 years. Build an immunised portfolio.**
 
@@ -728,7 +765,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ## Unit 3: Derivatives (Weeks 9–10, with the option and futures classes of Weeks 11–13)
 
-### Question 21 (Weeks 9 & 11 — Options, Rights, and the Four Positions) [6 Marks]
+### Question 22 (Weeks 9 & 11 — Options, Rights, and the Four Positions) [6 Marks]
 
 **Explain why an option is a derivative and name the terms that its contract fixes. ABC Limited trades at Rs 200, one contract has a notional value of Rs 4 lakh, and a call costs Rs 8 per share. Find the lot size and the cost of one lot. Then compare the four option positions.**
 
@@ -762,7 +799,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 22 (Weeks 9, 11 & 12 — Long Call and Short Call) [8 Marks]
+### Question 23 (Weeks 9, 11 & 12 — Long Call and Short Call) [8 Marks]
 
 **Rahul buys one ABC Limited call with strike Rs 420 at a premium of Rs 15. The spot price is Rs 400 and the lot size is 500. Calculate his profit at expiry prices of Rs 390, 425, 435, and 470. State the break-even point and the result for the seller.**
 
@@ -798,7 +835,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 23 (Weeks 9 & 11 — Long Put, Short Put, and the Zero-Sum Result) [8 Marks]
+### Question 24 (Weeks 9 & 11 — Long Put, Short Put, and the Zero-Sum Result) [8 Marks]
 
 **Zomato trades at Rs 250. Anjali buys one put with strike Rs 240 at a premium of Rs 8, and the lot size is 1,000. Calculate the profit of the buyer and the seller at expiry prices of Rs 260, 236, 232, and 200. Find the break-even point and the largest gain, and say why anyone would sell this put.**
 
@@ -833,7 +870,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 24 (Weeks 9, 11 & 12 — Premium, Intrinsic Value, Time Value, and Square Off) [8 Marks]
+### Question 25 (Weeks 9, 11 & 12 — Premium, Intrinsic Value, Time Value, and Square Off) [8 Marks]
 
 **Zomato trades at Rs 255. Use the time values below to find each option price and its moneyness. Rahul buys the 240 call (lot 1,000), and a week later the spot is Rs 275 and the call trades at Rs 37: should he square off or exercise?**
 
@@ -877,7 +914,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 25 (Weeks 9, 10 & 13 — Protective Put) [10 Marks]
+### Question 26 (Weeks 9, 10 & 13 — Protective Put) [10 Marks]
 
 **An investor bought 100 shares at Rs 75. They now trade at Rs 2,700, but a war may push the price down: should she sell or hedge? For a 2,600 put at a premium of Rs 60, calculate the cost, the maximum loss, and the result at Rs 2,200, 2,600, and 2,900, then compare a 2,700 put at Rs 110.**
 
@@ -913,7 +950,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 26 (Weeks 10, 11 & 13 — Forward vs Futures vs Option) [8 Marks]
+### Question 27 (Weeks 10, 11 & 13 — Forward vs Futures vs Option) [8 Marks]
 
 **Ramu agrees to sell wheat to Neha at Rs 25 per kg in 3 months, but the price falls to Rs 20 and Neha disappears. Explain the problem and how an exchange solves it. Then compare one lot (1,000) of long futures at Rs 105 with a 105 call at Rs 4, if the spot ends at Rs 65 or Rs 135.**
 
@@ -950,7 +987,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 27 (Weeks 10 & 13 — Futures Price, Basis, and Convergence) [8 Marks]
+### Question 28 (Weeks 10 & 13 — Futures Price, Basis, and Convergence) [8 Marks]
 
 **A share trades at Rs 800 and the risk-free rate is 7.5% a year. Find the theoretical price of a 2-month futures contract and the basis. If the market futures price is Rs 822 (lot 500), show the arbitrage and check it for a final share price of Rs 835.**
 
@@ -986,7 +1023,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 28 (Weeks 10 & 13 — Margin, Mark to Market, and Leverage) [10 Marks]
+### Question 29 (Weeks 10 & 13 — Margin, Mark to Market, and Leverage) [10 Marks]
 
 **Rahul goes long one futures contract at Rs 500 (lot 500), with an initial margin of 20% and a maintenance margin of Rs 37,500. The price closes at Rs 508, 490, and 472 on the next three days. Calculate the leverage, the daily margin balance, the day of the margin call, and the percentage of the deposit lost.**
 
@@ -1023,7 +1060,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 29 (Weeks 10 & 13 — Hedging a Portfolio with Index Futures) [10 Marks]
+### Question 30 (Weeks 10 & 13 — Hedging a Portfolio with Index Futures) [10 Marks]
 
 **Meera holds a fund worth Rs 8 crore with beta 1.25, and the Nifty and its futures are both at 25,000 (lot 20). How many contracts hedge the fund, and what is the result if the Nifty falls or rises 4% by expiry? Compare this with a 25,000 put at 250 points on the same number of lots.**
 
@@ -1064,7 +1101,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 30 (Week 10 — Covered Call, Straddle, and Strangle) [10 Marks]
+### Question 31 (Week 10 — Covered Call, Straddle, and Strangle) [10 Marks]
 
 **ABC Limited trades at Rs 500. For each strategy, find the cost or income, the break-even points, the profit per share at Rs 430, 500, and 560, and the market view that fits.**
 
@@ -1102,9 +1139,9 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-## Unit 4: Financial Markets, Banks, and Securities (Weeks 1–4)
+## Unit 4: Financial Markets and Banks (Weeks 1–2)
 
-### Question 31 (Week 1 — Flow of Funds and Why Banks Exist) [6 Marks]
+### Question 32 (Week 1 — Flow of Funds and Why Banks Exist) [6 Marks]
 
 **Anjali has Rs 5 lakh of savings, and a shop owner whom she does not know needs a Rs 5 lakh loan. Compare direct and indirect finance. Explain the problems that a bank solves for her, and separate adverse selection from moral hazard.**
 
@@ -1142,7 +1179,45 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 32 (Weeks 1–2 — Wealth, Income, and Real Return) [10 Marks]
+### Question 33 (Week 1 — Six Principles of Finance and the Principal-Agent Problem) [6 Marks]
+
+**ABC Limited can spend Rs 500 crore on a factory that raises the value of the firm. Its chief executive, who owns no shares, prefers a grand head office. Name this problem and suggest two solutions. Then explain the six principles of finance with one example each, and compare the four types of investors who may own ABC's shares.**
+
+#### Answer
+
+**Core Idea:** Every financial decision weighs time, risk, information, and the interests of the people who decide.
+
+1. **The problem:** this is the **principal-agent problem**. The shareholders are the **principals** (owners), and the manager is their **agent**. The agent chases status, pay, or power, and the owners lose value.
+   - **Solution 1:** link pay to results, for example with bonuses and stock options.
+   - **Solution 2:** ask managers to own shares, so that they gain and lose with the owners.
+
+2. **Six principles:**
+
+| Principle | Meaning | Example |
+|---|---|---|
+| **Time value of money** | Money today is worth more than the same money later | Rs 1,00,000 at 6% is Rs 1,06,000 in one year |
+| **Risk and return** | A higher expected return needs higher risk | A share against a government bond |
+| **Diversification** | Spreading money reduces risk | Stocks from several sectors |
+| **Market efficiency** | Prices already reflect public information | Old news gives no extra profit |
+| **Principal-agent problem** | Managers may not serve the owners | The head office above |
+| **Trust and ethics** | Finance fails without honesty | Fraud destroys a firm's reputation |
+
+3. **Four types of investors:**
+
+| Investor | Whose money | Goal |
+|---|---|---|
+| **Retail** | Own savings | Personal goals |
+| **Institutional** | Other people's money, such as an insurer | Long-term stability |
+| **Government** | Surplus public funds | Safety |
+| **Foreign** | Capital from another country | Spread risk across countries |
+
+**Instructor Stressed:** Risk and return go hand in hand. Money under the mattress has no risk, but its real return is negative. Invest early, because compounding needs time.
+
+**Exam Watch-Out:** The principals are the owners, not the managers. One lesson summary lists "cash flows" and "incentives and behaviour" as principles 5 and 6. The video uses the list above.
+
+---
+
+### Question 34 (Weeks 1–2 — Wealth, Income, and Real Return) [10 Marks]
 
 **Jyoti starts on 1 January 2026 with no wealth. She earns Rs 1,20,000 a month, spends Rs 80,000 a month, and pays Rs 1,20,000 a year for holidays. On 31 December 2026 she invests 70% of her saving at 10% simple interest. The year 2027 repeats 2026, and bank money earns nothing. (a) Find her wealth on 31 December 2027. (b) A fixed deposit (FD) pays 8%, tax is 25%, and inflation is 6.5%. Find the real return. (c) An app promises to double her money in one year. Advise her.**
 
@@ -1172,45 +1247,48 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 33 (Weeks 1 and 4 — Primary and Secondary Markets) [6 Marks]
+### Question 35 (Week 2 — Money Supply, Prices, and the Inflation Target) [8 Marks]
 
-**ABC Limited sells 50 lakh new shares to the public at Rs 200 each to build a factory. One year later, Anjali sells her 100 shares to Meera at Rs 260. Calculate what ABC receives from each sale. Then name the right market for a 3-month need and for a 20-year need, and compare an exchange with an over-the-counter (OTC) market.**
+**(a) State the three functions of money, and calculate M1, M2, and M3 from the table. (b) In a small economy, money supply is Rs 200, velocity is 4, and real output is 160 units. Money supply rises by 10%. Find the new price level if output stays at 160 units, and if output grows to 168 units. (c) Inflation stays at 10%. What must the Reserve Bank of India (RBI) do under its inflation target?**
+
+| Item | Rs lakh crore |
+|---|---|
+| Currency in circulation | 30 |
+| Demand deposits | 25 |
+| Savings deposits | 60 |
+| Small time deposits | 35 |
+| Large deposits and institutional funds | 50 |
 
 #### Answer
 
-**Core Idea:** The primary market gives the firm capital. The secondary market gives investors the freedom to sell, so they are willing to buy a new issue.
+**Core Idea:** More money raises prices when the economy cannot produce more goods.
 
-1. **Who gets the money:**
-   - Primary sale: 50,00,000 x 200 = **Rs 100 crore to ABC** (before issue costs)
-   - Secondary sale: 100 x 260 = Rs 26,000 goes to Anjali. **ABC receives Rs 0.**
-   - Anjali's gain = 100 x (260 - 200) = Rs 6,000
-   - ABC still cares about the Rs 260. A higher market price lets it raise more money for each share in its next issue.
+1. **Functions of money:** a **medium of exchange** (you pay with it, so no barter), a **unit of account** (one measure of value), and a **store of value** (it keeps buying power for later).
 
-2. **Which market fits the need:**
+2. **Money supply, from narrow to broad:**
+   - M1 = currency + demand deposits = 30 + 25 = **Rs 55 lakh crore**
+   - M2 = M1 + savings + small time deposits = 55 + 60 + 35 = **Rs 150 lakh crore**
+   - M3 = M2 + large deposits and institutional funds = 150 + 50 = **Rs 200 lakh crore**
 
-| | Money market | Capital market |
-|---|---|---|
-| **Maturity** | One year or less | More than one year |
-| **Use** | 3 months of salaries (**working capital**) | A factory for 20 years |
-| **Instruments** | Treasury bills, commercial paper | Shares, bonds, debentures |
-| **Risk and return** | Low | Higher |
+3. **Quantity theory of money:** `money supply x velocity = real output x price level`
 
-3. **Where securities trade:**
+| Case | Spending (Rs) | Output | Price level (Rs) | Change in prices |
+|---|---|---|---|---|
+| **Before** | 200 x 4 = 800 | 160 | 800 / 160 = **5.00** | |
+| **Output fixed** | 220 x 4 = 880 | 160 | 880 / 160 = **5.50** | **+10%** |
+| **Output grows** | 880 | 168 | 880 / 168 = **5.24** | **+4.8%** |
 
-| | Exchange (NSE, BSE) | OTC market |
-|---|---|---|
-| **Structure** | One central, regulated venue | A network of dealers |
-| **Price** | Public, one order book | Negotiated between two parties |
-| **Products** | Standard, such as listed shares | Custom or rarely traded, such as swaps and many bonds |
-| **Risk of default by the other side** | Low, because a clearing corporation guarantees the trade | Higher, unless the trade is centrally cleared |
+   Meaning: at full capacity, 10% more money gives 10% higher prices. **Monetarists** stress this direct link. **Keynesians** say that more money first lowers interest rates, and then spending rises.
 
-**Instructor Stressed:** A company gets money from investors only once, when it issues the shares. After that, the share price is a barometer of its health. Use the words correctly: **financing** raises the money, and **investment** is what the money buys. For a long-term need, debt or equity is not a clear-cut choice. Debentures suit a finite need, and shares have no maturity.
+4. **Inflation target:** the RBI aims for **4%**, inside a band of **2% to 6%**. Inflation of 10% is outside the band. The RBI must explain the miss and use **contractionary policy**, such as a higher repo rate. The cost is slower growth, because growth, price stability, and full employment pull against each other.
 
-**Exam Watch-Out:** A new issue by a company that is already listed is also a primary market sale. "Primary" means new securities, not only the first issue.
+**Instructor Stressed:** Nothing eats into purchasing power like inflation, so central banks raise interest rates when it rises.
+
+**Exam Watch-Out:** The target is 4%. The 2% to 6% range is only the tolerance around it.
 
 ---
 
-### Question 34 (Week 2 — Monetary Policy and Credit Creation) [8 Marks]
+### Question 36 (Week 2 — Monetary Policy and Credit Creation) [8 Marks]
 
 **A deposit of Rs 10,000 enters the banking system, and the reserve ratio is 20%. Show the first three banks in the chain, and calculate total deposits and new money. Repeat the totals for a ratio of 12.5%. Is this change expansionary, and which tools does the Reserve Bank of India (RBI) use to fight inflation?**
 
@@ -1251,7 +1329,40 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 35 (Week 2 — Investment Banks and the Cost of an IPO) [8 Marks]
+### Question 37 (Week 2 — How a Bank Earns, and How It Fails) [10 Marks]
+
+**A bank has deposits of Rs 200 crore at 5% and capital of Rs 20 crore. It holds reserves of Rs 20 crore (no interest), government securities of Rs 40 crore at 7%, and loans of Rs 160 crore fixed at 9%. (a) Find its net interest income and margin, before and after the deposit rate rises to 6%. (b) Is the bank illiquid or insolvent if depositors withdraw Rs 70 crore today? What if loans of Rs 25 crore fail instead? (c) How does a bank screen a borrower?**
+
+#### Answer
+
+**Core Idea:** A bank borrows short and lends long. This earns a spread, but it can run out of cash or out of capital.
+
+1. **Balance sheet:** `assets = liabilities + capital`. Here 20 + 40 + 160 = 200 + 20 = Rs 220 crore. A deposit is a **liability** of the bank.
+
+2. **(a) Income:** earning assets are 40 + 160 = Rs 200 crore.
+
+| Rs crore | Deposit rate 5% | Deposit rate 6% |
+|---|---|---|
+| Interest earned | 2.8 + 14.4 = 17.2 | 17.2 |
+| Interest paid | 10 | 12 |
+| **Net interest income** | **7.2** | **5.2** |
+| **Net interest margin** | 7.2 / 200 = **3.6%** | 5.2 / 200 = **2.6%** |
+
+   Deposits reprice quickly, but old loans keep their fixed rate. A rate rise therefore squeezes the bank.
+
+3. **(b) Two ways to fail:**
+   - **Withdrawal of Rs 70 crore:** reserves and securities give only 20 + 40 = Rs 60 crore. The bank is **illiquid**: its assets still exceed its deposits, but it is short of cash. The central bank can act as **lender of last resort** with an emergency loan, which is a bridge, not a bailout.
+   - **Loan loss of Rs 25 crore:** assets fall to Rs 195 crore, below the deposits of Rs 200 crore. The loss is larger than the capital of Rs 20 crore, so the bank is **insolvent**. Easy rescues of such banks cause **moral hazard**.
+
+4. **(c) Five Cs of credit:** **character** (past repayment), **capacity** (cash flow), **collateral** (assets to seize), **conditions** (economy and loan purpose), and **capital** (the borrower's own money).
+
+5. **Other income:** guarantees, foreign exchange, and loan sales earn fees **off the balance sheet**. They still carry risk.
+
+**Exam Watch-Out:** The **spread** is 9% - 5% = 4 points. The **margin** is net interest income divided by earning assets. Do not mix them.
+
+---
+
+### Question 38 (Week 2 — Investment Banks and the Cost of an IPO) [8 Marks]
 
 **ABC Limited offers 2 crore shares in an initial public offering (IPO) at Rs 150. The investment bank buys the whole issue at Rs 145 a share. Direct costs are Rs 6 crore, and the share closes at Rs 180 on day one. Calculate the flotation cost and the cash that ABC gets. Then find the bank's result if it sells only 1.5 crore shares at Rs 150 and the rest at Rs 135.**
 
@@ -1287,7 +1398,42 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 36 (Week 3 — What a Share Is Worth to You) [10 Marks]
+### Question 39 (Week 2 — Mergers, Takeovers, and Leveraged Buyouts) [8 Marks]
+
+**A buyer pays Rs 200 crore for XYZ Limited, with Rs 40 crore of its own money and Rs 160 crore of junk bonds. Ignore interest. Find the return on the buyer's money if the firm's value rises by 15% and if it falls by 15%. Compare both with a purchase without debt. At what fall does the buyer lose everything? Then distinguish a merger from an acquisition, and a friendly from a hostile takeover.**
+
+#### Answer
+
+**Core Idea:** Debt does not change the gain or loss of the firm. It puts the whole change on a small amount of the buyer's own money.
+
+1. **Leveraged buyout (LBO):** a purchase financed almost entirely with debt. `Equity = firm value - debt`
+
+| | Firm value (Rs crore) | Equity (Rs crore) | Return with debt | Return without debt |
+|---|---|---|---|---|
+| **Rise of 15%** | 230 | 230 - 160 = 70 | 30 / 40 = **+75%** | +15% |
+| **Fall of 15%** | 170 | 170 - 160 = 10 | -30 / 40 = **-75%** | -15% |
+
+   - Leverage = 200 / 40 = **5 times**, so 15% becomes 5 x 15% = 75%.
+   - The buyer loses everything at a fall of 40 / 200 = **20%**.
+   - **Junk bonds** pay a high coupon because the default risk is high and there is little collateral.
+
+2. **Merger or acquisition:**
+   - **Merger:** two firms combine into **one new firm**.
+   - **Acquisition:** one firm **buys** the other and survives. The target can stay as a subsidiary.
+
+3. **Friendly or hostile takeover:**
+   - **Friendly:** the boards of both firms agree.
+   - **Hostile:** the target resists. The buyer makes a **tender offer**, a public bid to the shareholders at a price above the market.
+
+4. **Role of the investment bank:** find targets, manage the tender offer, arrange finance, and advise the parties. Its fees follow the cycle: deals rise in booms, when credit is cheap, and stop when credit tightens.
+
+**Exam Watch-Out:** Subtract the **full debt** from the new firm value. The debt stays at Rs 160 crore, even if the firm loses value.
+
+---
+
+## Unit 5: Securities and Secondary Markets (Weeks 3–4)
+
+### Question 40 (Week 3 — What a Share Is Worth to You) [10 Marks]
 
 **ABC Limited is worth Rs 50 crore and has 25 lakh shares. Anjali buys 500 shares. After one year, the firm is worth Rs 60 crore, and this includes a net profit of Rs 5 crore. (a) Find her cost, her claim on the profit, and her return. (b) ABC then pays a dividend of Rs 8 a share. Find her wealth. (c) When should ABC reinvest instead? (d) Compare a share with a bond.**
 
@@ -1323,7 +1469,39 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 37 (Week 3 — Mutual Funds, NAV, and SIP) [8 Marks]
+### Question 41 (Week 3 — Types of Bonds, After-Tax Yield, and Prepayment Risk) [8 Marks]
+
+**A taxable corporate bond yields 8%, and a tax-free municipal bond yields 6%. Which one suits Meera (tax rate 30%), and which one suits Rahul (tax rate 20%)? Find the tax rate at which they are equal. Rank the main types of bonds by risk. Then explain why an investor in a mortgage-backed security can lose when interest rates fall.**
+
+#### Answer
+
+**Core Idea:** The yield on paper is not the yield that you keep. Compare bonds after tax, and ask what risk pays for the extra yield.
+
+1. **After-tax yield** = `taxable yield x (1 - tax rate)`
+
+| Investor | Corporate bond after tax | Municipal bond | Better choice |
+|---|---|---|---|
+| **Meera, 30%** | 8 x 0.70 = **5.6%** | 6% | **Municipal**, by 0.4 points |
+| **Rahul, 20%** | 8 x 0.80 = **6.4%** | 6% | **Corporate**, by 0.4 points |
+
+   - Equal at: 1 - 6 / 8 = **25%**. Above a 25% tax rate, the municipal bond wins.
+
+2. **Bonds from lower to higher risk:**
+   - **Government bond (Treasury):** the safest, with the lowest yield.
+   - **Agency bond:** almost as safe as the government, with a slightly higher yield.
+   - **Corporate bond:** pays a **default premium**. A secured bond is backed by assets. A **debenture** is not secured. A **subordinated** bond is paid after the senior lenders.
+   - **Preferred shares** come after all bonds: a fixed dividend, usually no vote, and payment before the common shareholders.
+   - A municipal bond depends on what supports it: general taxes or the income of one project, such as a toll road.
+
+3. **Mortgage-backed security (MBS):** it pools thousands of home loans, and the monthly payments pass through to investors.
+   - When rates fall from 9% to 7%, homeowners **refinance** and repay their old loans early.
+   - The investor gets the principal back now and must reinvest at about 7%. This is **prepayment risk**.
+
+**Exam Watch-Out:** Never compare 8% with 6% directly. Prepayment risk hurts the investor when rates **fall**, not when they rise.
+
+---
+
+### Question 42 (Week 3 — Mutual Funds, NAV, and SIP) [8 Marks]
 
 **A fund has assets of Rs 260 crore, liabilities of Rs 10 crore, and 10 crore units. (a) Calculate its net asset value (NAV). A closed-end fund with the same NAV trades at Rs 23. Find the discount. (b) Priya invests Rs 6,000 a month for three months at NAVs of Rs 30, Rs 20, and Rs 25. Find her average cost and her gain at the last NAV. (c) Compare an index fund, an exchange-traded fund (ETF), and a hedge fund.**
 
@@ -1364,7 +1542,82 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 38 (Week 4 — Liquidity and the Cost of Trading) [8 Marks]
+### Question 43 (Week 3 — Insurance and Pension Plans) [7 Marks]
+
+**(a) An insurer covers 5 lakh people. Each has a 1 in 400 chance of a Rs 4 lakh hospital bill in a year. Find the premium that covers only the claims, and explain why pooling works. (b) Meera has cover of Rs 5 lakh, and a careless driver causes damage of Rs 3 lakh to her car. How much does she receive, and which principles apply? (c) Compare defined benefit and defined contribution pension plans. Who loses in each one if the market falls?**
+
+#### Answer
+
+**Core Idea:** Both products answer one question: who carries the risk?
+
+1. **(a) Risk pooling:**
+   - Expected claims = 5,00,000 / 400 = **1,250**
+   - Total payout = 1,250 x Rs 4 lakh = **Rs 50 crore**
+   - Cost per person = Rs 50 crore / 5 lakh = **Rs 1,000**
+   - The real premium is higher, because it also covers expenses and profit.
+   - Nobody can predict one person's bill, but the average of a large group is predictable.
+
+2. **(b) Meera receives Rs 3 lakh.**
+   - **Indemnity:** insurance restores the loss. It does not make you richer.
+   - **Subrogation:** the insurer can then recover the money from the driver.
+   - **Insurable interest:** she can insure the car because its loss would hurt her.
+   - **Utmost good faith:** she must disclose all material facts, or the policy can be void.
+
+3. **(c) Pension plans:**
+
+| | Defined benefit | Defined contribution |
+|---|---|---|
+| **What is fixed** | The pension | The contribution |
+| **Pension depends on** | Salary and years of service | Account balance and returns |
+| **Who carries the investment risk** | **Employer** | **Employee** |
+| **If the market falls** | The employer must fill the gap | The employee gets a smaller pension |
+| **Trend** | Falling | Rising, such as the National Pension System (NPS) |
+
+   Life insurance runs for many years and often includes savings. Property insurance usually runs for one year and has no savings part.
+
+**Exam Watch-Out:** Insurance and mutual funds both pool money, but the aims differ. Insurance limits a loss, and a mutual fund tries to grow wealth.
+
+---
+
+### Question 44 (Weeks 1 and 4 — Primary and Secondary Markets) [6 Marks]
+
+**ABC Limited sells 50 lakh new shares to the public at Rs 200 each to build a factory. One year later, Anjali sells her 100 shares to Meera at Rs 260. Calculate what ABC receives from each sale. Then name the right market for a 3-month need and for a 20-year need, and compare an exchange with an over-the-counter (OTC) market.**
+
+#### Answer
+
+**Core Idea:** The primary market gives the firm capital. The secondary market gives investors the freedom to sell, so they are willing to buy a new issue.
+
+1. **Who gets the money:**
+   - Primary sale: 50,00,000 x 200 = **Rs 100 crore to ABC** (before issue costs)
+   - Secondary sale: 100 x 260 = Rs 26,000 goes to Anjali. **ABC receives Rs 0.**
+   - Anjali's gain = 100 x (260 - 200) = Rs 6,000
+   - ABC still cares about the Rs 260. A higher market price lets it raise more money for each share in its next issue.
+
+2. **Which market fits the need:**
+
+| | Money market | Capital market |
+|---|---|---|
+| **Maturity** | One year or less | More than one year |
+| **Use** | 3 months of salaries (**working capital**) | A factory for 20 years |
+| **Instruments** | **Treasury bills** (government), **commercial paper** (firms), **certificates of deposit** (banks), **repos** (sell a security and agree to buy it back) | Shares, bonds, debentures |
+| **Risk and return** | Low | Higher |
+
+3. **Where securities trade:**
+
+| | Exchange (NSE, BSE) | OTC market |
+|---|---|---|
+| **Structure** | One central, regulated venue | A network of dealers |
+| **Price** | Public, one order book | Negotiated between two parties |
+| **Products** | Standard, such as listed shares | Custom or rarely traded, such as swaps and many bonds |
+| **Risk of default by the other side** | Low, because a clearing corporation guarantees the trade | Higher, unless the trade is centrally cleared |
+
+**Instructor Stressed:** A company gets money from investors only once, when it issues the shares. After that, the share price is a barometer of its health. Use the words correctly: **financing** raises the money, and **investment** is what the money buys. For a long-term need, debt or equity is not a clear-cut choice. Debentures suit a finite need, and shares have no maturity.
+
+**Exam Watch-Out:** A new issue by a company that is already listed is also a primary market sale. "Primary" means new securities, not only the first issue.
+
+---
+
+### Question 45 (Week 4 — Liquidity and the Cost of Trading) [8 Marks]
 
 **Stock A has a bid of Rs 499 and an ask of Rs 501. Stock B has a bid of Rs 48 and an ask of Rs 52. (a) Find the relative spread of each, and the cost to buy and at once sell Rs 1,00,000 of each at these quotes. (b) A market order to buy B fills at Rs 53. Find the effective spread. (c) A bond pays Rs 1,100 in one year. Liquid bonds yield 10%, and this one needs a 3% liquidity premium. Find its price.**
 
@@ -1396,7 +1649,42 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 39 (Week 4 — Margin, Short Selling, Settlement, and Value) [10 Marks]
+### Question 46 (Week 4 — Order Book, Price Discovery, and Fair Markets) [8 Marks]
+
+**The order book of ABC Limited is below. (a) Meera sends a market order to buy 10,000 shares. Find her average price, the effective spread, and the extra cost above the best ask. (b) ABC then reports strong earnings. Explain how the price adjusts. (c) Some traders knew the earnings a day early. How does this harm the market, and which rules protect investors?**
+
+| Buy orders (bids) | Sell orders (asks) |
+|---|---|
+| 6,000 at Rs 499 | 5,000 at Rs 500 |
+| 9,000 at Rs 498 | 8,000 at Rs 502 |
+
+#### Answer
+
+**Core Idea:** A price is a meeting point of orders, and it is only as good as the information and the depth behind it.
+
+1. **(a) Meera's order uses two levels of the book:**
+   - 5,000 x 500 + 5,000 x 502 = 25,00,000 + 25,10,000 = Rs 50,10,000
+   - **Average price** = 50,10,000 / 10,000 = **Rs 501**
+   - Midpoint = (499 + 500) / 2 = Rs 499.50
+   - **Effective spread** = 2 x (501 - 499.50) = **Rs 3**, against a quoted spread of Rs 1
+   - **Extra cost (slippage)** = (501 - 500) x 10,000 = **Rs 10,000**
+   - A deeper book, or smaller orders over time, would reduce this cost.
+
+2. **(b) Price discovery:** buyers raise their bids, and sellers raise their asks or cancel them. Trades happen at higher prices until buyers and sellers agree on a new level. The price rises because **demand** rises. In a liquid market, this takes minutes.
+
+3. **(c) Harm from unequal information:** dealers fear trading against someone who knows more. The **spread widens**, the **depth falls**, and small investors lose to the informed traders.
+
+4. **Protection:**
+   - **Insider trading laws** ban trading on material information that is not public.
+   - **Disclosure rules** give the news to everyone at the same time. In India, the **Securities and Exchange Board of India (SEBI)** enforces them.
+   - **Circuit breakers** stop trading for a time after a very large fall in the index, so that panic can cool.
+   - The National Stock Exchange (NSE) is **order-driven**: a public order book matches the orders by price, then by time.
+
+**Exam Watch-Out:** A bid or an ask is only a quote. A price exists when a trade happens. The quoted spread is correct only for small orders.
+
+---
+
+### Question 47 (Week 4 — Margin, Short Selling, Settlement, and Value) [10 Marks]
 
 **On a Friday, Meera buys 1,000 shares at Rs 300 with a broker loan of Rs 1,20,000. Rahul shorts 1,000 shares of the same stock at Rs 300. (a) The price falls to Rs 240. Find Meera's margin and both results. (b) Find the price that triggers a margin call at a 30% maintenance margin. (c) Find Rahul's result at Rs 390. (d) When do the trades settle? (e) Can they profit from public news, and how do they judge value?**
 
@@ -1431,9 +1719,9 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-## Unit 5: Machine Learning in Finance (Weeks 11–13, lowest exam priority)
+## Unit 6: Machine Learning in Finance (Weeks 11–13, lowest exam priority)
 
-### Question 40 (Weeks 11–12 — Rare Events and the Accuracy Trap) [8 Marks]
+### Question 48 (Weeks 11–12 — Rare Events and the Accuracy Trap) [8 Marks]
 
 **A fund holds 2,000 bonds, and 2% of them default each year. A model catches 80% of the defaults, but it also flags 10% of the safe bonds. Build the confusion matrix. Calculate the accuracy and the probability that a flagged bond defaults. Then compare the model with a lazy model that calls every bond safe, if a missed default costs 20 times a false alarm.**
 
@@ -1471,7 +1759,7 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 ---
 
-### Question 41 (Weeks 11–13 — Where Machine Learning Helps and Fails) [6 Marks]
+### Question 49 (Weeks 11–13 — Where Machine Learning Helps and Fails) [6 Marks]
 
 **Meera hedged a Rs 5 crore fund at a beta of 1.2. Three weeks later the beta is 1.4, and the market falls 4%. Calculate the loss that the old hedge does not cover, if futures fall by the same 4%. Then explain where machine learning helps in portfolios, bonds, and derivatives, and give three ways in which it fails.**
 
