@@ -12,6 +12,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 **Core Idea:** Money today can earn a return, so compounding moves a value forward in time and discounting moves it back.
 
+*Chart: Interest on interest is small at first, then it takes over. Rs 50,000 at 8% a year for 20 years. After 4 years compound interest is only Rs 2,024 ahead of simple interest. After 20 years it gives Rs 2.33 lakh against Rs 1.30 lakh.*
+
 1. **Future value (FV), 4 years at 8%:** one year gives `FV = PV + PV * r`, the principal plus the return on it. Repeat it n times:
    - Compound: `FV = PV * (1+r)^n = 50,000 * 1.08^4 = 50,000 * 1.360489` = **Rs 68,024**
    - Simple: `FV = PV * (1 + n*r) = 50,000 * 1.32` = **Rs 66,000**
@@ -86,6 +88,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 **Core Idea:** Nobody carries extra risk for free, so a higher risk must offer a higher expected return.
 
+*Chart: Stock Q takes the risk of P but pays 3% less. Risk is on the x-axis and expected return is on the y-axis. The government bond, the corporate bond, and Stock P lie on one line that starts at 6% and rises 0.45% for each 1% of risk. Stock Q lies 3% below the line.*
+
 1. **The line** has risk on the x-axis and return on the y-axis:
    - **Intercept = 6%**, the **risk-free rate (Rf)**. The government bond has a sigma of zero, because the government can print its own currency to repay.
    - **Slope** = `(15 - 6) / (20 - 0)` = **0.45**. Each extra 1% of risk pays 0.45% more return.
@@ -116,6 +120,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 #### Answer
 
 **Core Idea:** Portfolio return is a weighted average, but portfolio risk is lower than the average when the stocks do not move perfectly together.
+
+*Chart: The lower the correlation, the lower the risk, for the same 14.4% return. Portfolio risk against correlation for the 60:40 mix. Risk is 24% at a correlation of plus 1, 18.59% at 0.2, 16.97% at 0, and 0% at minus 1.*
 
 1. **Weights:** ABC = `1,20,000 / 2,00,000` = **0.6** and XYZ = **0.4**. They must add up to 1.
 
@@ -154,6 +160,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 #### Answer
 
 **Core Idea:** Diversification cancels the risk of single companies, but it cannot cancel a shock that hits every company at once.
+
+*Chart: The first 10 stocks remove most of the risk that can go, then the curve flattens. Portfolio risk against the number of stocks. Risk falls from 40% for one stock to about 19% for 10 stocks, then flattens towards a floor of 15%, which is the systematic risk.*
 
 1. **Two parts of total risk:** `Total risk = systematic risk + unsystematic risk`
 
@@ -198,6 +206,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 **Core Idea:** Changing the weights gives many portfolios, but only some are worth holding. **Asset allocation** chooses your point among those.
 
+*Chart: Only the upper arm of the curve is worth holding. Risk and return of five gold and equity mixes. The curve starts at P1, bends left to the lowest risk near P2, then rises through P3 and P4 to P5. P3 has a higher return and a lower risk than P1, so P1 is inefficient.*
+
 1. **Read the table:**
    - **Minimum variance portfolio = P2.** It has the lowest risk in the table, 12.9%.
    - **Inefficient = P1.** P3 pays more (14% against 10%) with less risk (14.6% against 15.0%), so nobody buys P1.
@@ -225,6 +235,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 #### Answer
 
 **Core Idea:** When you mix a risk-free asset with a risky portfolio, return and risk both change in a straight line. That line is the **capital market line (CML)**.
+
+*Chart: Every mix of the risk-free asset and the market lies on one line. The capital market line starts at 6% and passes through Rahul at 12% risk, Meera at 15% risk, and the market portfolio at 20% risk. Fund X has 16% risk and an 11% return, which is 1.4% below the line.*
 
 1. **Why the line is straight:** the risk-free asset has zero sigma and zero correlation with every asset. In the two-asset risk formula, only one term remains.
    - `E(Rp) = Rf + w*(Rm - Rf)` and `sigma_p = w * sigma_m`, where w is the weight in the market.
@@ -263,6 +275,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 **Core Idea:** The market pays only for the risk that diversification cannot remove, and beta measures that risk.
 
+*Chart: Beta is the slope: a steeper line swings more than the market. Stock move against market move. ABC has a slope of 1.5, so it falls 15% when the market falls 10%. XYZ has a slope of 0.5, so it falls 5%.*
+
 1. **Beta of ABC:** beta is the slope of the regression line of stock returns (y) on market returns (x).
    - `beta = change in stock return / change in market return = 3 / 2` = **1.5**
 
@@ -300,6 +314,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 #### Answer
 
 **Core Idea:** The **security market line (SML)** gives the return that each beta must earn. The same return is the discount rate that turns future cash into value today.
+
+*Chart: Above the line is cheap, below the line is expensive. The security market line starts at 6% and passes through the market at beta 1 and 14%. Stock X offers 24% at beta 1.5, above the 18% that it needs. Stock Y offers 8% at beta 0.5, below the 10% that it needs.*
 
 1. **Compare offered and required returns:** the SML has intercept Rf = 6% and slope `14 - 6 = 8%`.
 
@@ -418,6 +434,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 **Core Idea:** A bond is a loan cut into small equal pieces. You are a lender with dated promises, not an owner.
 
+*Chart: You pay once, collect small coupons, and get the face value back at the end. Cash flows of one bond. You pay Rs 1,000 today, receive Rs 90 in each of years 1 to 3, and receive Rs 1,090 in year 4.*
+
 1. **Cash flows:**
    - `Coupon = coupon rate x face value` = 9% x Rs 1,000 = Rs 90 per bond each year.
    - Number of bonds = 2,00,000 / 1,000 = 200.
@@ -456,6 +474,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 **Core Idea:** A bond is worth the present value of its future cash flows. Rupees on different dates cannot be added until you bring them all to today.
 
+*Chart: The later the cash arrives, the more of it discounting removes. Cash flow and present value in each year. Rs 90 in year 1 is worth Rs 81 today. Rs 1,090 in year 4 is worth Rs 718 today, which is most of the price of Rs 937.95.*
+
 1. **Year by year:** `P0 = C/(1+r) + C/(1+r)^2 + ... + (C+F)/(1+r)^T`, with C = 9% x 1,000 = Rs 90.
 
 | Year | Cash flow (Rs) | Divide by | Present value (Rs) |
@@ -493,6 +513,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 **Core Idea:** The coupon rate decides what you are owed. The discount rate decides what that promise is worth today.
 
+*Chart: The discount rate is the safe rate plus one layer for each extra risk. A bar with three layers: 6.80% for the government bond, 2.10% for credit risk, and 0.50% for low liquidity, which add up to 9.40%. The coupon of 8% is shorter, so the bond sells below face value.*
+
 1. **Build the discount rate in layers:**
    - `Discount rate = risk-free rate + risk premium`
    - Risk premium = credit spread 2.10% + liquidity premium 0.50% = 2.60%
@@ -527,6 +549,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 #### Answer
 
 **Core Idea:** The coupons are fixed, so only the price can adjust. It moves until every comparable bond gives the same return.
+
+*Chart: Different prices, the same 9% return, and all three end at Rs 100. Prices of three bonds until maturity at a market rate of 9%. The 12% bond starts at Rs 109.72 and falls to Rs 100. The 9% bond stays at Rs 100. The 6% bond starts at Rs 90.28 and rises to Rs 100.*
 
 1. **Compare the coupon rate with the market rate:**
 
@@ -624,6 +648,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 **Core Idea:** The cash flows are fixed, but the yield that the market demands changes every day. The price must follow it.
 
+*Chart: A fall in yield helps you more than an equal rise hurts you. The price-yield curve of a 10-year 8% bond. A yield of 6% gives a price of Rs 114.72, a gain of 14.72. A yield of 10% gives Rs 87.71, a loss of 12.29. The line curves towards the origin.*
+
 1. **Mark to market** means that you value a bond at today's market price, not at the price that you paid. The fund lost Rs 300 crore, or 3%, because yields rose on comparable bonds.
 
 2. **Five forces that move yields:**
@@ -662,6 +688,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 #### Answer
 
 **Core Idea:** Duration is the average time to receive your money, weighted by present value. It also tells you how strongly the price reacts to a change in yield.
+
+*Chart: Duration is the point where the present values balance. Present values of the bond by year: 9.09, 8.26, 7.51, and 75.13. The balance point is at 3.49 years, close to year 4, because most of the value arrives then.*
 
 1. **Macaulay duration:** find each present value, divide by the price to get a weight, multiply by the year, and add.
 
@@ -740,6 +768,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 **Core Idea:** A rate change moves the selling price and the coupon income in opposite directions. If you hold for exactly the duration, the two effects nearly cancel.
 
+*Chart: The rate rise hurts until about the duration, then it helps. Net effect of a rate rise from 10% to 12% against the holding period. A sale after 3 years loses Rs 2.74. The effect is close to zero near the duration of 4.17 years, and it is a gain after that.*
+
 1. **Rahul's two effects:**
    - **Selling price** (2 years left): 10/1.12 + 110/1.12^2 = 8.93 + 87.69 = Rs 96.62. **Price effect = -Rs 3.38.**
    - **Coupons at 12%:** 10 x 1.12^2 + 10 x 1.12 + 10 = Rs 33.74. At 10% they give Rs 33.10. **Reinvestment effect = +Rs 0.64.**
@@ -772,6 +802,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 #### Answer
 
 **Core Idea:** An option buyer pays for a **right**. The seller is paid to carry an **obligation**.
+
+*Chart: Buyers can lose only the premium, sellers can gain only the premium. Payoffs of the four option positions. The long call and the long put have a small fixed loss. The short call and the short put are their mirror images, with a small fixed gain.*
 
 1. **Derivative:** its value comes from an **underlying asset**, such as a share or an index. No share, no option.
 
@@ -806,6 +838,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 #### Answer
 
 **Core Idea:** A call buyer risks a small fixed premium for a gain that grows with the share price.
+
+*Chart: The buyer needs Rs 435 to break even, and the seller is the mirror image. Profit per share of a 420 call with a premium of Rs 15. The buyer loses Rs 15 up to Rs 420, breaks even at Rs 435, and gains Rs 35 at Rs 470. The seller has the opposite result.*
 
 1. **Formulas at expiry** (S = spot price, K = strike):
    - `Intrinsic value = max(S - K, 0)`
@@ -842,6 +876,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 #### Answer
 
 **Core Idea:** A put gains when the share falls, and each rupee that the buyer gains comes from the seller.
+
+*Chart: A put pays when the share falls below Rs 232. Profit per share of a 240 put with a premium of Rs 8. The buyer gains Rs 32 at Rs 200, breaks even at Rs 232, and loses Rs 8 above Rs 240. The seller has the opposite result.*
 
 1. **Formula at expiry:** `Buyer's profit per share = max(K - S, 0) - premium`. The seller's result has the opposite sign.
 
@@ -881,6 +917,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 #### Answer
 
 **Core Idea:** Premium = what the option is worth if used now + the price of uncertainty until expiry.
+
+*Chart: Only options in the money have intrinsic value, but all have time value. Premium of four options split into two parts. The 240 call and the 270 put have Rs 15 of intrinsic value plus time value. The 270 call and the 240 put have only time value, Rs 2.75 and Rs 2.30.*
 
 1. **Prices:** `Premium = intrinsic value + time value`. Intrinsic value is `max(S - K, 0)` for a call and `max(K - S, 0)` for a put.
 
@@ -922,6 +960,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 **Core Idea:** A **protective put** (shares + long put) is insurance: a premium buys a floor and keeps the upside. The combined payoff looks like a long call (**financial engineering**).
 
+*Chart: The put sets a floor under the loss and keeps the gain above it. Result per share against the expiry price. Shares alone lose Rs 500 at Rs 2,200. Shares with the 2,600 put never lose more than Rs 160, break even at Rs 2,760, and gain Rs 60 less than the shares alone if the price rises.*
+
 1. **Sell or hedge?** Sell if the problem is **internal**, such as poor governance or falling margins. Hedge if the risk is **external**, such as a war, and the company is still good. So she **hedges**.
 
 2. **Result from today's price** (S0 = 2,700, K = 2,600, P = 60):
@@ -957,6 +997,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 #### Answer
 
 **Core Idea:** A forward is a private promise, a futures contract is a guaranteed promise, and an option is a paid right.
+
+*Chart: The call gives up Rs 4,000 of the gain to cap the loss at Rs 4,000. Result for one lot. At Rs 65 the long futures loses Rs 40,000 and the call loses Rs 4,000. At Rs 135 the futures gains Rs 30,000 and the call gains Rs 26,000.*
 
 1. **The problem and the solution:**
    - Ramu is **short** (he promised to sell) and Neha is **long** (she promised to buy). Her failure to honour the deal is **counterparty risk**.
@@ -995,6 +1037,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 **Core Idea:** A futures price is today's spot price grown at the risk-free rate, because buying now with borrowed money gives the same share later.
 
+*Chart: The futures price meets the spot price on expiry. With a share price of Rs 800, the fair futures price is Rs 810 two months before expiry and falls to Rs 800 on expiry. The market price of Rs 822 is Rs 12 above the fair price.*
+
 1. **Theoretical price** (simple interest, m = months to expiry):
    - `F = S * (1 + r * m/12)`
    - F = 800 × (1 + 0.075 × 2/12) = 800 × 1.0125 = **Rs 810**
@@ -1030,6 +1074,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 #### Answer
 
 **Core Idea:** A small deposit controls a large position, so the exchange settles gains and losses in cash every evening.
+
+*Chart: Two bad days take the balance below the maintenance margin. Margin balance by day: Rs 50,000, 54,000, 45,000, and 36,000. The maintenance margin is Rs 37,500, so day 3 brings a margin call.*
 
 1. **Deposit and leverage:**
    - Contract value = 500 × 500 = Rs 2,50,000
@@ -1067,6 +1113,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 #### Answer
 
 **Core Idea:** A hedge gains when your asset loses. Short futures lock the value, while a put insures it.
+
+*Chart: Futures lock the value, and a put keeps the upside for a fee. Result in Rs lakh against the Nifty move. The fund alone loses 40 if the Nifty falls 4% and gains 40 if it rises 4%. With futures the result is always 0. With puts it is minus 10 after a fall and plus 30 after a rise.*
 
 1. **Hedge ratio:** `N = (beta * portfolio value) / (futures price * lot size)`
    - One contract = 25,000 × 20 = Rs 5 lakh
@@ -1115,6 +1163,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 **Core Idea:** A covered call earns income in a calm market. A straddle or strangle pays for a chance to gain from a large move in either direction.
 
+*Chart: A covered call earns in a calm market, the other two need a big move. Profit per share of three strategies. The covered call gains between Rs 488 and above, up to Rs 42. The straddle gains below Rs 460 or above Rs 540. The strangle gains below Rs 449 or above Rs 551.*
+
 1. **Cost and break-even:**
    - **Covered call:** income Rs 12. Break-even = 500 - 12 = **Rs 488**. Maximum gain = 530 - 500 + 12 = **Rs 42**.
    - **Straddle:** cost 22 + 18 = Rs 40. Break-evens = 500 - 40 = **Rs 460** and 500 + 40 = **Rs 540**.
@@ -1148,6 +1198,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 #### Answer
 
 **Core Idea:** Finance moves money from people who have a surplus to people who can use it, and a bank makes that journey cheaper and safer.
+
+*Chart: A bank stands between the saver and the borrower, and carries the risk. Two routes for savings. In direct finance, Anjali buys a bond from a company and carries the risk. In indirect finance, Anjali deposits in a bank, the bank lends to the shop, and the bank carries the risk.*
 
 1. **Two routes for the same money:**
 
@@ -1225,6 +1277,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 **Core Idea:** Income and saving build wealth, but only a return above tax and inflation makes you richer.
 
+*Chart: Tax and inflation turn an 8% deposit into a small loss. The deposit pays 8%. Tax takes 2%, which leaves 6%. Inflation takes 6.5%, which leaves a real return of minus 0.5%.*
+
 1. **Wealth:** `Wealth at end = Wealth at start + Income - Spending`
    - Saving in 2026 = (1,20,000 - 80,000) x 12 - 1,20,000 = Rs 3,60,000
    - Invested = 70% x 3,60,000 = Rs 2,52,000. Bank = Rs 1,08,000. Wealth is still Rs 3,60,000.
@@ -1295,6 +1349,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 #### Answer
 
 **Core Idea:** Banks create money when they lend, and the central bank controls how much there is to lend and how many times it multiplies.
+
+*Chart: Each loan becomes the next bank's deposit, but the steps get smaller. Deposits in eight banks at a 20% reserve ratio: Rs 10,000, 8,000, 6,400, 5,120, 4,096, 3,277, 2,621, and 2,097. The whole chain adds up to Rs 50,000, of which Rs 40,000 is new money.*
 
 1. **The chain at 20%:** each bank keeps 20% and lends 80%. The loan becomes a deposit in the next bank.
 
@@ -1405,6 +1461,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 #### Answer
 
 **Core Idea:** Debt does not change the gain or loss of the firm. It puts the whole change on a small amount of the buyer's own money.
+
+*Chart: The debt never changes, so the buyer's thin slice takes the whole swing. Firm value split into debt and equity. Today it is 160 of debt and 40 of equity. After a 15% rise the equity is 70, a gain of 75%. After a 15% fall the equity is 10, a loss of 75%.*
 
 1. **Leveraged buyout (LBO):** a purchase financed almost entirely with debt. `Equity = firm value - debt`
 
@@ -1662,6 +1720,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 
 **Core Idea:** A price is a meeting point of orders, and it is only as good as the information and the depth behind it.
 
+*Chart: A large order uses up the best price and climbs to the next one. Shares waiting at each price. Buyers wait for 9,000 at Rs 498 and 6,000 at Rs 499. Sellers offer 5,000 at Rs 500 and 8,000 at Rs 502. Meera's order takes all 5,000 at Rs 500 and 5,000 of the 8,000 at Rs 502.*
+
 1. **(a) Meera's order uses two levels of the book:**
    - 5,000 x 500 + 5,000 x 502 = 25,00,000 + 25,10,000 = Rs 50,10,000
    - **Average price** = 50,10,000 / 10,000 = **Rs 501**
@@ -1691,6 +1751,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 #### Answer
 
 **Core Idea:** Borrowed money magnifies the result, and borrowed shares reverse it.
+
+*Chart: A short sale is the mirror image of a purchase. Result on 1,000 shares against the share price. At Rs 240 Meera loses Rs 60,000 and Rahul gains Rs 60,000. At Rs 390 Rahul loses Rs 90,000. Both are at zero at Rs 300.*
 
 1. **Meera's margin:** `Margin = (value of shares - loan) / value of shares`
 
@@ -1728,6 +1790,8 @@ Key questions in the instructor's order of exam priority: portfolio, bonds, and 
 #### Answer
 
 **Core Idea:** When an event is rare, most warnings are false, and a useless model can still have high accuracy.
+
+*Chart: Of 228 flagged bonds, only 32 really default. A grid of 228 dots, one for each flagged bond. 32 dots are orange, for real defaults. The other 196 are grey, for false alarms.*
 
 1. **Work with counts:**
    - Defaults = 2% x 2,000 = 40. Caught = 80% x 40 = 32. Missed = 8.
