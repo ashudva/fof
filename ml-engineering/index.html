@@ -1,0 +1,3692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Machine Learning Model Engineering: Structured Questions</title>
+  <link rel="stylesheet" href="assets/wonder-blocks/vars.css">
+  <style>
+    @font-face { font-family: "Lato"; font-weight: 400; font-display: swap; src: url(assets/wonder-blocks/fonts/LatoLatin-Regular.woff2) format("woff2"); }
+    @font-face { font-family: "Lato"; font-weight: 700; font-display: swap; src: url(assets/wonder-blocks/fonts/LatoLatin-Bold.woff2) format("woff2"); }
+    :root {
+      --ink: var(--wb-semanticColor-core-foreground-neutral-strong, #21242c);
+      --ink-muted: var(--wb-semanticColor-core-foreground-neutral-default, #555961);
+      --surface: var(--wb-semanticColor-core-background-base-default, #ffffff);
+      --canvas: var(--wb-semanticColor-core-background-base-subtle, #f7f8fa);
+      --line: var(--wb-semanticColor-core-border-neutral-subtle, #d6d8da);
+      --accent: var(--wb-semanticColor-core-foreground-instructive-default, #1865f2);
+      --accent-soft: var(--wb-semanticColor-core-background-instructive-subtle, #eef4ff);
+      --good-soft: #eefaf1;
+      --good-line: #1b8040;
+      --code-bg: #f4f5f7;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 62.5%; scroll-behavior: smooth; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font-family: "Lato", system-ui, -apple-system, sans-serif; font-size: 1.6rem; line-height: 1.6; }
+    .topbar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1rem 2rem; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .brand { flex: 1; min-width: 220px; }
+    .brand b { display: block; font-size: 1.7rem; }
+    .brand span { font-size: 1.3rem; color: var(--ink-muted); }
+    .home-link { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; padding: 0.6rem 1.1rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font-size: 1.4rem; font-weight: 700; text-decoration: none; }
+    .home-link:hover { border-color: var(--accent); color: var(--accent); }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+    input[type="search"] { padding: 0.6rem 1rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 1.4rem; min-width: 220px; }
+    button { cursor: pointer; font: inherit; font-size: 1.4rem; padding: 0.6rem 1.1rem; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 700; }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .shell { display: grid; grid-template-columns: 280px minmax(0, 1fr); max-width: 1320px; margin: 0 auto; gap: 2.4rem; padding: 2rem; }
+    .sidebar { position: sticky; top: 7.4rem; align-self: start; max-height: calc(100vh - 9rem); overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.2rem; }
+    .sidebar h2 { font-size: 1.3rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); margin: 0 0 0.8rem; }
+    .nav-link { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; padding: 0.6rem 0.8rem; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 1.4rem; }
+    .nav-link:hover { background: var(--accent-soft); color: var(--accent); }
+    .badge { font-size: 1.2rem; font-weight: 700; padding: 0.1rem 0.6rem; border-radius: 99px; background: var(--canvas); color: var(--ink-muted); }
+    main { min-width: 0; }
+    .intro { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.8rem 2.2rem; margin-bottom: 2.4rem; }
+    .intro h1 { margin: 0 0 0.6rem; font-size: 2.6rem; line-height: 1.25; }
+    .group { margin-bottom: 3.2rem; }
+    .group-title { font-size: 2.2rem; margin: 0 0 0.8rem; padding-bottom: 0.6rem; border-bottom: 2px solid var(--accent); }
+    .group-meta { color: var(--ink-muted); font-size: 1.45rem; margin-bottom: 1.4rem; }
+    .q-card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.8rem 2.2rem; margin-bottom: 1.8rem; }
+    .q-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.8rem; }
+    .q-head h3 { margin: 0; font-size: 1.8rem; line-height: 1.35; color: var(--accent); }
+    .toggle-ans { flex-shrink: 0; font-size: 1.3rem; padding: 0.4rem 0.9rem; }
+    .q-prompt { font-weight: 400; padding-bottom: 1rem; border-bottom: 1px dashed var(--line); margin-bottom: 1.2rem; }
+    .q-answer.collapsed { display: none; }
+    .ans-label { display: inline-block; font-size: 1.2rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--good-line); background: var(--good-soft); padding: 0.2rem 0.7rem; border-radius: 4px; margin-bottom: 0.8rem; }
+    h4 { font-size: 1.6rem; margin: 1.4rem 0 0.5rem; }
+    p { margin: 0 0 0.9rem; }
+    ul, ol { margin: 0 0 1rem; padding-left: 2.2rem; }
+    li { margin-bottom: 0.4rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; background: var(--code-bg); padding: 0.15rem 0.4rem; border-radius: 4px; overflow-wrap: anywhere; }
+    pre.code-block { background: #1e222a; color: #f0f2f5; padding: 1.2rem 1.4rem; border-radius: 6px; overflow-x: auto; font-size: 1.35rem; line-height: 1.45; margin: 0.8rem 0 1.2rem; }
+    pre.code-block code { background: none; padding: 0; color: inherit; }
+    .table-wrap { overflow-x: auto; margin: 0.8rem 0 1.2rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 1.4rem; }
+    th, td { border: 1px solid var(--line); padding: 0.65rem 0.9rem; text-align: left; vertical-align: top; }
+    th { background: var(--canvas); font-weight: 700; }
+    blockquote { margin: 0.8rem 0 1.2rem; padding: 0.8rem 1.2rem; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 6px 6px 0; }
+    .mermaid-wrap { overflow-x: auto; margin: 1rem 0 1.4rem; padding: 0.8rem; background: var(--canvas); border-radius: 6px; text-align: center; }
+    .hidden-search { display: none; }
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; padding: 1.2rem; }
+      .sidebar { position: static; max-height: none; }
+      .q-card { padding: 1.4rem; }
+      .topbar { padding: 1rem 1.2rem; gap: 0.6rem; }
+      .brand { display: none; }
+      .controls { display: contents; }
+      input[type="search"] { min-width: 0; flex: 1 1 14rem; order: 1; }
+      #toggleAllBtn, #printBtn { order: 2; }
+      .home-link span { display: none; }
+      .home-link { padding: 0.6rem 0.9rem; }
+    }
+    @media print {
+      .topbar, .sidebar, .toggle-ans { display: none !important; }
+      .shell { display: block; padding: 0; }
+      .q-answer.collapsed { display: block !important; }
+      .q-card { break-inside: avoid; border: 1px solid #ccc; }
+    }
+  </style>
+  <style>.group, .q-card { scroll-margin-top: 13rem; }</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="home-link" href="../" aria-label="Home, all courses"><svg aria-hidden="true" focusable="false" viewBox="0 0 20 20" width="16" height="16"><path d="M3 9.5 10 3l7 6.5V17h-4.5v-5h-5v5H3z" fill="currentColor"/></svg><span>Home</span></a>
+    <div class="brand">
+      <b>Machine Learning Model Engineering (MDS DF408)</b>
+      <span>41 key questions with answers, Weeks 1–13</span>
+    </div>
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="Filter questions by topic or keyword">
+      <button id="toggleAllBtn" type="button" class="primary">Practice Mode (Hide Answers)</button>
+      <button id="printBtn" type="button">Print / Save PDF</button>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar">
+      <h2>Sections</h2>
+      <nav><a class="nav-link" href="#unit-1"><span>Unit 1: ML Lifecycle, Inference, and Serving (Weeks 1–3)</span><span class="badge">9</span></a>
+<a class="nav-link" href="#unit-2"><span>Unit 2: MLOps Pipelines, Monitoring, and Retraining (Weeks 4–6)</span><span class="badge">8</span></a>
+<a class="nav-link" href="#unit-3"><span>Unit 3: Optimization, Trade-offs, and Feature Stores (Weeks 7–9)</span><span class="badge">10</span></a>
+<a class="nav-link" href="#unit-4"><span>Unit 4: Data Pipelines, Security, and Responsible AI (Weeks 10–11)</span><span class="badge">6</span></a>
+<a class="nav-link" href="#unit-5"><span>Unit 5: Multi-Model Systems and Large-Scale Design (Weeks 12–13)</span><span class="badge">8</span></a></nav>
+    </aside>
+    <main>
+      <div class="intro">
+        <h1>Structured Questions and Answers</h1>
+        <p>The most important questions from Weeks 1 to 13, in teaching order. Each question joins related concepts into one idea. The exam has 4 questions of 10 marks: expect business scenarios, justified choices, and short calculations. Use Practice Mode to hide the answers and test yourself.</p>
+      </div>
+    <section class="group" id="unit-1">
+      <h2 class="group-title">Unit 1: ML Lifecycle, Inference, and Serving (Weeks 1–3)</h2>
+      <article class="q-card" id="q1">
+        <div class="q-head">
+          <h3>Question 1 (Week 1 — Notebook to Production and Failure Modes) [7 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A telecom company has a churn model with 95% test accuracy, but it has stayed in a notebook for six months. Explain the role of the ML model engineer and trace the ML lifecycle that turns this model into a product. Then describe three ways in which the live model can still fail.</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> A notebook model is a hypothesis tested on frozen data, while a product must keep working as data, traffic, and users change.</p>
+<ol type="1">
+<li><p><strong>Role of the ML Model Engineer:</strong></p>
+<ul>
+<li>Data science asks, "Which model should we use?" Model engineering asks, "How do we run it safely every day?"</li>
+<li>The engineer makes the model <strong>usable</strong> (an API or batch job), <strong>reliable</strong> (monitoring and rollback), and <strong>scalable</strong> (thousands of requests per second). The 95% score proves none of these.</li>
+</ul></li>
+<li><p><strong>The ML Lifecycle Is a Loop:</strong></p>
+<ul>
+<li><strong>Seven stages:</strong> problem framing -&gt; data collection and labelling -&gt; feature engineering -&gt; training and evaluation -&gt; deployment -&gt; monitoring -&gt; retraining or deprecation.</li>
+<li><strong>Framing comes first</strong> because a good AUC is useless if no business metric moves, such as customers retained.</li>
+<li><strong>Monitoring closes the loop.</strong> Its signals start the next data and training cycle. Retrain when data or performance shifts. Deprecate when cost exceeds benefit.</li>
+</ul></li>
+<li><p><strong>Three Production Failure Modes:</strong> Most failures come from data and pipelines, not from the algorithm.</p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Failure</th>
+<th>What happens</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Training-serving skew</strong></td>
+<td>Training fills missing income with the median, but the live service uses 0. The same customer gets different features.</td>
+<td>Share one feature pipeline or feature store</td>
+</tr>
+<tr>
+<td><strong>Stale model</strong></td>
+<td>A demand model trained in 2019 still decides in 2023. The code is unchanged, but the input distribution moved (<strong>data drift</strong>).</td>
+<td>Monitor drift and set a retraining trigger</td>
+</tr>
+<tr>
+<td><strong>Feature outage</strong></td>
+<td>An income feed fails, and the model scores the default 0 for 6 hours.</td>
+<td>Data-quality checks, missing-value alerts, safe fallback</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Why these failures are dangerous:</strong> They are often <strong>silent</strong>. The API returns 200 and latency looks normal, but the predictions are wrong. So the team must monitor data and predictions, not only system health.</li>
+</ul>
+<p><strong>Exam Watch-Out:</strong> The slides and the live class use "model skew" when training data and production data differ. The usual name is <strong>data drift</strong>. In <strong>training-serving skew</strong>, the feature code differs, so it can appear on day one. More model tuning does not fix it.</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q2">
+        <div class="q-head">
+          <h3>Question 2 (Week 1 — MLOps vs DevOps and Production Constraints) [8 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>An insurer with a strong DevOps team trains its ML models by hand on laptops, so nobody can tell an auditor which model rejected a claim. Explain why DevOps alone is not enough, what MLOps must version and automate, and which five constraints a production model must meet. Then calculate the trade-off between Model A (94.0% accuracy, $0.0002 per prediction) and Model B (95.5%, $0.0008) for 3 million predictions a day.</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Normal software changes only with its code, but an ML system also changes with its data, so MLOps = DevOps + data + models.</p>
+<ol type="1">
+<li><strong>Why DevOps Alone Is Not Enough:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>DevOps</th>
+<th>MLOps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>What changes behaviour</strong></td>
+<td>Code</td>
+<td>Code, data, labels, and model</td>
+</tr>
+<tr>
+<td><strong>Flow</strong></td>
+<td>Build, test, deploy, operate</td>
+<td>Data, train, deploy, monitor, retrain</td>
+</tr>
+<tr>
+<td><strong>Monitoring</strong></td>
+<td>Application and infrastructure</td>
+<td>Also drift and prediction quality</td>
+</tr>
+<tr>
+<td><strong>CI checks</strong></td>
+<td>Code tests</td>
+<td>Also data tests, and "does it beat the baseline?"</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="2" type="1">
+<li><p><strong>What MLOps Adds:</strong> Its three pillars are <strong>automation</strong>, <strong>quality assurance</strong>, and <strong>governance</strong>.</p>
+<ul>
+<li><strong>Version everything together:</strong> code and config in <strong>Git</strong>, data in <strong>DVC</strong>, and experiments and models in <strong>MLflow</strong>.</li>
+<li><strong>Automate one reproducible pipeline:</strong> validate data -&gt; build features -&gt; train and evaluate -&gt; package and deploy. The same inputs then give the same model.</li>
+<li><strong>Answer the auditor:</strong> Log the model version with every prediction. A rejected claim then leads to one model, its data, and its settings.</li>
+</ul></li>
+<li><p><strong>Five Production Constraints:</strong></p>
+<ul>
+<li><strong>Latency:</strong> P95 and P99 must stay inside the time limit.</li>
+<li><strong>Throughput:</strong> The system must survive <strong>peak</strong> requests per second, not the average.</li>
+<li><strong>Cost:</strong> A small price per prediction grows with volume.</li>
+<li><strong>Reliability:</strong> A 99.99% uptime target leaves an <strong>error budget</strong> of about 4.3 minutes in 30 days. If the model is down or slow, <strong>fall back</strong> to a simple rule or cached result.</li>
+<li><strong>Compliance and privacy:</strong> Rules such as GDPR limit where personal data is stored and what is logged. Decisions must be explainable to an auditor.</li>
+</ul></li>
+<li><p><strong>The Cost, Latency, and Accuracy Trilemma:</strong> Better accuracy or speed usually costs more.</p>
+<ul>
+<li><strong>Model A:</strong> 3,000,000 x $0.0002 = <strong>$600 per day</strong>.</li>
+<li><strong>Model B:</strong> 3,000,000 x $0.0008 = <strong>$2,400 per day</strong>, which is $1,800 more.</li>
+<li><strong>Extra correct predictions:</strong> 1.5% x 3,000,000 = 45,000 per day, so each one costs $1,800 / 45,000 = <strong>$0.04</strong>.</li>
+<li><strong>Decision rule:</strong> Choose B only if one extra correct prediction earns more than $0.04 <strong>and</strong> B meets the latency limit at peak.</li>
+</ul></li>
+</ol>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q3">
+        <div class="q-head">
+          <h3>Question 3 (Week 2 — Batch, Online, and Streaming Inference) [7 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A manufacturer has three needs: warn of machine failure from vibration sensors that run all day, score 2 million spare parts every Sunday, and identify a part from one uploaded photo in under 200 ms. Compare batch, online, and streaming inference, choose a pattern and hardware (CPU, GPU, TPU, or edge accelerator) for each need, and explain the main risk of each pattern.</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> The model function is the same in all three patterns; what changes is who is waiting and how the data arrives.</p>
+<ol type="1">
+<li><strong>Comparison:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Batch</th>
+<th>Online</th>
+<th>Streaming</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Trigger</strong></td>
+<td>Schedule (Airflow, cron)</td>
+<td>A user or system request</td>
+<td>Continuous event flow</td>
+</tr>
+<tr>
+<td><strong>Latency</strong></td>
+<td>Minutes to hours</td>
+<td>Milliseconds</td>
+<td>Sub-second, continuous</td>
+</tr>
+<tr>
+<td><strong>Key metrics</strong></td>
+<td>Job time, rows per second</td>
+<td>P95, P99, error rate</td>
+<td>Event-to-action latency, lag</td>
+</tr>
+<tr>
+<td><strong>Output</strong></td>
+<td>Table or file for later</td>
+<td>Direct reply to the caller</td>
+<td>Alert, dashboard, other service</td>
+</tr>
+<tr>
+<td><strong>Complexity</strong></td>
+<td>Low</td>
+<td>Moderate</td>
+<td>High</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="2" type="1">
+<li><p><strong>Choices:</strong> The shape of the workload decides both the pattern and the hardware.</p>
+<ul>
+<li><strong>Spare parts: batch on a CPU.</strong> Nobody waits, so the job can use cheap off-peak hours. A CPU suits a light model or low request volume.</li>
+<li><strong>Photo: online on a GPU.</strong> One technician is blocked until one answer returns. Image models need its parallel matrix computation.</li>
+<li><strong>Sensors: streaming.</strong> Events never stop. The path is sensors -&gt; Kafka -&gt; Flink or Spark Streaming -&gt; model -&gt; alert. If the signal is weak, run a <strong>compressed</strong> model on an <strong>edge accelerator</strong>, because the device has little memory and battery power.</li>
+<li><strong>TPU: not needed here.</strong> It is built for tensor operations at very large scale, such as web-scale search ranking.</li>
+</ul></li>
+<li><p><strong>The Price of Fresher Answers:</strong></p>
+<ul>
+<li><strong>Batch goes stale.</strong> Predictions do not change between runs.</li>
+<li><strong>Online can cascade.</strong> One slow dependency causes retries, then timeouts in other services. Protect it with timeouts, <strong>circuit breakers</strong>, and a fallback answer.</li>
+<li><strong>Streaming is hard to operate.</strong> It keeps state and time windows, and runs 24/7. If events arrive faster than processing, <strong>lag</strong> grows and creates <strong>back-pressure</strong>.</li>
+</ul></li>
+<li><p><strong>Decision Rule:</strong></p>
+<ul>
+<li>Use batch if an answer that is hours old is acceptable, online when a caller waits, and streaming only when continuous events need a fast reaction.</li>
+<li><strong>Hybrid</strong> is common: compute heavy features and candidates in batch, then rank them with a light online model.</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> The live class says that one failure can fail the whole batch. A good job isolates bad records, but a failed <strong>job</strong> can delay the whole batch.</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q4">
+        <div class="q-head">
+          <h3>Question 4 (Week 2 — Latency, Throughput, and Dynamic Batching) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A search-ranking service promises a p95 of 200 ms or less. Ten requests take 47, 48, 49, 50, 51, 52, 53, 55, 190, and 610 ms. Its GPU runs batches of up to 32 requests, one after another, in 20 ms each.</strong></p>
+<p><strong>(a) Calculate the average, p50, and p95 (linear interpolation), and judge the Service-Level Agreement (SLA). (b) Calculate the maximum throughput, and the time to fill a batch at 200 requests per second. (c) Explain how batching trades latency for throughput, and how to control it.</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Users feel the slowest requests, while the GPU works best with full batches, so serving must balance the tail against throughput.</p>
+<ol type="1">
+<li><p><strong>Part (a): Percentiles and SLA</strong></p>
+<ul>
+<li><strong>Average:</strong> 1,205 / 10 = <strong>120.5 ms</strong>.</li>
+<li><strong>Position rule:</strong> 1 + (p / 100) x (n - 1), on sorted values.</li>
+<li><strong>p50:</strong> position 5.5, so (51 + 52) / 2 = <strong>51.5 ms</strong>.</li>
+<li><strong>p95:</strong> position 9.55, so 190 + 0.55 x (610 - 190) = <strong>421 ms</strong>.</li>
+<li><strong>Result:</strong> 421 ms is above 200 ms, so the service <strong>misses the SLA</strong>.</li>
+<li><strong>Why not use the average?</strong> It looks safe at 120.5 ms, but it hides the two slow requests. An SLA is a committed target, so it uses <strong>tail latency</strong> (p95 or p99).</li>
+</ul></li>
+<li><p><strong>Part (b): Batching capacity</strong></p>
+<ul>
+<li><strong>Batches per second:</strong> 1,000 / 20 = 50.</li>
+<li><strong>Maximum throughput:</strong> 50 x 32 = <strong>1,600 requests per second</strong>, if every batch is full.</li>
+<li><strong>Fill time at low traffic:</strong> 32 / 200 = 0.16 s = <strong>160 ms</strong>. The first request waits 8 times longer than the compute time.</li>
+</ul></li>
+<li><p><strong>Part (c): The trade-off</strong></p>
+<ul>
+<li><strong>Terms:</strong> <strong>Latency</strong> is the time for one request. <strong>Throughput</strong> is requests completed per second.</li>
+<li><strong>Why batching helps:</strong> One pass serves many inputs, so they share the fixed overhead.</li>
+<li><strong>Dynamic batching:</strong> The server collects requests until the batch is full <strong>or a max-wait timeout</strong> passes, such as 10 ms. At 200 requests per second, 10 ms collects only about 2 requests, but latency stays low.</li>
+<li><strong>Continuous batching:</strong> For LLMs, a finished request frees its slot at once. Static batching waits for the longest request.</li>
+<li><strong>Choose batch size by measurement:</strong> A CPU test scored 1,000 texts. One-by-one took 61.55 s, batch 2 took 81.84 s, and batch 64 took 37.92 s. <strong>Padding</strong> made batch 2 slower. Increase the size until throughput stops improving, memory runs out, or p95 breaks the SLA.</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> p95 means that 95% of <strong>requests</strong> (not users) finish at or below that time. The live class treats dynamic and continuous batching as the same, but they differ.</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q5">
+        <div class="q-head">
+          <h3>Question 5 (Week 3 — Serving Layer and Hosting Patterns) [7 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A retailer runs one application that holds the web store, a 1 GB fraud model, and a 5 GB ranking model. Fraud traffic now needs 4 copies, but ranking needs only 1. Explain what a serving layer does, compare monolithic, microservice, and serverless hosting, and use the memory cost to recommend a design.</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> The serving layer turns a model file into a dependable service, and the hosting pattern decides what scales and fails together.</p>
+<ol type="1">
+<li><p><strong>What the Serving Layer Does:</strong></p>
+<ul>
+<li><strong>Artifact vs service:</strong> <code>model.pkl</code> is passive. A <strong>model service</strong> is a running process with endpoints such as <code>POST /predict</code>, a health check, and monitoring.</li>
+<li><strong>Request path:</strong> client -&gt; <strong>API gateway</strong> (authentication, rate limits, routing) -&gt; <strong>model server</strong> (validate, transform, predict, post-process) -&gt; response. Versioned models come from a <strong>model repository</strong>.</li>
+<li><strong>Two design rules:</strong> Load the model <strong>once at startup</strong>, because loading can take seconds or minutes. Validate input against a <strong>schema</strong>, so bad data gets a clear 4xx error instead of a crash.</li>
+</ul></li>
+<li><p><strong>Hosting Patterns:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Monolith</th>
+<th>Microservices</th>
+<th>Serverless</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Scaling unit</strong></td>
+<td>Whole application</td>
+<td>Each service</td>
+<td>Each request, down to zero</td>
+</tr>
+<tr>
+<td><strong>Release and failure</strong></td>
+<td>Released together; one bug can stop everything</td>
+<td>Released alone; failures stay isolated</td>
+<td>Packaged as a function; the provider runs the servers</td>
+</tr>
+<tr>
+<td><strong>Operational burden</strong></td>
+<td>Lowest</td>
+<td>Highest</td>
+<td>Lowest</td>
+</tr>
+<tr>
+<td><strong>Main cost</strong></td>
+<td>Wasted resources at scale</td>
+<td>Network hops, many deployments, tracing</td>
+<td><strong>Cold start</strong>, memory and GPU limits</td>
+</tr>
+<tr>
+<td><strong>Best for</strong></td>
+<td>Small team, 1 or 2 models</td>
+<td>Many models and teams</td>
+<td>Small models, rare bursts</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3" type="1">
+<li><p><strong>Memory Calculation:</strong></p>
+<ul>
+<li><strong>Monolith:</strong> every copy holds both models, so 4 x (1 + 5) = <strong>24 GB</strong>.</li>
+<li><strong>Microservices:</strong> 4 x 1 + 1 x 5 = <strong>9 GB</strong>.</li>
+<li><strong>Saving:</strong> 15 GB, or <strong>62.5%</strong>.</li>
+</ul></li>
+<li><p><strong>Recommendation:</strong></p>
+<ul>
+<li>Split the models into <strong>microservices</strong>. Fraud can then scale and release without copying the ranking model.</li>
+<li>Serverless does not suit the 5 GB model, because of its resource limits and slow cold starts. It fits a small invoice model with a few bursts each week.</li>
+<li><strong>Hybrid</strong> mixes patterns, such as always-on services for steady traffic and serverless for bursts.</li>
+<li>A monolith is still the right start for a proof of concept. Split it when models become heavy, traffic grows unevenly, or teams need independence.</li>
+</ul></li>
+</ol>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q6">
+        <div class="q-head">
+          <h3>Question 6 (Week 3 — REST vs gRPC, Sync vs Async, and Serving Frameworks) [7 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A travel platform offers a fare model to partner websites, calls it thousands of times per second from its own booking service, and also scores uploaded files of 5 million rows. Compare REST with gRPC, and choose a protocol and a synchronous or asynchronous style for each client. Then recommend a serving framework if the platform hosts TensorFlow, PyTorch, and ONNX models on one GPU server.</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Who calls decides the protocol, how long the work takes decides the calling style, and the model formats decide the framework.</p>
+<ol type="1">
+<li><strong>REST vs gRPC:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>REST with JSON</th>
+<th>gRPC with Protocol Buffers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Payload</strong></td>
+<td>Readable text, larger</td>
+<td>Compact binary, smaller</td>
+</tr>
+<tr>
+<td><strong>Contract</strong></td>
+<td>Loose, documented with OpenAPI</td>
+<td>Strongly typed <code>.proto</code> file</td>
+</tr>
+<tr>
+<td><strong>Transport</strong></td>
+<td>HTTP request and response</td>
+<td>HTTP/2, persistent and multiplexed</td>
+</tr>
+<tr>
+<td><strong>Streaming</strong></td>
+<td>Limited</td>
+<td>Native, both directions</td>
+</tr>
+<tr>
+<td><strong>Strength</strong></td>
+<td>Any client can call and debug it</td>
+<td>Low latency at high volume</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="2" type="1">
+<li><p><strong>Choice for Each Client:</strong></p>
+<ul>
+<li><strong>Partner websites: REST, synchronous.</strong> Partners use many languages, so easy integration matters more than speed.</li>
+<li><strong>Booking service: gRPC, synchronous.</strong> The company controls both sides. Fast serialization helps at this volume, and the typed contract catches breaking changes early.</li>
+<li><strong>5-million-row file: asynchronous.</strong> The work takes minutes, so a waiting caller would time out.
+<ol type="1">
+<li>The client submits the file and gets a <strong>job ID</strong> at once.</li>
+<li>The job waits in a <strong>queue</strong> (SQS, Kafka, RabbitMQ), which also absorbs peaks.</li>
+<li>A <strong>worker</strong> scores the rows and stores the result.</li>
+<li>The client <strong>polls</strong> the job status or receives a <strong>webhook</strong>.</li>
+</ol></li>
+</ul></li>
+<li><p><strong>Serving Frameworks:</strong></p>
+<ul>
+<li><strong>TensorFlow Serving:</strong> a proven server for TensorFlow-only teams.</li>
+<li><strong>TorchServe:</strong> for PyTorch-first teams (check its maintenance status).</li>
+<li><strong>BentoML:</strong> quick packaging of any Python model into an API.</li>
+<li><strong>Triton (NVIDIA):</strong> mixed formats, concurrent models, and dynamic batching on GPUs. <strong>Choose Triton here.</strong></li>
+<li><strong>Risk of sharing one server:</strong> a busy model can starve the others (<strong>noisy neighbour</strong>). Set limits for each model, or move the busy one to its own service.</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> REST is an architectural <strong>style</strong> (Representational State Transfer), not a transport protocol. Synchronous or asynchronous is a separate choice from REST or gRPC.</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q7">
+        <div class="q-head">
+          <h3>Question 7 (Week 3 — Blue-Green, Canary, and A/B Testing) [8 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A payments company replaces fraud model v1 with v2. Its guardrails allow v2 an error rate at most 0.10 percentage points (pp) above v1, and a p95 latency at most 15% above v1. Compare blue-green, canary, and A/B testing, then use the data to decide what to do after each canary stage.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Version</th>
+<th>Requests</th>
+<th>Errors</th>
+<th>p95</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5%</td>
+<td>v1</td>
+<td>190,000</td>
+<td>760</td>
+<td>120 ms</td>
+</tr>
+<tr>
+<td>5%</td>
+<td>v2</td>
+<td>10,000</td>
+<td>47</td>
+<td>135 ms</td>
+</tr>
+<tr>
+<td>25%</td>
+<td>v1</td>
+<td>150,000</td>
+<td>600</td>
+<td>120 ms</td>
+</tr>
+<tr>
+<td>25%</td>
+<td>v2</td>
+<td>50,000</td>
+<td>225</td>
+<td>141 ms</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Offline tests cannot prove live safety, so a new version earns traffic in steps and keeps a fast way back.</p>
+<ol type="1">
+<li><strong>Comparison:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Blue-green</th>
+<th>Canary</th>
+<th>A/B test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Question</strong></td>
+<td>Can we switch and return fast?</td>
+<td>Is it <strong>safe</strong>?</td>
+<td>Is it <strong>better</strong>?</td>
+</tr>
+<tr>
+<td><strong>Traffic</strong></td>
+<td>All moves at once to green</td>
+<td>5%, 25%, 50%, 100%</td>
+<td>Fixed split for a planned time</td>
+</tr>
+<tr>
+<td><strong>Watches</strong></td>
+<td>Smoke and load tests before the switch</td>
+<td>Errors, latency, resource use</td>
+<td>Conversion, revenue, significance</td>
+</tr>
+<tr>
+<td><strong>Rollback</strong></td>
+<td>Near-instant, back to warm blue</td>
+<td>Set v2 to 0%</td>
+<td>End the test</td>
+</tr>
+<tr>
+<td><strong>Weakness</strong></td>
+<td>Two full environments, and all users exposed</td>
+<td>Slower release</td>
+<td>Needs time and enough traffic</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="2" type="1">
+<li><p><strong>Stage 5%:</strong></p>
+<ul>
+<li><strong>Error rates:</strong> 760 / 190,000 = 0.40%, and 47 / 10,000 = 0.47%. The change is <strong>+0.07 pp</strong>: pass.</li>
+<li><strong>p95:</strong> 135 / 120 = 1.125, so <strong>+12.5%</strong>: pass.</li>
+<li><strong>Decision: advance to 25%.</strong></li>
+</ul></li>
+<li><p><strong>Stage 25%:</strong></p>
+<ul>
+<li><strong>Error rates:</strong> 600 / 150,000 = 0.40%, and 225 / 50,000 = 0.45%. The change is <strong>+0.05 pp</strong>: pass.</li>
+<li><strong>p95:</strong> 141 / 120 = 1.175, so <strong>+17.5%</strong>: <strong>breach</strong>.</li>
+<li><strong>Decision: roll v2 back to 0%</strong> and fix its latency. One breach is enough.</li>
+</ul></li>
+<li><p><strong>What the Numbers Teach:</strong></p>
+<ul>
+<li>The latency problem crossed the limit only at 25%. This is why the ramp pauses and checks at every step, and why the 5% stage limits the <strong>blast radius</strong>.</li>
+<li>Run the canary <strong>before</strong> the A/B test. Business value means nothing if the version can break production.</li>
+<li>Choose blue-green for a critical change that needs an instant switch, if the company can pay for two environments.</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> Percentage points are not percent. A rise from 0.40% to 0.47% is +0.07 pp, but it is a relative rise of 17.5%.</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q8">
+        <div class="q-head">
+          <h3>Question 8 (Week 3 — Autoscaling and Capacity Sizing) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A food-delivery app serves a delivery-time model. Each server handles one request at a time in 50 ms, and peak traffic is 530 requests per second.</strong></p>
+<p><strong>(a) Calculate the servers needed at peak, with 25% headroom, and again after optimization cuts each request to 40 ms. (b) An autoscaler with a 60% CPU target sees 6 replicas at 85% CPU: calculate the desired replicas. (c) Compare horizontal with vertical scaling, and explain which triggers to use and why ML models scale slowly.</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Capacity is the work one server can finish per second; size for the peak plus headroom, then let autoscaling follow demand.</p>
+<ol type="1">
+<li><strong>Part (a): Capacity Sizing</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>50 ms per request</th>
+<th>40 ms per request</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>One server</strong></td>
+<td>1,000 / 50 = 20 requests/s</td>
+<td>1,000 / 40 = 25 requests/s</td>
+</tr>
+<tr>
+<td><strong>At peak (530)</strong></td>
+<td>26.5, round up to <strong>27</strong></td>
+<td>21.2, round up to <strong>22</strong></td>
+</tr>
+<tr>
+<td><strong>With headroom (530 x 1.25 = 662.5)</strong></td>
+<td>33.125, round up to <strong>34</strong></td>
+<td>26.5, round up to <strong>27</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Always round up</strong>, because 26 servers cannot carry a load of 26.5.</li>
+<li><strong>Headroom</strong> covers spikes, and also a server that fails or restarts during a release.</li>
+<li><strong>Optimization is a scaling tool:</strong> 20% less time per request saves 7 servers.</li>
+</ul>
+<ol start="2" type="1">
+<li><p><strong>Part (b): Desired Replicas</strong></p>
+<ul>
+<li><strong>Formula:</strong> <code>desired = ceil(current replicas x current metric / target metric)</code></li>
+<li><strong>Calculation:</strong> ceil(6 x 85 / 60) = ceil(8.5) = <strong>9 replicas</strong>.</li>
+</ul></li>
+<li><p><strong>Part (c): Scaling Direction</strong></p>
+<ul>
+<li><strong>Horizontal</strong> adds replicas. It suits an online API with changing traffic, and it survives the loss of one replica.</li>
+<li><strong>Vertical</strong> gives one machine more CPU, memory, or GPU. It suits a model that does not fit in memory. It has a hardware limit, and it often needs a restart.</li>
+<li><strong>For this app:</strong> scale horizontally, because demand follows meal times.</li>
+</ul></li>
+<li><p><strong>Part (c): Triggers and Slow Scaling</strong></p>
+<ul>
+<li><strong>Triggers:</strong> CPU or GPU use, requests per second, P95 latency, and queue length for asynchronous jobs. Combine them, because CPU can look normal while a GPU or a queue is full.</li>
+<li><strong>Cold start:</strong> A new replica must load a large model, which can take seconds or minutes. A spike can arrive first.</li>
+<li><strong>Fix:</strong> Keep a <strong>minimum of warm replicas</strong> and scale on early signals. Set a <strong>maximum</strong> to stop runaway cost.</li>
+<li><strong>Trade-off:</strong> Too few replicas cause timeouts, while too many pay for idle machines.</li>
+</ul></li>
+</ol>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q9">
+        <div class="q-head">
+          <h3>Question 9 (Week 3 — FastAPI, Docker, and Kubernetes Canary Code) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A wine retailer serves a classifier with FastAPI, packs it with Docker, and sends about 10% of traffic to v2 on Kubernetes, with 10 pods in total. Fill in blanks <code>[A]</code> to <code>[H]</code>, then explain how the three layers work together.</strong></p>
+<pre class="code-block"><code>model = joblib.load(&quot;model.pkl&quot;)
+app = FastAPI()
+
+class PredictionRequest([A]):
+    feature_1: float
+    feature_2: float
+
+@app.[B](&quot;/predict&quot;)
+def predict(r: PredictionRequest):
+    x = np.array([C])
+    return {&quot;prediction&quot;: model.predict(x)[0].item()}</code></pre>
+<pre class="code-block"><code>FROM python:3.12-slim
+WORKDIR /app
+COPY [D] .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY model.pkl app.py ./
+CMD [&quot;uvicorn&quot;, &quot;app:app&quot;, &quot;--host&quot;, &quot;[E]&quot;, &quot;--port&quot;, &quot;8000&quot;]</code></pre>
+<pre class="code-block"><code># Deployments: every pod has app: wine-classifier and version: v1 or v2
+wine-classifier-v1: { replicas: [F] }
+wine-classifier-v2: { replicas: [G] }
+# Service
+selector: { [H] }
+ports: [{ port: 80, targetPort: 8000 }]</code></pre>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> FastAPI gives the model a checked interface, Docker makes it run the same everywhere, and Kubernetes controls the copies of each version.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Blank</th>
+<th>Code</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>[A]</code></strong></td>
+<td><code>BaseModel</code></td>
+<td>Pydantic validates the request; bad types get HTTP 422</td>
+</tr>
+<tr>
+<td><strong><code>[B]</code></strong></td>
+<td><code>post</code></td>
+<td>The client sends features in a JSON body</td>
+</tr>
+<tr>
+<td><strong><code>[C]</code></strong></td>
+<td><code>[[r.feature_1, r.feature_2]]</code></td>
+<td>scikit-learn expects 2D input: one row, two features</td>
+</tr>
+<tr>
+<td><strong><code>[D]</code></strong></td>
+<td><code>requirements.txt</code></td>
+<td>Dependencies come before code, so Docker reuses the cached layer when only <code>app.py</code> changes</td>
+</tr>
+<tr>
+<td><strong><code>[E]</code></strong></td>
+<td><code>0.0.0.0</code></td>
+<td>Listens on all interfaces; <code>127.0.0.1</code> is reachable only inside the container</td>
+</tr>
+<tr>
+<td><strong><code>[F]</code></strong></td>
+<td><code>9</code></td>
+<td>Nine of ten pods take about 90% of traffic</td>
+</tr>
+<tr>
+<td><strong><code>[G]</code></strong></td>
+<td><code>1</code></td>
+<td>One pod takes about 10%</td>
+</tr>
+<tr>
+<td><strong><code>[H]</code></strong></td>
+<td><code>app: wine-classifier</code></td>
+<td>Matches both versions; adding <code>version: v1</code> would hide v2</td>
+</tr>
+</tbody>
+</table></div>
+<ol type="1">
+<li><p><strong>How the Layers Work Together:</strong></p>
+<ul>
+<li><strong>Load once:</strong> <code>joblib.load</code> is outside <code>predict</code>, so it runs at startup and all requests share the model.</li>
+<li><strong>Image vs container:</strong> An image is a read-only template, and a container is a running instance of it.</li>
+</ul>
+<pre class="code-block"><code>docker build -t wine-classifier:v2 .
+docker run -d -p 8080:8000 wine-classifier:v2   # host:container</code></pre>
+<ul>
+<li><strong>Readiness probe:</strong> Kubernetes calls <code>/health</code> and sends traffic only after the pod is ready, so users do not reach an unloaded model.</li>
+</ul></li>
+<li><p><strong>Canary Decision:</strong></p>
+<ul>
+<li>Suppose a load test gives a p95 of 4.3 ms for v1 and 11.1 ms for v2. That is 11.1 / 4.3 = 2.58, a rise of <strong>158%</strong> with equal accuracy. <strong>Do not promote v2.</strong></li>
+<li><strong>Rollback:</strong> <code>kubectl scale deployment wine-classifier-v2 --replicas=0</code></li>
+<li>The replica split is only <strong>approximate</strong>. An exact share needs an ingress controller or a service mesh.</li>
+</ul></li>
+</ol>
+
+        </div>
+      </article>
+    </section>
+
+    <section class="group" id="unit-2">
+      <h2 class="group-title">Unit 2: MLOps Pipelines, Monitoring, and Retraining (Weeks 4–6)</h2>
+      <article class="q-card" id="q10">
+        <div class="q-head">
+          <h3>Question 10 (Week 4 — Deployment Pipeline and CI/CD for ML) [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A payments team copies <code>model.pkl</code> to the server by hand, and a renamed column recently broke training after six hours. Design a deployment pipeline with the output of each stage. Explain why classic CI/CD is not enough for ML, state what should run on a code change and on new data, and list what a model must pass before production.</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Software behaviour depends on code, but ML behaviour depends on code, data, and model, so a pipeline must check all three before release.</p>
+<ol type="1">
+<li><strong>Pipeline Instead of Manual Steps:</strong> An automated pipeline is repeatable and auditable, because each stage has a clear input and output.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prepare data</strong></td>
+<td>Clean, versioned dataset with train, validation, and test splits</td>
+</tr>
+<tr>
+<td><strong>Train</strong></td>
+<td>Model file and training metrics</td>
+</tr>
+<tr>
+<td><strong>Evaluate</strong></td>
+<td>Evaluation report, such as AUC against the baseline</td>
+</tr>
+<tr>
+<td><strong>Package</strong></td>
+<td>Docker image or model bundle</td>
+</tr>
+<tr>
+<td><strong>Deploy</strong></td>
+<td>Running service and a registered production version</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="2" type="1">
+<li><p><strong>Why Classic CI/CD Is Not Enough:</strong></p>
+<ul>
+<li>Classic <strong>CI (Continuous Integration)</strong> tests every code change, and <strong>CD (Continuous Delivery)</strong> releases the tested build.</li>
+<li>In ML, the same code behaves differently when a feature disappears or a distribution shifts. ML therefore adds three checks:
+<ul>
+<li><strong>Schema test:</strong> Are the columns, types, and ranges correct?</li>
+<li><strong>Distribution test:</strong> Does the data look like the training data?</li>
+<li><strong>Model validation test:</strong> Does the model meet or beat the baseline on a hold-out set?</li>
+</ul></li>
+</ul></li>
+<li><p><strong>Hybrid Setup, with Two Triggers:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Trigger</th>
+<th>What runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Code change</strong></td>
+<td>Linting, unit and integration tests, image build, and a smoke training run</td>
+</tr>
+<tr>
+<td><strong>New data or scheduled retrain</strong></td>
+<td>Data checks, full training, baseline comparison, and registration as a candidate</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Deploy only when <strong>both</strong> flows pass.</li>
+<li>CI must <strong>fail fast</strong>. The schema test finds the renamed column in minutes. The <strong>smoke training run</strong> uses a tiny subset for a few steps, to prove that the script runs end to end before the six-hour job.</li>
+</ul>
+<ol start="4" type="1">
+<li><strong>CD Promotion:</strong> CD promotes a <strong>bundle</strong>: the model, its metrics, and its code and config version.
+<ul>
+<li><strong>Gates:</strong> the model must meet a minimum threshold (such as AUC of at least 0.85), beat the current baseline, and pass data and fairness checks (no large drop on a critical segment).</li>
+<li>One failed gate blocks promotion, even if training succeeded.</li>
+<li><strong>Path:</strong> staging, then integration tests, then a canary or blue-green release, then full production.</li>
+</ul></li>
+</ol>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q11">
+        <div class="q-head">
+          <h3>Question 11 (Week 4 — Reproducibility, Lineage, and MLflow Tracking) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A regulator asks a hospital how risk model v7 was trained, but its data scientist has left. Explain which artefacts and lineage links answer this, and how to make training reproducible. Then fill in blanks <code>[A]</code> to <code>[E]</code> in the training script.</strong></p>
+<pre class="code-block"><code>df = pd.read_csv(config[&quot;data&quot;][&quot;path&quot;])
+if list(df.columns) != EXPECTED_COLUMNS or df.isnull().sum().sum() &gt; 0:
+    sys.exit([A])                      # data quality gate
+
+with mlflow.[B]():
+    mlflow.[C](config[&quot;parameters&quot;])
+    model = train_model(df)
+    mlflow.[D]({&quot;accuracy&quot;: 0.95, &quot;recall&quot;: 0.91})
+    mlflow.sklearn.[E](model, &quot;model&quot;)</code></pre>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> If every input and output of a run is versioned and linked, the team can explain, rebuild, or roll back any model.</p>
+<ol type="1">
+<li><p><strong>Artefacts and Lineage:</strong></p>
+<ul>
+<li>An <strong>ML artefact</strong> is anything that a pipeline stage uses or produces. The four groups are <strong>code and config</strong>, <strong>data snapshots</strong>, <strong>models</strong>, and <strong>metrics and reports</strong>.</li>
+<li><strong>Lineage</strong> is the recorded chain from a model back to everything that produced it. For v7, it links the Git commit, config file, data version, run ID, and evaluation report. This chain is the regulator's answer.</li>
+</ul></li>
+<li><p><strong>Reproducibility:</strong> The same code, config, and data give the same model, within acceptable randomness. Each input needs its own control:</p>
+<ul>
+<li><strong>Code:</strong> store the Git commit ID with each run.</li>
+<li><strong>Data:</strong> version the snapshot with DVC or LakeFS.</li>
+<li><strong>Environment:</strong> pin library versions and Docker images.</li>
+<li><strong>Randomness:</strong> fix the seeds.</li>
+<li><strong>Settings:</strong> keep them in a config file, so a new run needs no code edit.</li>
+</ul></li>
+<li><p><strong>Completed Code:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Blank</th>
+<th>Code</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>[A]</code></strong></td>
+<td><code>1</code></td>
+<td>A non-zero exit code means failure, so bad data never reaches training</td>
+</tr>
+<tr>
+<td><strong><code>[B]</code></strong></td>
+<td><code>start_run</code></td>
+<td>Opens one run with a unique ID</td>
+</tr>
+<tr>
+<td><strong><code>[C]</code></strong></td>
+<td><code>log_params</code></td>
+<td>Saves the settings, so that runs can be compared</td>
+</tr>
+<tr>
+<td><strong><code>[D]</code></strong></td>
+<td><code>log_metrics</code></td>
+<td>Saves the results of this run</td>
+</tr>
+<tr>
+<td><strong><code>[E]</code></strong></td>
+<td><code>log_model</code></td>
+<td>Links the exact model to the run</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="4" type="1">
+<li><strong>Tracker vs Registry:</strong> An <strong>experiment tracker</strong> records every run and answers "What did we try?" A <strong>model registry</strong> manages named versions and answers "Which version is live?" MLflow provides both.</li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> <code>log_model</code> stores the model inside the run only. To create a registry version, also call <code>mlflow.register_model</code>.</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q12">
+        <div class="q-head">
+          <h3>Question 12 (Week 5 — ML Monitoring Layers and Observability) [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A bank's loan model returns 0.1% errors at a p95 latency of 45 ms, but its recall has fallen from 91% to 63%. The operations team says that the service is healthy. Diagnose the problem, describe the three layers of ML monitoring, and differentiate logs, metrics, and traces.</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> System health is not model health; a service can be fast and error-free while its predictions are wrong.</p>
+<ol type="1">
+<li><p><strong>Diagnosis:</strong> The <strong>system is healthy, but the model is broken</strong>. This is a <strong>silent failure</strong>: the API returns valid responses that contain wrong decisions. System monitoring sees only latency, errors, and CPU, so it raises no alarm. The bank keeps making bad loan decisions until someone measures recall.</p></li>
+<li><p><strong>Three Monitoring Layers, Checked from the Bottom Up:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Question</th>
+<th>Example metrics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. System and API</strong></td>
+<td>Is the service working?</td>
+<td>p95 and p99 latency, 5xx errors, requests per second, CPU, memory</td>
+</tr>
+<tr>
+<td><strong>2. Data and features</strong></td>
+<td>Is the input sane and stable?</td>
+<td>Schema, missing rate, value range, number of categories, drift score</td>
+</tr>
+<tr>
+<td><strong>3. Predictions and business</strong></td>
+<td>Are the outputs accurate, useful, and fair?</td>
+<td>Recall, AUC, recall by segment, score histogram, business KPIs</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Each layer depends on the one below it. If the null rate of income jumps in layer 2, recall falls later in layer 3.</li>
+<li>Check <strong>segments</strong> too. An overall accuracy of 85% can hide a recall of 50% in one region.</li>
+<li>Labels often arrive late. Until then, the <strong>score histogram</strong> is the early proxy for performance.</li>
+</ul>
+<ol start="3" type="1">
+<li><strong>Three Pillars of Observability:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pillar</th>
+<th>What it holds</th>
+<th>Question it answers</th>
+<th>Tool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Logs</strong></td>
+<td>One record for each prediction</td>
+<td>What happened in this request?</td>
+<td>ELK, CloudWatch</td>
+</tr>
+<tr>
+<td><strong>Metrics</strong></td>
+<td>Aggregated numbers over time</td>
+<td>What is the trend?</td>
+<td>Prometheus</td>
+</tr>
+<tr>
+<td><strong>Traces</strong></td>
+<td>The path of one request, split into spans</td>
+<td>Which step was slow?</td>
+<td>Jaeger, OpenTelemetry</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="4" type="1">
+<li><strong>Why the Prediction Log Matters Most:</strong> Log the request ID, timestamp, model version, privacy-safe features, score, decision, and latency. Add the true label when it arrives. Layer 3 metrics are computed from this log, and it lets the team compare segments and model versions.</li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> If system metrics are green and nobody measures prediction quality, the correct verdict is "cannot tell", not "the model is fine".</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q13">
+        <div class="q-head">
+          <h3>Question 13 (Week 5 — Drift Types, Detection Tests, and PSI) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>An insurer's customers are changing, but its model is not. Compare the three types of drift, and choose a detection test for a continuous, a categorical, and a score feature. Then calculate the PSI of customer age, and state the action. Bands: below 0.1 stable, 0.1 to 0.2 watch, above 0.2 act.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Age bin</th>
+<th>Expected (training)</th>
+<th>Actual (production)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Low</td>
+<td>50%</td>
+<td>30%</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>30%</td>
+<td>30%</td>
+</tr>
+<tr>
+<td>High</td>
+<td>20%</td>
+<td>40%</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Drift means that the world changed but the model did not; the type of drift decides how early you can see it.</p>
+<ol type="1">
+<li><strong>Three Types of Drift:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>What changes</th>
+<th>Example</th>
+<th>Labels needed?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Covariate (data) drift</strong></td>
+<td>Inputs, <code>P(X)</code></td>
+<td>A new region brings younger customers</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Label drift</strong></td>
+<td>Outcome mix, <code>P(Y)</code></td>
+<td>Fraud rate doubles in the holidays</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Concept drift</strong></td>
+<td>Link from input to label, <code>P(Y given X)</code></td>
+<td>Fraudsters change their tactics</td>
+<td>Yes; hardest to detect</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Covariate drift is the <strong>early warning</strong>, because you can confirm it without labels.</li>
+</ul>
+<ol start="2" type="1">
+<li><p><strong>Choosing the Test:</strong></p>
+<ul>
+<li><strong>Continuous (amount): KS (Kolmogorov–Smirnov) test.</strong> It measures the largest gap between two cumulative curves, without bins. On millions of rows, even a tiny gap gives p &lt; 0.05, so read the gap D together with p.</li>
+<li><strong>Categorical (device type): chi-square test.</strong> It compares production counts (observed) with the counts expected from training.</li>
+<li><strong>Model score: PSI (Population Stability Index) and Jensen–Shannon divergence.</strong> Both compare whole distributions. PSI is easy to explain to business users, but it depends on the bins.</li>
+</ul></li>
+<li><p><strong>PSI Calculation:</strong> PSI = sum of (Actual − Expected) × ln(Actual ÷ Expected)</p>
+<ul>
+<li>Low: (0.30 − 0.50) × ln(0.60) = −0.20 × −0.5108 = 0.1022</li>
+<li>Medium: (0.30 − 0.30) × ln(1) = 0</li>
+<li>High: (0.40 − 0.20) × ln(2) = 0.20 × 0.6931 = 0.1386</li>
+<li><strong>PSI = 0.1022 + 0 + 0.1386 = 0.2408, or about 0.24</strong></li>
+</ul></li>
+<li><p><strong>Action:</strong> 0.24 is above 0.2, so this is major drift. <strong>Investigate first:</strong> is it a real customer change, a pipeline bug, or a season? Retrain only if the change is real and the new data is valid.</p></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> Course sources use both 0.2 and 0.25 as the "act" limit. Use the bands in the question, or state yours.</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q14">
+        <div class="q-head">
+          <h3>Question 14 (Week 5 — From Drift Alert to Action) [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>At 02:07, a fraud model's alert shows a PSI of 0.31 on <code>merchant_type</code> (limit 0.25) and a recall of 74% (baseline 88%). The feature pipeline was deployed three hours earlier. Decide what the on-call engineer should do. Then explain how SLOs, good alert rules, dashboards, and Prometheus support this response.</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> An alert means "stop and look"; the investigation, not the alert, decides the action.</p>
+<ol type="1">
+<li><p><strong>Detect, Investigate, Decide:</strong></p>
+<ul>
+<li><strong>Detect:</strong> Input drift and a 14-point recall drop appear together, so this is not noise.</li>
+<li><strong>Investigate:</strong> The recent deployment is the main suspect. Check the schema, encoding, and number of categories in <code>merchant_type</code>.</li>
+<li><strong>Decide:</strong> <strong>Roll back the feature pipeline</strong>, and confirm that PSI and recall recover. Retrain only if the new categories are real and the pipeline is correct.</li>
+<li>Do not raise the limit. That silences the alert, but the bank still misses fraud.</li>
+</ul></li>
+<li><p><strong>SLOs Come First:</strong> Start from the bad outcomes, and turn each one into a measurable <strong>SLO (Service Level Objective)</strong>. Examples are p95 below 200 ms, AUC of at least 0.80, and PSI below 0.2 on key features. Alert when an SLO is breached.</p></li>
+<li><p><strong>Rules That Avoid Alert Fatigue:</strong></p>
+<ul>
+<li>Fire on a <strong>sustained</strong> problem, such as a rolling average over 3–5 windows, not on one spike.</li>
+<li>Set stricter limits for important features, and group related signals into one incident.</li>
+<li>Give every alert an owner and a <strong>runbook</strong>: its meaning, common causes, checks, and next actions.</li>
+</ul></li>
+<li><p><strong>Dashboard vs Alert:</strong> A dashboard is <strong>pull</strong>: people look when they choose. An alert is <strong>push</strong>: the system calls a person. Build one main dashboard for each important model, with system, data, and prediction blocks.</p></li>
+<li><p><strong>Prometheus in Brief:</strong> The model service exposes <code>/metrics</code>, and Prometheus <strong>scrapes</strong> it at a fixed interval, such as 15 seconds. Grafana draws the dashboards.</p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Metric type</th>
+<th>Behaviour</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Counter</strong></td>
+<td>Only goes up</td>
+<td>Predictions served, errors</td>
+</tr>
+<tr>
+<td><strong>Gauge</strong></td>
+<td>Goes up or down</td>
+<td>PSI, AUC, recall</td>
+</tr>
+<tr>
+<td><strong>Histogram</strong></td>
+<td>Counts values in buckets</td>
+<td>Latency, to calculate p95 and p99</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>An hourly drift job ends before a scrape can reach it. It pushes its result to the <strong>Pushgateway</strong>, which Prometheus then scrapes.</li>
+</ul>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q15">
+        <div class="q-head">
+          <h3>Question 15 (Week 6 — Retraining Triggers, Label Lag, and Cadence) [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A lender's credit model starts to degrade on 10 April. Labels arrive after 90 days, and the model makes 2,000 decisions each day. Compare the four retraining triggers, calculate the cost of waiting for labels, and recommend a retraining cadence. When is retraining the wrong response?</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Every trigger is blind to something, so combine them, and diagnose the cause before you retrain.</p>
+<ol type="1">
+<li><p><strong>Why Models Degrade:</strong> The model stays the same, but user behaviour, the outcome mix, upstream pipelines, and business rules change.</p></li>
+<li><p><strong>Four Retraining Triggers:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Trigger</th>
+<th>Fires when</th>
+<th>Blind spot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Performance-based</strong></td>
+<td>A key metric breaks its SLO, such as AUC below 0.80</td>
+<td>Must wait for labels</td>
+</tr>
+<tr>
+<td><strong>Data drift</strong></td>
+<td>Inputs shift, such as PSI above 0.2</td>
+<td>Drift does not prove that performance fell</td>
+</tr>
+<tr>
+<td><strong>Time-based (scheduled)</strong></td>
+<td>A calendar date arrives</td>
+<td>Ignores model health; misses sudden drift between runs</td>
+</tr>
+<tr>
+<td><strong>Policy or product change</strong></td>
+<td>A regulation bans a feature, or a new market opens</td>
+<td>Metrics can still look good, so people must report it</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3" type="1">
+<li><p><strong>Label Lag Calculation:</strong></p>
+<ul>
+<li>Earliest detection = start of degradation + label delay = 10 April + 90 days = <strong>9 July</strong>.</li>
+<li>Decisions made before detection = 2,000 × 90 = <strong>180,000 decisions</strong>.</li>
+<li>A performance trigger alone is too slow here. Add label-free signals: input drift and a shift in the score distribution. In fraud, labels arrive within days, so a performance trigger works well.</li>
+</ul></li>
+<li><p><strong>Cadence: Choose Hybrid.</strong></p>
+<ul>
+<li><strong>Scheduled</strong> retraining is simple and has a predictable cost, but it can retrain without need.</li>
+<li><strong>Event-driven</strong> retraining reacts quickly, but it needs good monitoring and can miss slow drift.</li>
+<li><strong>Hybrid</strong> reacts to events and keeps a minimum schedule, such as monthly for credit. It must block duplicate runs when both fire together.</li>
+</ul></li>
+<li><p><strong>When Retraining Is Wrong:</strong></p>
+<ul>
+<li><strong>Pipeline bug:</strong> the null rate of income jumps to 15% after a schema update. Fix the pipeline, because training on broken data makes the model worse.</li>
+<li><strong>Changed labelling rules:</strong> investigate first, because the evaluation may be wrong, not the model.</li>
+<li><strong>Retrain</strong> when fresh labels confirm the drop, the pipeline is unchanged, and there is enough new data.</li>
+</ul></li>
+</ol>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q16">
+        <div class="q-head">
+          <h3>Question 16 (Week 6 — Champion vs Challenger and Safe Rollout) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A payments company retrains its fraud model and wants to release it today. Trace the retraining pipeline with its pre-release tests, and use the table to decide whether to promote the challenger (SLO: p95 of at most 120 ms). Then compare backtesting, shadow testing, and A/B testing, and give the rollout order for a model that passes.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Champion</th>
+<th>Challenger</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AUC</td>
+<td>0.85</td>
+<td>0.87</td>
+</tr>
+<tr>
+<td>Recall, new customers</td>
+<td>0.71</td>
+<td>0.62</td>
+</tr>
+<tr>
+<td>p95 latency</td>
+<td>90 ms</td>
+<td>130 ms</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> A challenger must earn its place: first against the champion offline, then on live traffic with little user risk.</p>
+<ol type="1">
+<li><p><strong>Retraining Pipeline:</strong></p>
+<ol type="1">
+<li>Take a versioned <strong>data snapshot</strong>, with the same feature logic as production.</li>
+<li><strong>Train</strong> several candidates on that snapshot.</li>
+<li><strong>Evaluate</strong> them against the <strong>champion</strong> (the live model) on the same held-out data.</li>
+<li><strong>Register</strong> the winner, and test it in staging:
+<ul>
+<li><strong>Integration tests</strong> (does it work in the pipeline?): feature shapes and nulls, model loading, API contract, and p95 under load.</li>
+<li><strong>Inference tests</strong> (does it behave correctly?): <strong>smoke</strong> (known inputs give known labels), <strong>invariance</strong> (an irrelevant change does not flip the result), <strong>directional</strong> (a higher amount raises the fraud score), and <strong>minimum functionality</strong> (probabilities in 0 to 1, nulls handled).</li>
+<li>The directional test catches a $5,000 payment that scores lower than a $50 one.</li>
+</ul></li>
+<li><strong>Roll out</strong> gradually, and monitor.</li>
+</ol></li>
+<li><p><strong>Promotion Decision:</strong></p>
+<ul>
+<li>AUC: 0.87 − 0.85 = +0.02. <strong>Pass.</strong></li>
+<li>New-customer recall: 0.71 − 0.62 = 0.09, a 9-point drop. <strong>Fail.</strong></li>
+<li>Latency: 130 ms is 10 ms above the SLO. <strong>Fail.</strong></li>
+<li><strong>Reject the challenger.</strong> A better average cannot hide harm to one segment or a broken SLO.</li>
+</ul></li>
+<li><p><strong>Three Ways to Collect Evidence:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>How it works</th>
+<th>User risk</th>
+<th>Limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Backtest</strong></td>
+<td>Replays historical data</td>
+<td>None</td>
+<td>Assumes that the past looks like the future</td>
+</tr>
+<tr>
+<td><strong>Shadow</strong></td>
+<td>Both models get live traffic; only the champion answers</td>
+<td>None</td>
+<td>About 2 times the compute, and no business outcome</td>
+</tr>
+<tr>
+<td><strong>A/B test</strong></td>
+<td>Splits real users between the models</td>
+<td>Some</td>
+<td>Needs traffic and time for statistical significance</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="4" type="1">
+<li><strong>Order for a Model That Passes:</strong> backtest, shadow, <strong>canary</strong> (5–10% of traffic), A/B test if business proof is needed, then full rollout.
+<ul>
+<li>Offline tests cannot show how users react.</li>
+<li>Blue-green can make the final switch: instant rollback, but two environments.</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> Canary and A/B testing both split traffic. Canary asks "Is it safe?", and A/B asks "Is it better for the business?"</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q17">
+        <div class="q-head">
+          <h3>Question 17 (Week 6 &amp; 12 — Governance, Model Registry, and Rollback) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A bank replaced its credit model last Tuesday. Complaints are rising, and nobody knows who approved the change or which version was live before. Explain how governance, a model registry, and guardrails prevent this. Fill in blanks <code>[A]</code> to <code>[E]</code> in the promotion code, and list the rollback steps.</strong></p>
+<pre class="code-block"><code>new = mlflow.[A](f&quot;runs:/{run_id}/model&quot;, &quot;credit_risk&quot;)
+champion = mlflow.sklearn.load_model(&quot;models:/credit_risk@[B]&quot;)
+old_acc = accuracy_score(y_test, champion.predict(X_test))
+
+if new_acc [C] old_acc:        # new run&#39;s accuracy, same test set; promote only if strictly better
+    alias = &quot;champion&quot;
+else:
+    alias = [D]                # keep it as a candidate, not live
+client.set_registered_model_alias(&quot;credit_risk&quot;, alias, [E])</code></pre>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Governance makes every model change visible, owned, and reversible; the registry is where that record lives.</p>
+<ol type="1">
+<li><p><strong>Governance:</strong></p>
+<ul>
+<li><strong>Accountability:</strong> a named owner approves each production release.</li>
+<li><strong>Traceability:</strong> the <strong>audit trail</strong> records the version, metrics, data snapshot, code commit, deployment date, and approver.</li>
+<li><strong>Controlled risk:</strong> high-impact models, such as credit, need human and fairness reviews.</li>
+</ul></li>
+<li><p><strong>Model Registry:</strong> The single source of truth for versions, metrics, and artefact locations. It replaces files such as <code>model_final2.pkl</code>. <strong>Promotion</strong> marks one version as live. Serving code asks for <code>@champion</code>, never for a version number, so the live model changes without a code change.</p></li>
+<li><p><strong>Completed Code:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Blank</th>
+<th>Code</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>[A]</code></strong></td>
+<td><code>register_model</code></td>
+<td>Creates a new version from the run</td>
+</tr>
+<tr>
+<td><strong><code>[B]</code></strong></td>
+<td><code>champion</code></td>
+<td>Loads the current live version</td>
+</tr>
+<tr>
+<td><strong><code>[C]</code></strong></td>
+<td><code>&gt;</code></td>
+<td>Promotes only a better model; a tie keeps the champion</td>
+</tr>
+<tr>
+<td><strong><code>[D]</code></strong></td>
+<td><code>"challenger"</code></td>
+<td>Keeps the losing version, but not live</td>
+</tr>
+<tr>
+<td><strong><code>[E]</code></strong></td>
+<td><code>new.version</code></td>
+<td>The version that receives the alias</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>A real policy also checks segments, latency, and business cost, not accuracy alone.</li>
+</ul>
+<ol start="4" type="1">
+<li><p><strong>Rollback Steps:</strong> Roll back on a clear trigger, such as accuracy more than 5% below the baseline.</p>
+<ol type="1">
+<li>Move the <code>champion</code> alias to the last good version, and reload the service.</li>
+<li>Revert the <strong>feature pipeline</strong> to the matching version.</li>
+<li>Clear the <strong>prediction cache</strong>.</li>
+<li>Tell stakeholders, and start a root cause analysis.</li>
+</ol>
+<ul>
+<li>This works only if old versions are still stored.</li>
+</ul></li>
+<li><p><strong>Guardrails</strong> limit damage while the model is live: rate limits, output checks (no probability above 1), a <strong>kill switch</strong>, and human review of low-confidence cases.</p></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> Older MLflow uses stages (Staging, Production, Archived). Newer versions use aliases. The rollback idea is the same.</p>
+
+        </div>
+      </article>
+    </section>
+
+    <section class="group" id="unit-3">
+      <h2 class="group-title">Unit 3: Optimization, Trade-offs, and Feature Stores (Weeks 7–9)</h2>
+      <article class="q-card" id="q18">
+        <div class="q-head">
+          <h3>Question 18 (Week 7 — Research-to-Production Gap and ONNX Export) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A retailer's PyTorch image model wins its accuracy benchmark. In production, it is slow at peak load, too big for the mobile app, and needs custom code on Intel servers. (a) Explain why this happens, and match each problem to a lever. (b) Explain what a standard model format is, and choose one for each target. (c) Fill in blanks [A] to [D], and explain why the exported file is not smaller.</strong></p>
+<pre class="code-block"><code>model.[A]()
+dummy = torch.randn(1, 3, 224, 224)
+torch.onnx.export(model, dummy, &quot;m.onnx&quot;,
+    input_names=[&quot;input&quot;], output_names=[&quot;logits&quot;],
+    [B]={&quot;input&quot;: {0: &quot;batch&quot;}, &quot;logits&quot;: {0: &quot;batch&quot;}})
+onnx.checker.[C](onnx.load(&quot;m.onnx&quot;))
+session = ort.[D](&quot;m.onnx&quot;, providers=[&quot;CPUExecutionProvider&quot;])</code></pre>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Accuracy is only one condition; a production model must also be portable, fast, and small enough for its target.</p>
+<ol type="1">
+<li><strong>Part (a): The gap and its levers</strong>
+<ul>
+<li>Research optimizes accuracy on fixed data with a powerful GPU. Production adds live traffic, p95 latency targets, a cost budget, and weaker hardware. Training never tests these.</li>
+</ul></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Pain point</th>
+<th>Lever</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Custom code for Intel</td>
+<td><strong>Portability</strong></td>
+<td>Standard format</td>
+</tr>
+<tr>
+<td>Slow at peak load</td>
+<td><strong>Latency and throughput</strong></td>
+<td>Optimized runtime</td>
+</tr>
+<tr>
+<td>Too big for the app</td>
+<td><strong>Footprint</strong> (disk, memory, power)</td>
+<td>Compression</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="2" type="1">
+<li><strong>Part (b): Standard formats</strong>
+<ul>
+<li>A <strong>model format</strong> stores the graph (operations in order), the parameters (weights), and metadata (input names, shapes, types).</li>
+<li>It is the contract between training and serving: <strong>train once, deploy widely</strong>. The team maintains one export path, not one integration for each framework and target.</li>
+</ul></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Format</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cloud API</td>
+<td><strong>ONNX</strong></td>
+<td>Works across frameworks, on CPU or GPU</td>
+</tr>
+<tr>
+<td>Mobile app</td>
+<td><strong>TensorFlow Lite</strong></td>
+<td>Small binary and mobile kernels; runs offline</td>
+</tr>
+<tr>
+<td>Intel servers</td>
+<td><strong>OpenVINO</strong></td>
+<td>Intel's toolkit, tuned for its CPUs</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3" type="1">
+<li><strong>Part (c): Export code</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Blank</th>
+<th>Code</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>[A]</strong></td>
+<td><code>eval</code></td>
+<td>Puts dropout and BatchNorm in inference mode</td>
+</tr>
+<tr>
+<td><strong>[B]</strong></td>
+<td><code>dynamic_axes</code></td>
+<td>Lets the batch size vary</td>
+</tr>
+<tr>
+<td><strong>[C]</strong></td>
+<td><code>check_model</code></td>
+<td>Checks that the graph is well formed</td>
+</tr>
+<tr>
+<td><strong>[D]</strong></td>
+<td><code>InferenceSession</code></td>
+<td>Loads the model on the chosen provider</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The <strong>dummy input</strong> only lets the exporter trace the graph. Its shape matters, but its values do not.</li>
+<li><strong>Same size:</strong> ResNet-18 is 44.67 MB before export and about 44.5 MB after, because both files hold the same FP32 weights. The gain is portability.</li>
+</ul>
+<p><strong>Exam Watch-Out:</strong> A standard format does not compress a model. Format solves portability, and compression solves footprint.</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q19">
+        <div class="q-head">
+          <h3>Question 19 (Week 7 — Numeric Precision, Model Memory, and Quantization) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A fashion retailer has a 45-million-parameter FP32 visual-search model and a 50 MB limit in its mobile app. It also wants to run a 13-billion-parameter chat model on a 24 GB server. (a) Calculate the size of each model in FP32, FP16, and INT8, with 20% overhead for the chat model, and choose a precision. (b) Compare Post-Training Quantization (PTQ) and Quantization-Aware Training (QAT), and state when to use each.</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Model size = parameters x bytes per parameter, so quantization shrinks a model by storing the same weights with fewer bits.</p>
+<ol type="1">
+<li><strong>Part (a): Size and memory</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Precision</th>
+<th>Bytes</th>
+<th>Visual search</th>
+<th>Chat weights</th>
+<th>Chat with 20% overhead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>FP32</strong></td>
+<td>4</td>
+<td>180 MB</td>
+<td>52 GB</td>
+<td>62.4 GB</td>
+</tr>
+<tr>
+<td><strong>FP16</strong></td>
+<td>2</td>
+<td>90 MB</td>
+<td>26 GB</td>
+<td>31.2 GB</td>
+</tr>
+<tr>
+<td><strong>INT8</strong></td>
+<td>1</td>
+<td><strong>45 MB</strong></td>
+<td>13 GB</td>
+<td><strong>15.6 GB</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Choice:</strong> Only <strong>INT8</strong> fits both limits.</li>
+<li><strong>Compression ratio:</strong> old size / new size = 180 / 45 = <strong>4x</strong>.</li>
+<li><strong>Why add overhead?</strong> A language model also needs working memory and a <strong>KV (key-value) cache</strong>, which holds data for the tokens so far. INT8 leaves 24 - 15.6 = <strong>8.4 GB</strong> spare for it.</li>
+</ul>
+<ol start="2" type="1">
+<li><p><strong>The Price of Fewer Bits:</strong></p>
+<ul>
+<li>INT8 has only 256 values, so each weight is rounded. Many small errors can lower accuracy slightly.</li>
+<li>In return, the model moves less data in memory, and many processors run low-precision maths faster.</li>
+</ul></li>
+<li><p><strong>Part (b): PTQ vs QAT</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>PTQ</th>
+<th>QAT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>When</strong></td>
+<td>After training</td>
+<td>During training or fine-tuning</td>
+</tr>
+<tr>
+<td><strong>How</strong></td>
+<td>Calibrate the FP32 model on a small representative dataset, then convert it to INT8</td>
+<td>Simulate rounding in the training loop, so the weights learn to tolerate it</td>
+</tr>
+<tr>
+<td><strong>Strength</strong></td>
+<td>Fast, with no retraining</td>
+<td>Better accuracy at the same bit width</td>
+</tr>
+<tr>
+<td><strong>Weakness</strong></td>
+<td>Larger drop on sensitive models</td>
+<td>Needs time, data, and compute</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="4" type="1">
+<li><strong>Decision Rule:</strong>
+<ul>
+<li><strong>Try PTQ first.</strong> It suits a Friday deadline or a team with no training budget.</li>
+<li><strong>Move to QAT</strong> only if the measured drop is too large and retraining is affordable. For example, use it when PTQ costs 3 points of accuracy and the business refuses that loss.</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> Quantization changes the bytes per parameter, not the number of parameters. Also, fine-tuning a model that is already INT8 is not QAT. QAT <strong>simulates</strong> quantization during training.</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q20">
+        <div class="q-head">
+          <h3>Question 20 (Week 7 — Pruning, Distillation, and the Compression Pipeline) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A travel company must fit a 60-million-parameter FP32 image classifier into 50 MB. Its servers have no special sparse kernels. (a) Compare unstructured and structured pruning, and choose one. (b) Explain knowledge distillation. (c) Calculate the size and compression ratio for INT8 alone, for 30% structured pruning plus INT8, and for a 12-million-parameter FP32 student. State when to use each technique, and where compression fits in the pipeline.</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Quantization uses fewer bits, pruning removes parameters, and distillation trains a new small model, so the techniques can be combined.</p>
+<ol type="1">
+<li><strong>Part (a): Two types of pruning</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Unstructured</th>
+<th>Structured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Removes</strong></td>
+<td>Single low-importance weights</td>
+<td>Whole neurons, channels, filters, or layers</td>
+</tr>
+<tr>
+<td><strong>Result</strong></td>
+<td>Sparse matrix with many zeros</td>
+<td>Smaller <strong>dense</strong> network</td>
+</tr>
+<tr>
+<td><strong>Speedup</strong></td>
+<td>Only with sparse-aware kernels</td>
+<td>On standard hardware</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Choose structured pruning.</strong> On these servers, scattered zeros still take part in the calculation, so they save no time. Fine-tune for a few epochs afterwards to recover accuracy.</li>
+</ul>
+<ol start="2" type="1">
+<li><p><strong>Part (b): Knowledge distillation</strong></p>
+<ul>
+<li>A large <strong>teacher</strong> guides a small <strong>student</strong>. The student copies the teacher's full probabilities (<strong>soft labels</strong>), such as 80% cat, 15% fox, 5% dog.</li>
+<li>A hard label says only "cat". Soft labels also show which classes look alike. This extra signal helps the student beat an equal-sized model trained on hard labels alone.</li>
+</ul></li>
+<li><p><strong>Part (c): Calculation</strong>, from an original size of 60M x 4 bytes = 240 MB</p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>New size</th>
+<th>Ratio</th>
+<th>Fits 50 MB?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>INT8 only</strong></td>
+<td>60M x 1 = 60 MB</td>
+<td>240 / 60 = 4x</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Prune 30%, then INT8</strong></td>
+<td>60M x 0.70 x 1 = <strong>42 MB</strong></td>
+<td>240 / 42 = <strong>5.71x</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>FP32 student</strong></td>
+<td>12M x 4 = <strong>48 MB</strong></td>
+<td>240 / 48 = <strong>5x</strong></td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="4" type="1">
+<li><strong>When to Use Each:</strong>
+<ul>
+<li><strong>Quantization:</strong> the best first step, with high gain, little effort, and low to moderate risk.</li>
+<li><strong>Pruning:</strong> the model is clearly larger than it needs to be, and you can fine-tune.</li>
+<li><strong>Distillation:</strong> you can pay for training and need the best accuracy retention.</li>
+<li><strong>Pipeline:</strong> train -&gt; compress -&gt; <strong>validate accuracy</strong> -&gt; export -&gt; optimized runtime -&gt; deploy. Never skip validation, because every technique risks accuracy.</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> Setting filters to zero is only <strong>soft</strong> pruning. The layer shapes and the file size stay the same. You must physically remove the filters to gain size and speed.</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q21">
+        <div class="q-head">
+          <h3>Question 21 (Week 7 — Optimized Runtimes and Benchmarking Against SLOs) [8 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A smart-camera company needs p95 latency below 50 ms and a file below 10 MB. (a) Explain what an optimized runtime does, and compare ONNX Runtime, TensorRT, and XLA. (b) Describe a fair benchmark, and choose a version from the device results below.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Size</th>
+<th>p95 latency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FP32 ONNX</td>
+<td>13.4 MB</td>
+<td>30 ms</td>
+</tr>
+<tr>
+<td>INT8 ONNX (dynamic)</td>
+<td>3.8 MB</td>
+<td>74 ms</td>
+</tr>
+<tr>
+<td>INT8 TensorFlow Lite</td>
+<td>3.9 MB</td>
+<td>16 ms</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> The format says what the model is, the runtime decides how it runs, and only a benchmark on the target proves the gain.</p>
+<ol type="1">
+<li><p><strong>What a Runtime Does:</strong> It keeps the outputs the same and improves speed and memory use.</p>
+<ul>
+<li><strong>Graph optimization:</strong> fuses operations, such as Convolution + BatchNorm + ReLU into one.</li>
+<li><strong>Kernel selection:</strong> picks the fastest code for the given hardware.</li>
+<li><strong>Memory planning:</strong> reuses buffers instead of allocating them each time.</li>
+</ul></li>
+<li><p><strong>Comparison:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Runtime</th>
+<th>How it works</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ONNX Runtime</strong></td>
+<td>Runs one ONNX file through <strong>execution providers</strong> (CPU, CUDA, TensorRT)</td>
+<td>Mixed hardware; the portable default</td>
+</tr>
+<tr>
+<td><strong>TensorRT</strong></td>
+<td>Builds an engine tuned for one NVIDIA GPU</td>
+<td>Lowest latency on NVIDIA GPUs</td>
+</tr>
+<tr>
+<td><strong>XLA</strong></td>
+<td>Compiles the whole TensorFlow or JAX graph to machine code</td>
+<td>TPUs or GPUs with stable input shapes</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Trade-off:</strong> TensorRT and XLA spend time on compilation to make each request faster. This pays off for a stable model with heavy traffic, not for daily experiments.</li>
+<li><strong>Strategy:</strong> start portable, measure, then specialize only the critical services.</li>
+</ul>
+<ol start="3" type="1">
+<li><p><strong>Fair Benchmark:</strong></p>
+<ul>
+<li>Keep the model, input shape, and hardware the same, and change <strong>one thing at a time</strong>.</li>
+<li>Do about 10 <strong>warm-up runs</strong>, because early runs include memory allocation.</li>
+<li>Time at least 100 runs. Report <strong>p95</strong>, not only the average, with file size and accuracy.</li>
+</ul></li>
+<li><p><strong>Decision: INT8 TensorFlow Lite</strong></p>
+<ul>
+<li>FP32 ONNX fails on size, and INT8 ONNX fails on latency. Only TensorFlow Lite passes both limits.</li>
+<li>Check its accuracy before release.</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> Neither INT8 nor ONNX Runtime is always faster. Dynamic INT8 adds work at run time and can be slow on CPUs without fast INT8 instructions. In the course tests, ONNX Runtime cut a Keras MobileNetV2 from 294 ms to 34 ms. It also slowed a PyTorch ResNet-18 on CPU, at batch size 1, from 8 ms to 17 ms.</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q22">
+        <div class="q-head">
+          <h3>Question 22 (Week 8 — Four-Way Trade-off, Latency Budget, and Decision Flow) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A digital wallet checks fraud while the customer waits, and the whole response must finish in 100 ms. Network and gateway take 12 ms, feature lookup 8 ms, and pre- and post-processing 5 ms. (a) Explain the four forces on a production ML system, and use them to compare precomputed, real-time, and hybrid recommendations for the wallet's offers page. (b) Calculate the model's latency budget and choose a model from the table. (c) Use the decision flow to complete the design.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Accuracy</th>
+<th>Latency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Large transformer</td>
+<td>95%</td>
+<td>210 ms</td>
+</tr>
+<tr>
+<td>Distilled</td>
+<td>92%</td>
+<td>65 ms</td>
+</tr>
+<tr>
+<td>Lightweight</td>
+<td>85%</td>
+<td>20 ms</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> There is no best model, only the best trade-off for your constraints, so read the constraints before you choose the model.</p>
+<ol type="1">
+<li><strong>Part (a): The four forces</strong>
+<ul>
+<li><strong>Accuracy</strong> is how often the model is right. <strong>Latency</strong> is the response time over the whole path. <strong>Cost</strong> is machines, idle capacity, and engineering time. <strong>User experience (UX)</strong> is speed, correctness, and trust.</li>
+<li><strong>They pull against each other.</strong> A 3-model ensemble adds accuracy, but every request pays for three models.</li>
+<li><strong>Consistency matters.</strong> Users prefer a steady 150 ms at 93% accuracy to 50 to 300 ms at 95%.</li>
+</ul></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Offers page</th>
+<th>Latency (illustrative)</th>
+<th>Cost</th>
+<th>Freshness</th>
+<th>UX</th>
+<th>Choose when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Precomputed (cached)</strong></td>
+<td>5 to 10 ms</td>
+<td>Low</td>
+<td>Stale between refreshes</td>
+<td>Fast, consistent</td>
+<td>Stale results are acceptable</td>
+</tr>
+<tr>
+<td><strong>Real-time re-ranking</strong></td>
+<td>80 to 150 ms</td>
+<td>High</td>
+<td>Fully fresh</td>
+<td>Slower, variable</td>
+<td>Current-session signals matter most</td>
+</tr>
+<tr>
+<td><strong>Hybrid:</strong> cached list, light re-rank</td>
+<td>20 to 30 ms</td>
+<td>Moderate</td>
+<td>Mostly fresh</td>
+<td>Fast, adaptive</td>
+<td>You need speed and most of the freshness</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="2" type="1">
+<li><p><strong>Part (b): Latency budget</strong></p>
+<ul>
+<li><strong>Fixed steps:</strong> 12 + 8 + 5 = 25 ms.</li>
+<li><strong>Left for the model:</strong> 100 - 25 = <strong>75 ms</strong>. Compare models with this number, not with 100 ms.</li>
+<li><strong>Choose the distilled model.</strong> It is the most accurate model that fits, with 75 - 65 = <strong>10 ms</strong> spare. The lightweight model gives up 7 points for speed that nobody needs.</li>
+<li>For a <strong>nightly</strong> job, choose the transformer, because no user waits.</li>
+</ul></li>
+<li><p><strong>Part (c): Decision flow</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer here</th>
+<th>Design result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Is a user waiting?</strong></td>
+<td>Yes</td>
+<td>Online inference; otherwise batch</td>
+</tr>
+<tr>
+<td><strong>How costly is a mistake?</strong></td>
+<td>High: lost money or a blocked customer</td>
+<td>Protect accuracy; canary rollout and strong monitoring</td>
+</tr>
+<tr>
+<td><strong>What are the traffic and budget?</strong></td>
+<td>Steady, with sale spikes</td>
+<td>On-demand or reserved instances with horizontal autoscaling, not spot</td>
+</tr>
+</tbody>
+</table></div>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q23">
+        <div class="q-head">
+          <h3>Question 23 (Week 8 — Autoscaling Behaviour, Cold Starts, and Serverless) [7 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A food-delivery company autoscales its arrival-time model on CPU use. Replicas start and stop every minute, and each new one needs 90 seconds to load the model. The company also has an internal document tool that staff use a few times a day. Diagnose the two scaling problems and fix them, choose a scaling pattern for each type of load, and decide whether serverless inference suits each service.</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Autoscaling matches capacity to load, but it works only with a stable signal and replicas that are ready before users feel the delay.</p>
+<ol type="1">
+<li><p><strong>Problem 1: Flapping</strong></p>
+<ul>
+<li>The autoscaler reacts to every tiny spike, so replicas start and stop constantly. This wastes money and makes the service unstable.</li>
+<li><strong>Fix:</strong> Add a <strong>cooldown</strong> of a few minutes, and scale on a <strong>rolling average</strong> instead of single readings. Scale up fast and down slowly.</li>
+<li>Set <strong>minimum</strong> replicas to protect availability and <strong>maximum</strong> replicas to limit cost.</li>
+</ul></li>
+<li><p><strong>Problem 2: Cold Start</strong></p>
+<ul>
+<li>A new replica must fetch the weights, allocate memory, and start the framework. For 90 seconds, the old replicas stay overloaded.</li>
+<li><strong>Fix:</strong> Keep a <strong>warm pool</strong> with the model loaded, put the model <strong>inside the container image</strong>, or load weights from a fast shared cache.</li>
+</ul></li>
+<li><p><strong>Choose the Pattern by Load:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Signal</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Reactive</strong></td>
+<td>Live CPU, requests per second, or p95 latency</td>
+<td>Unplanned spikes; it lags while replicas start</td>
+</tr>
+<tr>
+<td><strong>Predictive (scheduled)</strong></td>
+<td>Known traffic history</td>
+<td>The 8 PM order peak; replicas are warm in advance</td>
+</tr>
+<tr>
+<td><strong>Queue depth</strong></td>
+<td>Size of the backlog</td>
+<td>Batch or asynchronous jobs, where no user waits</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Combine the first two: predictive scaling covers the known peak, and reactive scaling covers surprises.</li>
+</ul>
+<ol start="4" type="1">
+<li><strong>Serverless and Scale to Zero:</strong>
+<ul>
+<li>In <strong>serverless inference</strong>, the model runs as a function, such as on AWS Lambda. The platform scales it automatically, even to <strong>zero</strong> when idle, so you pay per request.</li>
+<li><strong>The price</strong> is a cold start after each idle period, limits on memory and run time, and vendor lock-in.</li>
+<li><strong>Document tool: yes.</strong> Use is rare, so an idle server would waste money, and staff can accept a slow first reply.</li>
+<li><strong>Arrival-time model: no.</strong> Users wait for it, and at high, steady load a dedicated fleet is usually cheaper.</li>
+</ul></li>
+</ol>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q24">
+        <div class="q-head">
+          <h3>Question 24 (Week 8 — Cost Levers: Instance Pricing and Batching) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A speech company runs a live API on 6 GPU instances all day (24 hours). A nightly batch job uses 8 instances for 5 hours. On-demand costs $3.00 per instance-hour, reserved is 40% cheaper, and spot is 80% cheaper. (a) Compare the three price models and calculate the daily saving from the best mix. (b) The API can accept 12 ms of added latency. Choose a batch size from the table, and calculate the instances for 1,500 requests per second. (c) Explain what each cost lever gives up.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Batch size</th>
+<th>Added latency</th>
+<th>Throughput per instance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td>3 ms</td>
+<td>180 req/s</td>
+</tr>
+<tr>
+<td>8</td>
+<td>7 ms</td>
+<td>300 req/s</td>
+</tr>
+<tr>
+<td>16</td>
+<td>14 ms</td>
+<td>430 req/s</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Every cost lever spends some latency or reliability to save money, so match the lever to what the workload can tolerate.</p>
+<ol type="1">
+<li><strong>Part (a): Price models</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Price</th>
+<th>Reliability</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>On-demand</strong></td>
+<td>Highest</td>
+<td>Guaranteed</td>
+<td>Unpredictable live traffic</td>
+</tr>
+<tr>
+<td><strong>Reserved</strong> (1 to 3 years)</td>
+<td>30 to 60% less</td>
+<td>Guaranteed</td>
+<td>Steady base load</td>
+</tr>
+<tr>
+<td><strong>Spot</strong></td>
+<td>Up to 70 to 90% less</td>
+<td>Can be reclaimed at short notice</td>
+<td>Training and batch jobs</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Best mix:</strong> reserved for the steady API, and spot for the batch job.</li>
+<li><strong>All on-demand:</strong> (6 x 24 x $3.00) + (8 x 5 x $3.00) = $432 + $120 = <strong>$552 per day</strong>.</li>
+<li><strong>Mix:</strong> (6 x 24 x $1.80) + (8 x 5 x $0.60) = $259.20 + $24 = <strong>$283.20 per day</strong>.</li>
+<li><strong>Saving:</strong> $268.80 / $552 = <strong>48.7%</strong>.</li>
+<li><strong>Use spot safely</strong> with checkpoints, retries, and a fallback to on-demand.</li>
+</ul>
+<ol start="2" type="1">
+<li><p><strong>Part (b): Batch size</strong></p>
+<ul>
+<li><strong>Micro-batching</strong> groups live requests into one GPU call, so they share the fixed cost.</li>
+<li>Batch 16 adds 14 ms, which breaks the 12 ms limit. <strong>Choose batch 8</strong>, the highest throughput that fits.</li>
+<li><strong>Instances:</strong> 1,500 / 300 = <strong>5</strong>. Batch 4 needs 1,500 / 180 = 8.33, so 9.</li>
+<li><strong>Low traffic:</strong> At 80 requests per second, a batch of 8 takes 8 / 80 = 100 ms to fill. Set a <strong>maximum wait time</strong>, such as 7 ms, and then send a partial batch.</li>
+</ul></li>
+<li><p><strong>Part (c): What each lever gives up</strong></p>
+<ul>
+<li><strong>Spot</strong> gives up reliability, so never run a live API only on spot.</li>
+<li><strong>Batching</strong> gives up a few milliseconds per request.</li>
+<li><strong>Serverless</strong> gives up steady latency, because of cold starts.</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> <strong>Dynamic batching</strong> groups requests before a GPU call. <strong>Continuous batching</strong>, used by vLLM for LLMs, fills a free slot as soon as one request finishes.</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q25">
+        <div class="q-head">
+          <h3>Question 25 (Week 8 — Cloud, On-Premises, Hybrid, and Edge Deployment) [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>Compare cloud, on-premises, hybrid, and edge deployment on latency, privacy, cost, and connectivity. Then choose a target for each case: (a) a crop-disease camera app for farmers who often have no signal; (b) a hospital risk model whose patient data must stay on site; (c) a personalized video feed that must feel instant on a weak network.</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> The deployment target follows from the constraint that you cannot break, such as no network or data that cannot move.</p>
+<ol type="1">
+<li><strong>Comparison:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Cloud</th>
+<th>On-premises</th>
+<th>Hybrid</th>
+<th>Edge</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Latency</strong></td>
+<td>Depends on region and network</td>
+<td>Best on the local network</td>
+<td>Depends on the split</td>
+<td>Lowest: runs on the device</td>
+</tr>
+<tr>
+<td><strong>Privacy</strong></td>
+<td>Provider's controls</td>
+<td>Full control</td>
+<td>Sensitive data stays local</td>
+<td>Data stays on the device</td>
+</tr>
+<tr>
+<td><strong>Cost</strong></td>
+<td>Pay as you go (OpEx)</td>
+<td>Upfront hardware (CapEx)</td>
+<td>Mixed</td>
+<td>Hardware per device</td>
+</tr>
+<tr>
+<td><strong>Connectivity</strong></td>
+<td>Needs a reliable network</td>
+<td>Local network is enough</td>
+<td>Degrades gracefully</td>
+<td>Works offline</td>
+</tr>
+<tr>
+<td><strong>Maintenance</strong></td>
+<td>Low</td>
+<td>High</td>
+<td>Moderate: two environments</td>
+<td>Updates to many devices</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="2" type="1">
+<li><p><strong>(a) Crop-Disease App: Edge</strong></p>
+<ul>
+<li>A cloud API is useless without a signal, so the model must run on the phone.</li>
+<li><strong>Edge limits</strong> are compute, memory, storage, and battery. So <strong>compression is part of the design</strong>: quantize or distil the model, then export it to TensorFlow Lite or ONNX.</li>
+<li>Measure model size, power use, latency per frame, and accuracy after compression.</li>
+<li>Each phone runs its own copy, so autoscaling is not needed. The cloud still trains new versions.</li>
+</ul></li>
+<li><p><strong>(b) Hospital Model: On-Premises</strong></p>
+<ul>
+<li>The law decides, not the price. A public cloud region breaks <strong>data residency</strong>.</li>
+<li>A hybrid design also works if patient data never leaves the site.</li>
+</ul></li>
+<li><p><strong>(c) Video Feed: Hybrid Edge and Cloud</strong></p>
+<ul>
+<li><strong>On the device:</strong> a small model creates and filters candidates at once.</li>
+<li><strong>In the cloud:</strong> the large model re-ranks them with full personalization signals.</li>
+<li><strong>If the network fails:</strong> the app shows the device's own list.</li>
+<li>This split feels fast and keeps cloud-scale quality. The price is two systems to maintain.</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> Start from the hard constraint in the scenario, then justify with the table. "Cloud, because it scales" earns little if the data may not leave the site.</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q26">
+        <div class="q-head">
+          <h3>Question 26 (Week 9 — Feature Stores: Architecture, Adoption, and Governance) [8 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A bank has four versions of "customer 30-day spend" in different teams, and the numbers never match. Its fraud model must also read features within a few milliseconds. Explain how a feature store solves both problems with offline and online stores. State when to adopt one, compare Feast, Tecton, and Hopsworks, and explain how lineage, versioning, and governance keep shared features safe.</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> A feature store defines each feature once, then supplies the same definition to training, serving, and every team.</p>
+<ol type="1">
+<li><strong>One Definition, Two Stores:</strong> Training needs years of history, but serving needs one customer's values now. No single store does both well.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Offline store</th>
+<th>Online store</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Storage</strong></td>
+<td>Lake or warehouse (Parquet, BigQuery)</td>
+<td>Key-value store (Redis, DynamoDB)</td>
+</tr>
+<tr>
+<td><strong>Used for</strong></td>
+<td>Training, batch scoring</td>
+<td>Real-time prediction</td>
+</tr>
+<tr>
+<td><strong>Access</strong></td>
+<td>Many rows, heavy joins</td>
+<td>One entity by key</td>
+</tr>
+<tr>
+<td><strong>Latency</strong></td>
+<td>Minutes to hours</td>
+<td>Single-digit milliseconds</td>
+</tr>
+<tr>
+<td><strong>Data</strong></td>
+<td>Point-in-time history</td>
+<td>Latest values</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Materialization</strong> computes the 30-day spend in advance and copies the latest value to the online store. The fraud model only reads it.</li>
+<li>A <strong>registry</strong> records each definition, owner, and schema, so teams reuse features instead of rebuilding them.</li>
+</ul>
+<ol start="2" type="1">
+<li><strong>When to Adopt:</strong>
+<ul>
+<li>Adopt one when several teams rebuild the same features, skew bugs repeat, or many models need fast online features. This bank shows such signs.</li>
+</ul></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Character</th>
+<th>Best fit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Feast</strong></td>
+<td>Open source; you bring your own stores</td>
+<td>Learning, small to mid-size teams</td>
+</tr>
+<tr>
+<td><strong>Tecton</strong></td>
+<td>Commercial, fully managed, streaming-first</td>
+<td>Enterprise real-time features</td>
+</tr>
+<tr>
+<td><strong>Hopsworks</strong></td>
+<td>Feature store inside a full ML platform</td>
+<td>One platform for training and serving</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3" type="1">
+<li><strong>Safe Sharing:</strong> Reuse means that one bad change can break many models.
+<ul>
+<li><strong>Lineage:</strong> Trace <strong>upstream</strong> to find why a value is wrong. Trace <strong>downstream</strong> to find which models break if you remove it.</li>
+<li><strong>Versioning:</strong> To change 30 days to 60, publish version 2 next to version 1, move the models, then deprecate version 1. The lifecycle is Proposed -&gt; Validated -&gt; Published -&gt; Deprecated.</li>
+<li><strong>Governance:</strong> Tag personal data such as email, limit access by role, and log each read. Restrict protected attributes such as race and religion.</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> The online store holds feature <strong>values</strong>. The <strong>registry</strong> holds the definitions.</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q27">
+        <div class="q-head">
+          <h3>Question 27 (Week 9 — Training-Serving Skew, Point-in-Time Joins, and Feast) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A telecom company's churn model has 94% AUC offline but performs badly live, with no errors in the logs. Training computes "average spend" over 30 days in SQL, and serving uses 7 days in Java. (a) Explain training-serving skew, its causes, and its fixes. (b) A churn label is dated 10 March, and spend snapshots are 400 (1 March), 650 (8 March), and 900 (15 March). Which value should training use, and why? (c) Fill in blanks [A] to [E] in the Feast code, and define a feature service.</strong></p>
+<pre class="code-block"><code>stats = [A](name=&quot;customer_stats&quot;, entities=[customer],
+    ttl=timedelta(days=90), source=source, online=True,
+    schema=[Field(name=&quot;avg_spend_30d&quot;, dtype=Float32)])
+store = FeatureStore(repo_path=&quot;.&quot;)
+store.[B]([customer, stats])
+cols = [&quot;customer_stats:avg_spend_30d&quot;]
+train = store.[C](entity_df=labels, features=cols).to_df()
+store.[D](end_date=datetime.now())
+live = store.[E](features=cols,
+    entity_rows=[{&quot;customer_id&quot;: 101}]).to_df()</code></pre>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Skew appears when one feature is computed in two ways, so define it once and never let training see the future.</p>
+<ol type="1">
+<li><strong>Part (a): Training-serving skew</strong>
+<ul>
+<li><strong>Skew</strong> is a difference between the feature values or logic in training and in serving. Here, the model learned from 30-day values but receives 7-day values.</li>
+<li>It is <strong>silent</strong>: the feature exists, nothing crashes, and offline metrics still look good.</li>
+</ul></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Different code (SQL and Java) or time windows</td>
+<td>One shared, versioned definition</td>
+</tr>
+<tr>
+<td>Different sources or filters</td>
+<td>Same source; compare live and training distributions</td>
+</tr>
+<tr>
+<td>Future data in training</td>
+<td>Point-in-time join</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="2" type="1">
+<li><p><strong>Part (b): Point-in-time correctness</strong></p>
+<ul>
+<li>Use <strong>650</strong>, the latest value known on or before 10 March.</li>
+<li>The 900 did not exist yet. Using it is <strong>data leakage</strong>: offline results look too good, and live results fall.</li>
+</ul></li>
+<li><p><strong>Part (c): Feast workflow</strong>, which is define -&gt; read history -&gt; materialize -&gt; serve</p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Blank</th>
+<th>Code</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>[A]</strong></td>
+<td><code>FeatureView</code></td>
+<td>Groups related features of one <strong>entity</strong> (the object described, here a customer), with a source and a time to live</td>
+</tr>
+<tr>
+<td><strong>[B]</strong></td>
+<td><code>apply</code></td>
+<td>Saves the definitions in the registry</td>
+</tr>
+<tr>
+<td><strong>[C]</strong></td>
+<td><code>get_historical_features</code></td>
+<td>Builds training data with a point-in-time join</td>
+</tr>
+<tr>
+<td><strong>[D]</strong></td>
+<td><code>materialize_incremental</code></td>
+<td><strong>Materialization:</strong> copies new values to the online store</td>
+</tr>
+<tr>
+<td><strong>[E]</strong></td>
+<td><code>get_online_features</code></td>
+<td>Reads the latest values by key</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Key difference:</strong> <code>[C]</code> needs entity IDs <strong>with event timestamps</strong>, because each row asks, "What did we know then?" <code>[E]</code> needs only IDs.</li>
+<li>Both calls read the same definitions, so two implementations cannot drift apart. A <strong>FeatureService</strong> is a named, versioned bundle of the feature views that one model uses.</li>
+</ul>
+<p><strong>Exam Watch-Out:</strong> Feast manages and serves features. It does not train the model or make the prediction.</p>
+
+        </div>
+      </article>
+    </section>
+
+    <section class="group" id="unit-4">
+      <h2 class="group-title">Unit 4: Data Pipelines, Security, and Responsible AI (Weeks 10–11)</h2>
+      <article class="q-card" id="q28">
+        <div class="q-head">
+          <h3>Question 28 (Week 10 — Data Pipelines, ETL vs ELT, and Ingestion Modes) [8 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A food-delivery app predicts delays from a notebook that an analyst runs by hand. Explain why it needs a data pipeline, compare ETL with ELT, and compare batch, micro-batch, and streaming ingestion. The new pipeline processes an event in 300 ms but publishes order counts in 10-minute windows, and features must be at most 5 minutes old. Which target does it miss, and what is the fix?</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> A model is only as good as the data that reaches it, so decide where to clean the data and how fresh it must be.</p>
+<ol type="1">
+<li><p><strong>Why a Pipeline:</strong> Production data must be <strong>reliable</strong> (same input, same output), <strong>repeatable</strong> (no manual work), and <strong>timely</strong> (ready before scoring). A notebook fails repeatability first, because a person must run it. Late data means the model learns from old patterns, and wrong data quietly gives wrong predictions.</p></li>
+<li><p><strong>Where to Clean the Data:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th>ETL (Extract, Transform, Load)</th>
+<th>ELT (Extract, Load, Transform)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Transformation runs in</strong></td>
+<td>A separate server, before loading</td>
+<td>The warehouse, after loading</td>
+</tr>
+<tr>
+<td><strong>Flexibility</strong></td>
+<td>Low: the logic is fixed upfront</td>
+<td>High: raw data stays for new features</td>
+</tr>
+<tr>
+<td><strong>Choose when</strong></td>
+<td>Personal data must be masked before storage</td>
+<td>Volume is huge and warehouse compute can scale</td>
+</tr>
+<tr>
+<td><strong>Example</strong></td>
+<td>Bank customer records</td>
+<td>Raw clicks in Snowflake, reshaped by dbt</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3" type="1">
+<li><strong>How Often to Bring It In:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Latency</th>
+<th>Cost and complexity</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Batch</strong></td>
+<td>Hours to days</td>
+<td>Low</td>
+<td>Nightly training data</td>
+</tr>
+<tr>
+<td><strong>Micro-batch</strong></td>
+<td>Seconds to minutes</td>
+<td>Medium</td>
+<td>Risk scores every 5 minutes</td>
+</tr>
+<tr>
+<td><strong>Streaming</strong></td>
+<td>Milliseconds to seconds</td>
+<td>Highest, always on</td>
+<td>Fraud check at checkout</td>
+</tr>
+</tbody>
+</table></div>
+<p>Lower latency costs more. <strong>Start with batch, and move to a faster mode only where the lower latency pays off.</strong></p>
+<ol start="4" type="1">
+<li><strong>Freshness vs Latency:</strong> Latency is how fast the system processes an event. Freshness is the gap from a real event until the features the model uses reflect it.
+<ul>
+<li>The count published at 10:10 is still in use just before 10:20, so it is up to <strong>10 minutes old</strong>.</li>
+<li>Latency is low at 300 ms, but the pipeline <strong>misses the 5-minute freshness target</strong>.</li>
+<li><strong>Fix:</strong> Use 4-minute windows. Data is then at most about 4 minutes old, without full streaming. The cost is 60 ÷ 4 = 15 runs an hour instead of 6.</li>
+</ul></li>
+</ol>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q29">
+        <div class="q-head">
+          <h3>Question 29 (Week 10 — Kafka, Stream Engines, and Windowed Features) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A card company sends 2,700 transactions per second to a Kafka topic with 6 equal partitions. One fraud consumer handles 500 events per second.</strong></p>
+<p><strong>(a) Explain how partitions, consumer groups, and replication give Kafka scale and safety. How many consumers are needed, and what happens with 8? (b) Kafka does not compute features: choose between Flink, Spark, and Beam. (c) Explain tumbling and sliding windows. An account spends $50, $40, $45, $35, and $900 within 60 seconds. The rule flags an amount above 4 times the window average. Is the last payment flagged?</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Kafka is the highway that carries and keeps events, and a stream engine drives on it to turn events into features.</p>
+<ol type="1">
+<li><p><strong>Kafka's Scale and Safety:</strong></p>
+<ul>
+<li><strong>Producers</strong> publish events to a <strong>topic</strong>, and <strong>consumers</strong> read them at their own pace. Kafka is a durable log, so both sides are decoupled and events can be replayed.</li>
+<li><strong>Partitions give scale.</strong> A topic is split into partitions, and inside a <strong>consumer group</strong> each partition goes to one consumer. Order holds only within a partition.</li>
+<li><strong>Replication gives safety.</strong> Each partition has a <strong>leader</strong> and <strong>followers</strong> on other brokers. If the leader's broker fails, a follower takes over. A crashed consumer restarts from its last committed <strong>offset</strong>.</li>
+</ul></li>
+<li><p><strong>Consumers Needed:</strong> 2,700 ÷ 500 = 5.4, so <strong>6 consumers</strong>. With 8, <strong>2 sit idle</strong>, because there are only 6 partitions. More partitions are needed to scale further. A growing <strong>consumer lag</strong> (unread messages) shows that the group is too slow.</p></li>
+<li><p><strong>Choosing the Engine:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Engine</th>
+<th>Choose when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Flink</strong></td>
+<td>Latency is tightest; it works event by event with built-in state</td>
+</tr>
+<tr>
+<td><strong>Spark</strong></td>
+<td>The team already uses its DataFrame API; it runs micro-batches</td>
+</tr>
+<tr>
+<td><strong>Beam</strong></td>
+<td>One pipeline must run on several engines; it is a programming model, not an engine</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fraud checks need the lowest latency, so choose <strong>Flink</strong>.</p>
+<ol start="4" type="1">
+<li><strong>Windows and State:</strong>
+<ul>
+<li><strong>Tumbling</strong> windows do not overlap, so each event counts once. <strong>Sliding</strong> windows overlap, so they suit "the last 60 seconds".</li>
+<li>The job needs <strong>state</strong>, because it must remember each account's earlier payments.</li>
+<li>Sum = 50 + 40 + 45 + 35 + 900 = 1,070. Average = 1,070 ÷ 5 = $214. Limit = 4 × 214 = $856.</li>
+<li>900 is above 856, so <strong>the payment is flagged</strong>.</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> Extra consumers <strong>in one group</strong> sit idle. Extra <strong>groups</strong> do not: every group reads the full topic.</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q30">
+        <div class="q-head">
+          <h3>Question 30 (Week 10 — Data Quality, Data Contracts, and Idempotent Ingestion) [8 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A wallet company's fraud model never crashed, but its decisions slowly became worse. Producer retries repeat some payments, and the app team plans to rename <code>amount</code> to <code>amt</code> and add an optional field <code>device_fingerprint</code>. Explain the checks that find bad data, and how a data contract handles the two changes. The daily ingestion job has <code>last_ingested_day = 5</code> and 50 training rows. Trace it when <code>day_6.csv</code> (10 rows) arrives and the job runs twice.</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Bad data rarely crashes the code, so a pipeline must check each event, agree on its structure, and stay correct when a job repeats.</p>
+<ol type="1">
+<li><strong>Check the Data before the Model Sees It:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Example</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Duplicate</strong></td>
+<td>Payment sent again after a retry</td>
+<td>Repeated <code>transaction_id</code></td>
+</tr>
+<tr>
+<td><strong>Missing events</strong></td>
+<td>Volume falls 40% with no deployment</td>
+<td>Event count against the baseline</td>
+</tr>
+<tr>
+<td><strong>Invalid value</strong></td>
+<td>Age of −3 or 999</td>
+<td>Range check and null rate</td>
+</tr>
+<tr>
+<td><strong>Late event</strong></td>
+<td>10:01 arrives after 10:03</td>
+<td>Compare event times for each key</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Data quality monitoring</strong> watches the source, and <strong>model monitoring</strong> watches predictions and drift. Teams need both to find the root cause: if a null spike and prediction drift appear together, suspect the upstream data first.</p>
+<ol start="2" type="1">
+<li><p><strong>Agree on the Structure:</strong> <strong>Schema evolution</strong> means that fields are added, removed, renamed, or change type.</p>
+<ul>
+<li><strong>Adding an optional field is backward compatible.</strong> Old consumers ignore it. New code reads it with <code>event.get("device_fingerprint")</code>, because old events do not have it.</li>
+<li><strong>Renaming <code>amount</code> is breaking.</strong> Consumers crash or, worse, silently treat the amount as missing.</li>
+<li>A <strong>data contract</strong> between producer and consumer defines fields, types, allowed values, meaning, and how changes roll out. A <strong>schema registry</strong> can enforce it, so the rename needs coordination first.</li>
+</ul></li>
+<li><p><strong>Make Reruns Safe:</strong> <strong>Incremental ingestion</strong> loads only new files, which is cheaper than rebuilding everything. A small <strong>state file</strong> remembers the last day loaded.</p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>New file</th>
+<th>Training rows</th>
+<th>State after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td><code>day_6.csv</code></td>
+<td>50 + 10 = <strong>60</strong></td>
+<td>6</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>None above day 6</td>
+<td><strong>60</strong></td>
+<td>6</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Run 2 changes nothing. This is <strong>idempotency</strong>: repeating an operation has the same effect as doing it once. Scheduled jobs need it, because they are often retried.</li>
+<li>Save the training data <strong>first</strong>, and the state <strong>second</strong>. If the state came first and the save failed, the next run would skip day 6 and lose its data.</li>
+</ul>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q31">
+        <div class="q-head">
+          <h3>Question 31 (Week 11 — ML Threat Buckets and Layered Defences) [8 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A lender puts a loan-approval model with 95% accuracy behind a public API and says that it is ready to launch. Explain the four threat buckets, with one attack and one defence for each. Then explain how extraction differs from membership inference. An extraction attack needs 1,500 queries, and the API allows 5 queries per hour for each IP address. How long does the attack take with 1 address and with 60?</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> An accurate model can still be unsafe, because attackers target what it learns, sees, and reveals, and the systems around it.</p>
+<ol type="1">
+<li><strong>Four Threat Buckets:</strong> Loan decisions move money, and data feeds, APIs, and logs are all entry points.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Bucket</th>
+<th>Attack</th>
+<th>Defence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Data</strong></td>
+<td><strong>Poisoning:</strong> deliberately bad training records create a blind spot</td>
+<td>Data validation, provenance tracking</td>
+</tr>
+<tr>
+<td><strong>Input</strong></td>
+<td><strong>Evasion:</strong> a small, deliberate change to an input flips the prediction</td>
+<td>Input validation, adversarial training</td>
+</tr>
+<tr>
+<td><strong>Model and privacy</strong></td>
+<td><strong>Extraction</strong> and <strong>membership inference</strong></td>
+<td>Rate limits, rounded scores, differential privacy</td>
+</tr>
+<tr>
+<td><strong>Infrastructure and access</strong></td>
+<td>API key pushed to GitHub, unsafe pretrained weights</td>
+<td>Secrets vault, least privilege, dependency scanning</td>
+</tr>
+</tbody>
+</table></div>
+<p>Intent matters. <strong>Label noise</strong> is accidental, but poisoning is deliberate. An <strong>out-of-distribution</strong> input is just unlike the training data, but an adversarial input is designed to fool the model.</p>
+<ol start="2" type="1">
+<li><p><strong>Extraction vs Membership Inference:</strong> Both use only the API's answers.</p>
+<ul>
+<li><strong>Extraction steals the model.</strong> The attacker sends realistic fake inputs, saves the predictions, and trains a <strong>surrogate</strong> on them. <strong>Fidelity</strong> is the share of answers that match the original. If 388 of 400 match, fidelity is 97%, so the theft worked.</li>
+<li><strong>Membership inference exposes a person.</strong> It asks, "Was this record in the training data?" Models are often more confident on records that they trained on. An attack AUC of 0.5 is guessing, and a higher value shows a leak.</li>
+<li>Exact probabilities help both attacks, so return only the label or a rounded score.</li>
+</ul></li>
+<li><p><strong>Attack Time:</strong></p>
+<ul>
+<li>1 address: 1,500 ÷ 5 = 300 hours = <strong>12.5 days</strong>.</li>
+<li>60 addresses: 60 × 5 = 300 queries per hour, so 1,500 ÷ 300 = <strong>5 hours</strong>.</li>
+<li>Rate limiting raises the attacker's effort but does not stop the attack.</li>
+</ul></li>
+<li><p><strong>Defence in Layers:</strong> No single control is enough. Combine validation, rate limits, authentication, least privilege, and traffic monitoring. Use <strong>secure defaults</strong>: new endpoints start locked down.</p></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> Fidelity is agreement with the <strong>target model</strong>. Agreement with the true labels is accuracy.</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q32">
+        <div class="q-head">
+          <h3>Question 32 (Week 11 — Privacy, k-Anonymity, and Access Control) [8 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A health insurer removes names from the table below and calls it anonymous. Explain why this is wrong, and how minimisation and anonymisation reduce the risk. Calculate k for the raw table, and again with 10-year age bands (30–39, 40–49, 50–59) and only the first four PIN digits. How can it reach k = 3? State how access should be controlled.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Record</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Age</strong></td>
+<td>31</td>
+<td>31</td>
+<td>38</td>
+<td>42</td>
+<td>45</td>
+<td>47</td>
+<td>52</td>
+<td>57</td>
+</tr>
+<tr>
+<td><strong>PIN</strong></td>
+<td>560001</td>
+<td>560001</td>
+<td>560004</td>
+<td>560011</td>
+<td>560012</td>
+<td>560011</td>
+<td>560034</td>
+<td>560035</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Removing names is not anonymisation, because ordinary columns together can still point to one person.</p>
+<ol type="1">
+<li><p><strong>Why It Is Wrong:</strong> Name is a <strong>direct identifier</strong>. Age and PIN are <strong>quasi-identifiers</strong>: harmless alone, but identifying in combination. A <strong>linkage attack</strong> matches them with a public dataset to find the person. Health data is also a <strong>sensitive attribute</strong>, so the harm is high.</p></li>
+<li><p><strong>Reduce the Risk:</strong> Start with <strong>minimisation</strong>: collect only the fields that the task needs, and delete them after a fixed period. Then protect what remains.</p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>How it works</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Masking</strong></td>
+<td>Hides part of a value</td>
+<td>The rest may be guessed</td>
+</tr>
+<tr>
+<td><strong>Bucketing</strong></td>
+<td>Stores groups, such as age 30–39</td>
+<td>Loses detail</td>
+</tr>
+<tr>
+<td><strong>Pseudonymisation</strong></td>
+<td>Replaces the identifier with an ID</td>
+<td>Reversible with the mapping</td>
+</tr>
+<tr>
+<td><strong>Differential privacy</strong></td>
+<td>Adds calibrated random noise</td>
+<td>Can reduce accuracy</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3" type="1">
+<li><p><strong>k-Anonymity:</strong> k is the size of the <strong>smallest</strong> group of records that look the same.</p>
+<ul>
+<li><strong>Raw:</strong> Records 1 and 2 match, and the other 6 are unique. So <strong>k = 1</strong>, and 6 ÷ 8 = 75% are unique.</li>
+<li><strong>Generalised:</strong> Every PIN becomes 5600xx. The groups are {1, 2, 3}, {4, 5, 6}, and {7, 8}, so <strong>k = 2</strong>, and no record is unique.</li>
+<li><strong>To reach k = 3:</strong> Remove records 7 and 8 (<strong>suppression</strong>), which loses 25% of the rows, or use wider age bands.</li>
+<li>This is the <strong>privacy–utility trade-off</strong>: bigger groups are safer, but the model gets less detail.</li>
+</ul></li>
+<li><p><strong>Control Access:</strong></p>
+<ul>
+<li><strong>RBAC (role-based)</strong> gives access by job role and is simple to audit. <strong>ABAC (attribute-based)</strong> adds conditions, such as "in HR <strong>and</strong> a manager". It is finer but harder to manage.</li>
+<li>Keep production data off laptops, and give developers masked or synthetic data.</li>
+<li><strong>Audit logs</strong> show who read the data. <strong>Lineage</strong> shows where a field came from and why it is used.</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> k counts the record itself, so k = 1 means unique.</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q33">
+        <div class="q-head">
+          <h3>Question 33 (Week 11 — Fairness, Explainability, and Compliance) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A bank's fraud model blocks a payment when it predicts fraud. Customers in Region B complain.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Region</th>
+<th>TP</th>
+<th>FN</th>
+<th>FP</th>
+<th>TN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A</strong></td>
+<td>80</td>
+<td>20</td>
+<td>30</td>
+<td>270</td>
+</tr>
+<tr>
+<td><strong>B</strong></td>
+<td>45</td>
+<td>15</td>
+<td>28</td>
+<td>112</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>(a) Calculate the selection rate, true positive rate, and false positive rate by region, then the demographic parity and equalized odds differences. Who is harmed? Policy allows gaps of at most 10 points in TPR (recall) and FPR: does the model pass in CI/CD, and what record is kept? (b) Differentiate local and global explanations, and state their limits. (c) State what to log for each decision, and compare SOC2, GDPR, and HIPAA.</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> A good average can hide unfairness, so measure each group, explain decisions, and keep proof.</p>
+<ol type="1">
+<li><strong>Fairness by Group:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rate</th>
+<th>Formula</th>
+<th>A</th>
+<th>B</th>
+<th>Gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Selection</strong></td>
+<td>(TP + FP) ÷ total</td>
+<td>110 ÷ 400 = 27.5%</td>
+<td>73 ÷ 200 = 36.5%</td>
+<td>9 points</td>
+</tr>
+<tr>
+<td><strong>True positive (TPR)</strong></td>
+<td>TP ÷ (TP + FN)</td>
+<td>80 ÷ 100 = 80%</td>
+<td>45 ÷ 60 = 75%</td>
+<td>5 points</td>
+</tr>
+<tr>
+<td><strong>False positive (FPR)</strong></td>
+<td>FP ÷ (FP + TN)</td>
+<td>30 ÷ 300 = 10%</td>
+<td>28 ÷ 140 = 20%</td>
+<td>10 points</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Demographic parity difference</strong> = selection rate gap = <strong>0.09</strong>.</li>
+<li><strong>Equalized odds difference</strong> = larger of the TPR and FPR gaps = <strong>0.10</strong>.</li>
+<li><strong>Harm:</strong> Honest customers in Region B are blocked <strong>twice as often</strong>, so FPR matters most here.</li>
+<li>Fairness definitions can <strong>conflict</strong>, so choosing one is a policy decision.</li>
+<li><strong>CI/CD gate:</strong> A script fails the model if <strong>any</strong> gap is above its limit. Here 5 and 10 are not above 10, so it <strong>just passes</strong>. A fail stops the release for human review. High-stakes models need tighter limits.</li>
+<li><strong>Evidence:</strong> Console output is lost, so append one <strong>JSONL</strong> line per evaluation: model and data versions, timestamp, group metrics, and result.</li>
+</ul>
+<ol start="2" type="1">
+<li><p><strong>Explainability:</strong></p>
+<ul>
+<li>A <strong>local</strong> explanation answers "Why was this payment blocked?" It supports appeals.</li>
+<li>A <strong>global</strong> explanation answers "What drives the model overall?" It supports model review.</li>
+<li><strong>SHAP</strong> gives both: each feature pushes the average prediction up or down.</li>
+<li><strong>Limits:</strong> Explanations are <strong>approximations</strong> and can mislead. They show what the model relies on, not real-world cause. They do not fix biased data or proxies such as postcode.</li>
+</ul></li>
+<li><p><strong>Audit Trail:</strong> For each decision, log the model and feature versions, score, threshold, timestamp, and request ID, but never raw personal data.</p></li>
+<li><p><strong>Compliance:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Regime</th>
+<th>Type</th>
+<th>Main ask</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SOC2</strong></td>
+<td>Voluntary audit standard</td>
+<td>Documented security and privacy controls</td>
+</tr>
+<tr>
+<td><strong>GDPR</strong></td>
+<td>EU law on personal data</td>
+<td>Lawful basis, erasure, explained automated decisions</td>
+</tr>
+<tr>
+<td><strong>HIPAA</strong></td>
+<td>US law on health data</td>
+<td>De-identification, minimum necessary access, vendor agreements (BAAs)</td>
+</tr>
+</tbody>
+</table></div>
+
+        </div>
+      </article>
+    </section>
+
+    <section class="group" id="unit-5">
+      <h2 class="group-title">Unit 5: Multi-Model Systems and Large-Scale Design (Weeks 12–13)</h2>
+      <article class="q-card" id="q34">
+        <div class="q-head">
+          <h3>Question 34 (Week 12 — Routing, Fallback, Ensembles, and Cascade Cost) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A bank replaces its single fraud model with several models. Explain why, and compare routing, fallback, and ensembling. Then calculate the average cost of a cascade in which 800 of 1,000 requests stop at Model A (cost 1.0), 150 stop at Model B (2.5), and 50 reach Model C (3.0).</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> One model is simple while all traffic looks alike; when regions, tasks, or costs diverge, the system must decide which model answers each request.</p>
+<ol type="1">
+<li><p><strong>Why Many Models:</strong> Fraud patterns differ by region, and credit risk or churn needs its own expert. New versions must also run beside old ones. The price is routing, versioning, and monitoring for every model.</p></li>
+<li><p><strong>Three Ways to Combine Models:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>What happens</th>
+<th>Why use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Routing</strong></td>
+<td><strong>One</strong> chosen model serves the request</td>
+<td>Right expert at low cost</td>
+</tr>
+<tr>
+<td><strong>Fallback</strong></td>
+<td>A simpler model answers when the main one times out, crashes, or is unsure</td>
+<td>Safety net</td>
+</tr>
+<tr>
+<td><strong>Ensembling</strong></td>
+<td><strong>Several</strong> models score the same input</td>
+<td>Better accuracy, at more latency and cost</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Rule-based router:</strong> if/else on a known field, such as India to <code>model_IN</code>. It is easy to audit, so start here.</li>
+<li><strong>Learned router:</strong> a small classifier picks the model. It suits free-text chatbot queries, but adds latency and needs monitoring.</li>
+</ul>
+<ol start="3" type="1">
+<li><p><strong>Ensemble Patterns:</strong></p>
+<ul>
+<li><strong>Voting:</strong> all models run, and the majority or average decides. It has the highest cost.</li>
+<li><strong>Stacking:</strong> a <strong>meta-model</strong> learns how to combine the outputs.</li>
+<li><strong>Cascade:</strong> the cheap model runs first. Only low-confidence cases, such as below 0.85, escalate to a stronger model.</li>
+</ul></li>
+<li><p><strong>Cascade Cost:</strong> A request pays for <strong>every</strong> model that it runs.</p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stops at</th>
+<th>Requests</th>
+<th>Cost of each</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model A</td>
+<td>800</td>
+<td>1.0</td>
+<td>800</td>
+</tr>
+<tr>
+<td>Model B</td>
+<td>150</td>
+<td>1.0 + 2.5 = 3.5</td>
+<td>525</td>
+</tr>
+<tr>
+<td>Model C</td>
+<td>50</td>
+<td>1.0 + 2.5 + 3.0 = 6.5</td>
+<td>325</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Average cost = 1,650 / 1,000 = <strong>1.65 per request</strong>.</li>
+<li>Saving against always using Model C = (3.0 - 1.65) / 3.0 = <strong>45%</strong>.</li>
+<li>A lower threshold stops more requests early. Cost falls, but accuracy can fall too.</li>
+</ul>
+<p><strong>Exam Watch-Out:</strong> A cascade escalates <strong>by design</strong> to a stronger model. A fallback runs only when the main model <strong>fails</strong> or gives an unusable result, and it usually moves to a simpler model. Also, a cascade cuts average latency, not the worst case.</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q35">
+        <div class="q-head">
+          <h3>Question 35 (Week 12 — Replication, Sharding, Caching, and Cold Starts) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A translation service receives 2,400 requests per second: 55% from the US, 20% from Europe, 15% from India, and 10% from the rest of Asia. Explain how replication, sharding, and caching work together, and size one shard per region if a replica serves 150 requests per second. How should the team handle cold starts?</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> The cache avoids work, sharding divides work, and replication copies the worker.</p>
+<ol type="1">
+<li><p><strong>Request Path:</strong> <code>cache check -&gt; shard router -&gt; replica pool -&gt; model</code>. The cache comes first, because a hit skips everything after it.</p></li>
+<li><p><strong>Replication vs Sharding:</strong></p>
+<ul>
+<li><strong>Replication</strong> runs copies of the <strong>same</strong> model behind a load balancer. It adds throughput and survives a failed replica.</li>
+<li><strong>Sharding</strong> gives each node a <strong>disjoint</strong> slice of traffic or data. It needs a router.</li>
+<li><strong>Hash sharding</strong> (<code>hash(user_id) mod N</code>) spreads load evenly, but changing N moves many users.</li>
+<li><strong>Region sharding</strong> allows local models and rules, but a large region becomes a <strong>hot shard</strong>.</li>
+</ul></li>
+<li><p><strong>Sizing (always round up):</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Shard</th>
+<th>Load</th>
+<th>Load / 150</th>
+<th>Replicas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US</td>
+<td>1,320</td>
+<td>8.8</td>
+<td><strong>9</strong></td>
+</tr>
+<tr>
+<td>Europe</td>
+<td>480</td>
+<td>3.2</td>
+<td><strong>4</strong></td>
+</tr>
+<tr>
+<td>India</td>
+<td>360</td>
+<td>2.4</td>
+<td><strong>3</strong></td>
+</tr>
+<tr>
+<td>Rest of Asia</td>
+<td>240</td>
+<td>1.6</td>
+<td><strong>2</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The total is <strong>18 replicas</strong>. The US is the hot shard, with 1,320 / 240 = <strong>5.5x</strong> the smallest load. Give it more replicas instead of an equal share.</li>
+</ul>
+<ol start="4" type="1">
+<li><p><strong>Caching:</strong> Cache <strong>responses</strong>, <strong>embeddings</strong>, and hot <strong>model weights</strong>.</p>
+<ul>
+<li>With 60% hits at 4 ms and misses at 120 ms, average latency = 0.6 x 4 + 0.4 x 120 = <strong>50.4 ms</strong>.</li>
+<li>The key needs the <strong>normalised input and the model version</strong>. Raw decimals give almost no hits. A missing version returns old predictions after a release.</li>
+<li>Expire entries by <strong>TTL (time-to-live)</strong>, or by <strong>event</strong> when the source changes, such as a price.</li>
+</ul></li>
+<li><p><strong>Cold Start:</strong> An idle model must load weights, allocate memory, and warm up, which can take about 2 seconds.</p>
+<ul>
+<li><strong>Proactive:</strong> keep a <strong>warm pool</strong>, and pay for idle GPUs.</li>
+<li><strong>Reactive:</strong> send the waiting user to a <strong>smaller, always-warm model</strong>.</li>
+</ul></li>
+</ol>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q36">
+        <div class="q-head">
+          <h3>Question 36 (Week 12 — Multi-Tenancy, Isolation, and Fair Scheduling) [6 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>On a shared ML platform, a batch job from the search team made an external bank's predictions time out. Explain the problem and the controls that prevent it. Show the effect of a quota of 2 requests per turn on the queue A1–A6, B1, C1, if each request takes 10 ms, and choose an isolation level for the bank.</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Tenants share hardware to save money, so the platform must limit how much one tenant can hurt another.</p>
+<ol type="1">
+<li><p><strong>The Problem:</strong> A <strong>tenant</strong> is a team or customer with its own models, data, budget, and <strong>SLO (Service Level Objective)</strong>. A <strong>noisy neighbour</strong> overuses shared GPU, memory, or queue space. Other tenants then see timeouts, although they did nothing wrong.</p></li>
+<li><p><strong>Controls on Compute:</strong></p>
+<ul>
+<li><strong>Quotas and rate limits</strong> cap each tenant, so a burst stops early.</li>
+<li><strong>Priority classes</strong> run online predictions before batch jobs.</li>
+<li><strong>Fair scheduling</strong> gives each tenant a turn, instead of first-come-first-served (FCFS).</li>
+</ul></li>
+<li><p><strong>Effect of the Quota:</strong> The order becomes A1 A2, B1, C1, A3 A4, A5 A6.</p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tenant</th>
+<th>Average wait, FCFS</th>
+<th>Average wait, quota of 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A (noisy)</td>
+<td>150 / 6 = <strong>25 ms</strong></td>
+<td>230 / 6 = <strong>38.3 ms</strong></td>
+</tr>
+<tr>
+<td>B</td>
+<td><strong>60 ms</strong></td>
+<td><strong>20 ms</strong></td>
+</tr>
+<tr>
+<td>C</td>
+<td><strong>70 ms</strong></td>
+<td><strong>30 ms</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Tenant A waits a little longer. This is fair, because A caused the load.</li>
+</ul>
+<ol start="4" type="1">
+<li><strong>Isolation Level:</strong> <strong>Blast radius</strong> means how far an incident spreads.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Namespace</th>
+<th>Separate cluster</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Boundary</strong></td>
+<td>Logical, on shared hardware</td>
+<td>Physical or virtual</td>
+</tr>
+<tr>
+<td><strong>Containment</strong></td>
+<td>Limited</td>
+<td>Strongest</td>
+</tr>
+<tr>
+<td><strong>Cost</strong></td>
+<td>Low</td>
+<td>High</td>
+</tr>
+<tr>
+<td><strong>Best for</strong></td>
+<td>Internal teams</td>
+<td>External or regulated customers</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Give the bank a <strong>separate cluster</strong>. Its strict SLO, such as p95 below 150 ms at 99.9% availability, justifies the cost. Internal teams can share one cluster through namespaces and quotas.</li>
+</ul>
+<p><strong>Exam Watch-Out:</strong> Compute isolation does not stop data leaks. A shared log, metric, or dashboard can still expose the bank, so separate storage, logs, and access rights (<strong>RBAC</strong>, role-based access control) too.</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q37">
+        <div class="q-head">
+          <h3>Question 37 (Week 12 — Vector Search and RAG as a Multi-Model System) [8 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A software company wants an assistant that answers questions from product documents that change every week. Explain how embeddings, a vector database, and approximate nearest neighbour (ANN) search find the right text. Trace the RAG pipeline, justify RAG over fine-tuning, and state how to fix its common problems at scale.</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> RAG (Retrieval-Augmented Generation) looks up current facts by meaning, and then lets a language model write an answer from them.</p>
+<ol type="1">
+<li><p><strong>Search by Meaning:</strong></p>
+<ul>
+<li>An <strong>embedding</strong> is a vector that captures meaning. "Refund not received" and "money has not come back" share few words, but their vectors are close.</li>
+<li>A <strong>vector database</strong> has an <strong>index</strong>, <strong>storage</strong> for vectors and metadata, and a <strong>query engine</strong>. It returns the <strong>top-k</strong> nearest vectors, for example by cosine similarity.</li>
+</ul></li>
+<li><p><strong>Exact vs ANN Search:</strong> Comparing the query with every vector is too slow for millions of documents. ANN gives up a little recall for a large gain in speed.</p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Recall</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Exact</strong></td>
+<td>100%</td>
+<td>Small collections, offline evaluation</td>
+</tr>
+<tr>
+<td><strong>HNSW</strong> (graph index)</td>
+<td>About 95–99%</td>
+<td>Default for real-time search</td>
+</tr>
+<tr>
+<td><strong>IVF</strong> (inverted file index)</td>
+<td>About 90–99%</td>
+<td>Very large data with limited memory</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3" type="1">
+<li><p><strong>RAG Pipeline:</strong></p>
+<ul>
+<li><strong>Index time (offline):</strong> <code>documents -&gt; chunks -&gt; embedding model -&gt; vector index</code>.</li>
+<li><strong>Request time (online):</strong> <code>query -&gt; same embedding model -&gt; top-k chunks -&gt; optional re-ranker -&gt; prompt + context -&gt; generator</code>.</li>
+<li>This is a <strong>multi-model system</strong>: the embedder, re-ranker, and generator scale and cache separately.</li>
+</ul></li>
+<li><p><strong>Why RAG Fits:</strong> A language model has a knowledge cut-off and can <strong>hallucinate</strong>. <strong>Fine-tuning</strong> changes the weights, so weekly changes need repeated training. <strong>RAG</strong> changes only the context, so new documents need only an index update.</p></li>
+<li><p><strong>Problems at Scale:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Index too large for one node</td>
+<td><strong>Shard</strong> the index</td>
+</tr>
+<tr>
+<td>High embedding cost</td>
+<td><strong>Cache</strong> query embeddings</td>
+</tr>
+<tr>
+<td>Answers miss new documents</td>
+<td><strong>Incremental re-indexing</strong></td>
+</tr>
+<tr>
+<td>Several clients share one index</td>
+<td><strong>Namespace</strong> or index for each tenant, with access control</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exam Watch-Out:</strong> The query must use the <strong>same embedding model</strong> as the index. Vectors from different models are not comparable.</p>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q38">
+        <div class="q-head">
+          <h3>Question 38 (Week 13 — Recommendation and Search Ranking Architecture) [8 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>An online store must pick 10 personalised items from 5 million products in under 200 ms. Explain the two-stage design, trace the online request, and show how search ranking reuses the same pattern. How does the team prove that a new ranker is better, and how does ranking differ from fraud detection?</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> A cheap first stage cuts millions of items to a few hundred, so a strong model has time to order only the items that matter.</p>
+<ol type="1">
+<li><strong>Why Two Stages:</strong> A heavy model cannot score 5 million items within 200 ms. A cheap model alone would order them badly.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Candidate generation</th>
+<th>Ranking</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Size</strong></td>
+<td>Millions to a few hundred</td>
+<td>A few hundred to the top 10</td>
+</tr>
+<tr>
+<td><strong>Goal</strong></td>
+<td><strong>Recall:</strong> do not miss good items</td>
+<td><strong>Precise order</strong></td>
+</tr>
+<tr>
+<td><strong>Method</strong></td>
+<td>Trending items, or two-tower embeddings with ANN search</td>
+<td>Gradient-boosted trees or a deep network</td>
+</tr>
+<tr>
+<td><strong>Features</strong></td>
+<td>User and item vectors</td>
+<td>User, item, and context together</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="2" type="1">
+<li><p><strong>Online Request Path:</strong></p>
+<ol type="1">
+<li>The API gateway calls the recommendation service.</li>
+<li>The service reads user features (clicks in 7 days) from the <strong>online feature store</strong>, and adds context (device, time of day).</li>
+<li>Candidate generation returns a few hundred items.</li>
+<li>The ranker scores each one.</li>
+<li><strong>Business rules</strong> remove out-of-stock items and add diversity. The top 10 return.</li>
+</ol>
+<ul>
+<li>The <strong>offline feature store</strong> feeds training with the same feature definitions, which prevents <strong>training-serving skew</strong>.</li>
+</ul></li>
+<li><p><strong>Search Uses the Same Pattern:</strong></p>
+<ul>
+<li><strong>Offline:</strong> build an inverted index (BM25) for words, a vector index for meaning, and popularity features.</li>
+<li><strong>Online:</strong> retrieve 100 to 1,000 documents, add query features, rank, filter, and return the top N.</li>
+</ul></li>
+<li><p><strong>Proving a Better Ranker:</strong> Run an <strong>A/B test</strong> with real users. Compare <strong>click-through rate, conversion, dwell time, and bounce rate</strong>. Logged clicks then become training data, which closes the <strong>feedback loop</strong>.</p>
+<ul>
+<li><strong>Hard to operate:</strong> interests change quickly, so features must stay fresh. Chasing only short-term clicks hurts diversity and trust.</li>
+</ul></li>
+<li><p><strong>Ranking vs Fraud Detection:</strong> Both <strong>share</strong> data pipelines, a feature store, low-latency online scoring, and monitoring with retraining. The priorities differ:</p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Ranking</th>
+<th>Fraud detection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Optimises</strong></td>
+<td>Order, clicks, and engagement</td>
+<td>Risk, fraud loss, and error rates</td>
+</tr>
+<tr>
+<td><strong>Bad result</strong></td>
+<td>Annoying</td>
+<td>Direct loss or unfair treatment</td>
+</tr>
+<tr>
+<td><strong>Working style</strong></td>
+<td>Many A/B tests</td>
+<td>One-shot decisions with compliance and audit</td>
+</tr>
+</tbody>
+</table></div>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q39">
+        <div class="q-head">
+          <h3>Question 39 (Week 13 — Real-Time Fraud Platform Design) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A wallet app must approve, step-up, or block each payment within 100 ms. Design its hot and cold paths, and keep the event stream safe from retried or corrupt events. Explain why accuracy and recent labels mislead the team. Then use the data below to choose a threshold setting and estimate capacity.</strong></p>
+<ul>
+<li><strong>Errors in one million payments:</strong> Setting A misses 400 frauds and blocks 2,000 genuine payments. Setting B misses 250 and blocks 5,000. A missed fraud costs $120, and a wrong block costs $15.</li>
+<li><strong>Load:</strong> average 3,000 and peak 12,000 transactions per second (TPS), 2 KB per event, 60 days of storage, 8 feature reads per payment, and 1,500 scores per second per CPU core (use 2x safety).</li>
+</ul>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Decide fast on the hot path, learn slowly on the cold path, and set thresholds by the cost of errors.</p>
+<ol type="1">
+<li><p><strong>Two Paths:</strong></p>
+<ul>
+<li><strong>Hot path (under 100 ms):</strong> <code>gateway -&gt; Redis features -&gt; rules + ML score -&gt; decision</code>. Low scores are approved, middle scores get a <strong>step-up</strong> (OTP), and high scores are blocked. A blocklist rule overrides the score.</li>
+<li><strong>Cold path (seconds to days):</strong> <code>Kafka log -&gt; Flink features -&gt; lake -&gt; training -&gt; registry</code>. Fresh features and models return to the hot path.</li>
+<li>They are separate because training and aggregation would break the 100 ms limit.</li>
+<li><strong>Safe events:</strong> an <strong>idempotency key</strong> for each transaction stops a retry from charging twice. <strong>Partitioning by user</strong> keeps each user's events in order. Corrupt events go to a <strong>dead-letter topic</strong>, so the stream continues.</li>
+</ul></li>
+<li><p><strong>Threshold by Cost:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Missed fraud (FN)</th>
+<th>Wrong block (FP)</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A</strong></td>
+<td>400 x $120 = $48,000</td>
+<td>2,000 x $15 = $30,000</td>
+<td><strong>$78,000</strong></td>
+</tr>
+<tr>
+<td><strong>B</strong></td>
+<td>250 x $120 = $30,000</td>
+<td>5,000 x $15 = $75,000</td>
+<td><strong>$105,000</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Choose <strong>A</strong>. B's extra wrong blocks cost more than it saves.</li>
+</ul>
+<ol start="3" type="1">
+<li><p><strong>Misleading Data:</strong></p>
+<ul>
+<li><strong>Imbalance:</strong> if 1 in 500 payments is fraud, a model that approves everything is <strong>99.8% accurate</strong> with <strong>0% recall</strong>. Use <strong>PR-AUC</strong>, or recall at a fixed false-positive rate.</li>
+<li><strong>Late labels:</strong> chargebacks take days or weeks, so last week's payments are <strong>unlabelled</strong>, not clean. Train only on mature labels.</li>
+<li><strong>Leakage:</strong> use a <strong>time split</strong> and a <strong>point-in-time join</strong>, so each row sees only earlier values.</li>
+</ul></li>
+<li><p><strong>Capacity (average for storage, peak for compute):</strong></p>
+<ul>
+<li><strong>Storage:</strong> 3,000 x 86,400 s x 2 KB = 518.4 GB per day. 60 days = <strong>about 31 TB</strong>.</li>
+<li><strong>Feature reads:</strong> 12,000 x 8 = <strong>96,000 per second</strong>.</li>
+<li><strong>CPU:</strong> 12,000 / 1,500 = 8 cores, or <strong>16</strong> with 2x safety.</li>
+<li>The hard part is feature lookup, not model compute.</li>
+</ul></li>
+</ol>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q40">
+        <div class="q-head">
+          <h3>Question 40 (Week 13 — ML Platform Layers, Design Framework, and Graceful Degradation) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A bank asks for "an AI system that stops fraud" with 99.99% availability and p99 latency below 100 ms. Outline the design steps and the five platform layers. Calculate the yearly downtime allowed, and explain how monitoring and graceful degradation protect these targets.</strong></p>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Requirements drive the architecture, layers keep changes local, and a planned step-down keeps the service answering when a part fails.</p>
+<ol type="1">
+<li><p><strong>Design Steps:</strong> Clarify, metrics, data, model, serving, monitoring, trade-offs. Never start with the model.</p>
+<ul>
+<li><strong>Clarify:</strong> Who uses it? What are the peak load and latency target? What happens if it fails?</li>
+<li><strong>Metrics:</strong> report <strong>business metrics</strong> (fraud loss, approval rate) to the bank. Engineers use <strong>ML metrics</strong> (PR-AUC, recall).</li>
+</ul></li>
+<li><p><strong>Five Layers (bottom to top):</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Owns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Data</strong></td>
+<td>Ingestion, storage, quality, and schema contracts</td>
+</tr>
+<tr>
+<td><strong>2. Features</strong></td>
+<td>One definition for offline and online use</td>
+</tr>
+<tr>
+<td><strong>3. Training</strong></td>
+<td>Experiments, registry, and promotion</td>
+</tr>
+<tr>
+<td><strong>4. Serving</strong></td>
+<td>APIs, rollout, autoscaling, and caching</td>
+</tr>
+<tr>
+<td><strong>5. Monitoring</strong></td>
+<td>Drift, quality, and alerts; triggers retraining or rollback</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Stable interfaces mean that a feature change does not break the API.</li>
+</ul>
+<ol start="3" type="1">
+<li><p><strong>Turning SLAs into Numbers:</strong></p>
+<ul>
+<li>One year has 8,760 hours. At 99.99%, downtime = 0.0001 x 8,760 = 0.876 hours, or <strong>about 53 minutes</strong>. At 99.9%, it is <strong>8.76 hours</strong>.</li>
+<li>The 100 ms covers the <strong>whole path</strong>: network 15, features 25, rules 10, model 20, response 10, and buffer 20. A faster model alone cannot fix a slow feature lookup.</li>
+</ul></li>
+<li><p><strong>Monitoring:</strong> Watch four areas: <strong>system</strong> (p99, errors), <strong>data</strong> (nulls, freshness), <strong>model</strong> (score drift), and <strong>business</strong> (fraud loss).</p>
+<ul>
+<li>If the score PSI (Population Stability Index) passes 0.2 before labels arrive, treat it as a warning. Check the inputs, retrain, shadow test, and then promote.</li>
+</ul></li>
+<li><p><strong>Graceful Degradation:</strong> Give each dependency a timeout, and step down one level at a time:</p>
+<ol type="1">
+<li><strong>Full:</strong> rules + ML + graph checks.</li>
+<li><strong>Degraded:</strong> rules + ML, if the graph store fails.</li>
+<li><strong>Fallback:</strong> rules only, if features or the model fail.</li>
+<li><strong>Last resort:</strong> step-up (OTP) for every payment.</li>
+</ol>
+<ul>
+<li>The principle is to <strong>fail toward friction, not loss</strong>. An extra OTP annoys customers, but unchecked approval loses money.</li>
+</ul></li>
+</ol>
+
+        </div>
+      </article>
+
+      <article class="q-card" id="q41">
+        <div class="q-head">
+          <h3>Question 41 (Week 13 — Mixed Exam Calculations) [10 Marks]</h3>
+          <button type="button" class="toggle-ans" aria-expanded="true">Hide answer</button>
+        </div>
+        <div class="q-prompt"><p><strong>A speech-to-text company is planning its production system. Use the data below to calculate (a) replicas, (b) batching throughput, (c) latency percentiles, (d) spot saving, and (e) compressed model size. State what each result means.</strong></p>
+<ul>
+<li><strong>(a)</strong> Peak load is 1,500 requests per second. One replica serves 160. Headroom is 30%.</li>
+<li><strong>(b)</strong> A batch of up to 24 requests takes 40 ms. Night traffic is 90 requests per second.</li>
+<li><strong>(c)</strong> Latencies in ms: 62, 58, 60, 61, 240, 59, 63, 60, 57, 400.</li>
+<li><strong>(d)</strong> 20 instances run 10 hours a day. On-demand costs $2.00 per hour, and spot costs $0.70.</li>
+<li><strong>(e)</strong> The model has 45 million FP32 parameters. The team prunes 30% and stores the rest in INT8.</li>
+</ul>
+</div>
+        <div class="q-answer">
+          <div class="ans-label">Answer</div>
+          <p><strong>Core Idea:</strong> Write the formula, substitute with units, round capacity <strong>up</strong>, and explain the result.</p>
+<ol type="1">
+<li><p><strong>Replicas</strong> = <code>ceil(load x (1 + headroom) / capacity)</code></p>
+<ul>
+<li>1,500 x 1.30 = 1,950, and 1,950 / 160 = 12.19, so <strong>13 replicas</strong>.</li>
+<li>Without headroom, 1,500 / 160 = 9.4, so 10. The extra 3 absorb spikes and failures.</li>
+</ul></li>
+<li><p><strong>Batching</strong> = <code>batches per second x batch size</code></p>
+<ul>
+<li>1,000 / 40 = 25 batches per second. Then 25 x 24 = <strong>600 requests per second</strong>.</li>
+<li>At night, filling a batch takes 24 / 90 = <strong>267 ms</strong>, far longer than the 40 ms of compute. Set a <strong>maximum wait</strong>, such as 10 ms.</li>
+</ul></li>
+<li><p><strong>Percentiles:</strong> Sort first, then find <code>position = 1 + (p / 100) x (n - 1)</code>.</p>
+<ul>
+<li>Sorted: 57, 58, 59, 60, 60, 61, 62, 63, 240, 400.</li>
+<li><strong>p50:</strong> position 5.5 = (60 + 61) / 2 = <strong>60.5 ms</strong>.</li>
+<li><strong>p95:</strong> position 9.55 = 240 + 0.55 x 160 = <strong>328 ms</strong>.</li>
+<li><strong>p99:</strong> position 9.91 = 240 + 0.91 x 160 = <strong>385.6 ms</strong>.</li>
+<li>The average is 112 ms, but no request took that long. It hides the slow tail.</li>
+</ul></li>
+<li><p><strong>Spot Cost</strong> = <code>instances x hours x price</code></p>
+<ul>
+<li>On-demand: 20 x 10 x $2.00 = <strong>$400 per day</strong>. Spot: 20 x 10 x $0.70 = <strong>$140 per day</strong>.</li>
+<li>Saving = 260 / 400 = <strong>65%</strong>. Use spot only for work that can restart, such as old recordings. Keep live captions on-demand.</li>
+</ul></li>
+<li><p><strong>Model Size</strong> = <code>parameters x bytes per parameter</code></p>
+<ul>
+<li>FP32: 45 million x 4 bytes = <strong>180 MB</strong>.</li>
+<li>Pruned INT8: 45 million x 0.70 x 1 byte = <strong>31.5 MB</strong>.</li>
+<li>Ratio = 180 / 31.5 = <strong>about 5.7x</strong>. Check accuracy on a hold-out set, because both steps can reduce it.</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> "Prune 30%" means multiply by <strong>0.70</strong>. State "linear interpolation" for percentiles, because other methods give other values.</p>
+
+        </div>
+      </article>
+    </section>
+    </main>
+  </div>
+  <script src="assets/mermaid/mermaid.min.js"></script>
+  <script>
+    if (window.mermaid) {
+      window.mermaid.initialize({ startOnLoad: true, securityLevel: "strict", theme: "neutral" });
+    }
+    let allHidden = false;
+    const toggleAllBtn = document.getElementById("toggleAllBtn");
+    document.querySelectorAll(".toggle-ans").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ans = btn.closest(".q-card").querySelector(".q-answer");
+        const hide = !ans.classList.contains("collapsed");
+        ans.classList.toggle("collapsed", hide);
+        btn.textContent = hide ? "Show answer" : "Hide answer";
+        btn.setAttribute("aria-expanded", String(!hide));
+      });
+    });
+    toggleAllBtn.addEventListener("click", () => {
+      allHidden = !allHidden;
+      document.querySelectorAll(".q-card").forEach((card) => {
+        card.querySelector(".q-answer").classList.toggle("collapsed", allHidden);
+        const btn = card.querySelector(".toggle-ans");
+        btn.textContent = allHidden ? "Show answer" : "Hide answer";
+        btn.setAttribute("aria-expanded", String(!allHidden));
+      });
+      toggleAllBtn.textContent = allHidden ? "Show All Answers" : "Practice Mode (Hide Answers)";
+    });
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll(".q-card").forEach((card) => {
+        card.classList.toggle("hidden-search", Boolean(q) && !card.textContent.toLowerCase().includes(q));
+      });
+    });
+  </script>
+</body>
+</html>
