@@ -38,6 +38,9 @@
     .tags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--wb-sizing-size_080); }
     .tags li { font-size: 1.3rem; padding: 2px var(--wb-sizing-size_080); background: var(--neutral-soft); border-radius: var(--wb-border-radius-radius_040); }
     .open { font-weight: 700; color: var(--accent); }
+    .links { display: flex; flex-wrap: wrap; gap: var(--wb-sizing-size_080) var(--wb-sizing-size_240); }
+    a.open { text-decoration: none; }
+    a.open:hover, a.open:focus-visible { text-decoration: underline; }
     .soon { background: transparent; border-style: dashed; }
     .soon .eyebrow { color: var(--ink-muted); }
     .soon h2 { color: var(--ink-muted); }
@@ -53,13 +56,13 @@
       <p>M.Tech Data Science and Engineering, BITS Pilani. Term 1, 2026.</p>
     </header>
     <ul class="courses">
-      <li><a class="course" href="finance/">
+      <li><div class="course">
         <span class="eyebrow">13 weeks · 594 concepts</span>
         <h2>Fundamentals of Finance</h2>
         <p>Rates, markets, portfolio risk and return, bonds, and derivatives. Each week has what-if chains that show how one change moves other values.</p>
-        <ul class="tags"><li>Detailed and Quick modes</li><li>What-if chains</li><li>Interactive charts</li></ul>
-        <span class="open">Open the notes <span aria-hidden="true">→</span></span>
-      </a></li>
+        <ul class="tags"><li>Detailed and Quick modes</li><li>What-if chains</li><li>41 solved questions</li></ul>
+        <span class="links"><a class="open" href="finance/">Open the notes <span aria-hidden="true">→</span></a><a class="open" href="finance/questions.html">Open the questions <span aria-hidden="true">→</span></a></span>
+      </div></li>
       <li><a class="course" href="nlp/">
         <span class="eyebrow">13 weeks · 391 concepts</span>
         <h2>Natural Language Processing</h2>
