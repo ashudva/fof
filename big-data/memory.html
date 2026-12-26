@@ -40,7 +40,18 @@
   th { color: var(--muted); font-size: 0.85rem; }
   details { margin-top: 0.5rem; border: 1px solid var(--line); border-radius: 8px; }
   summary { padding: 0.6rem 0.9rem; font-weight: 700; cursor: pointer; }
-  details p { margin: 0; padding: 0 0.9rem 0.8rem; }
+  .recall p { margin: 0; padding: 0 0.9rem 0.8rem; }
+  h3 { margin: 1.3rem 0 0; font-size: 1rem; }
+  .full > summary { color: #0b57d0; }
+  .full[open] > summary { border-bottom: 1px solid var(--line); }
+  .marks { color: var(--muted); font-size: 0.85rem; font-weight: 400; white-space: nowrap; }
+  .body { padding: 0.4rem 0.9rem 0.8rem; }
+  .prompt { color: var(--muted); }
+  .prompt strong { font-weight: 400; }
+  ol { padding-left: 1.4rem; }
+  pre { overflow-x: auto; padding: 0.8rem; border-radius: 6px; background: #1e222a; color: #f0f2f5; font-size: 0.88rem; line-height: 1.45; }
+  pre code { padding: 0; background: none; color: inherit; overflow-wrap: normal; }
+  .mermaid-wrap { overflow-x: auto; text-align: center; }
   .testing .facts, .testing .note { display: none; }
   .testing .topic.peek .facts, .testing .topic.peek .note { display: block; }
   .testing .idea { cursor: pointer; }
@@ -97,6 +108,159 @@
 </div>
     <p class="note trap"><b>Trap:</b> Vertical cost is exponential and horizontal cost is linear. One live class says the opposite.</p>
     <div class="recall"><details><summary>Click records grow from 5 fields to 50. Which schema approach?</summary><p><strong>Schema-on-read</strong>, because schema-on-write would reject the new records.</p></details></div>
+    <h3>Details</h3><details class="full"><summary>Q1. The Three Vs and Schema-on-Read <span class="marks">6 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>Define the three Vs and the architectural shift that each one forces. Then compare schema-on-write with schema-on-read, and choose one for an e-commerce click stream whose records grow from 5 fields to 50.</strong></p>
+</div><p><strong>Core Idea:</strong> Each V breaks a different part of the single-machine design, and variety breaks the habit of fixing the schema before the data arrives.</p>
+<ol type="1">
+<li><strong>The three Vs and their impact:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>V</th>
+<th>What breaks</th>
+<th>Architectural shift</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Volume</strong> (amount of data)</td>
+<td>One disk is too small</td>
+<td>Centralised → <strong>distributed storage</strong> (HDFS)</td>
+<td>Walmart stores every click and purchase</td>
+</tr>
+<tr>
+<td><strong>Velocity</strong> (speed of arrival)</td>
+<td>One processor is too slow</td>
+<td>Sequential → <strong>parallel processing</strong> (MapReduce, Spark)</td>
+<td>A bank has about 20 ms to judge a card swipe</td>
+</tr>
+<tr>
+<td><strong>Variety</strong> (mix of types)</td>
+<td>One fixed table does not fit</td>
+<td>Fixed schema → <strong>flexible models</strong> (NoSQL, schema-on-read)</td>
+<td>A hospital mixes bills, X-rays, and notes</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="2" type="1">
+<li><p><strong>Variety has three levels:</strong> <strong>structured</strong> (relational rows), <strong>semi-structured</strong> (JSON, XML, logs), and <strong>unstructured</strong> (text, images, video). More than 80% of corporate data is in the last two groups.</p></li>
+<li><p><strong>When is the schema applied?</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Factor</th>
+<th>Schema-on-write (relational database)</th>
+<th>Schema-on-read (data lake)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Process</strong></td>
+<td>Parse, validate, then store</td>
+<td>Store raw bytes in HDFS or S3. Spark or Hive applies a schema at query time</td>
+</tr>
+<tr>
+<td><strong>Ingestion</strong></td>
+<td>Slower: validation is a gate</td>
+<td><strong>Faster:</strong> no gate</td>
+</tr>
+<tr>
+<td><strong>Query speed</strong></td>
+<td><strong>Faster:</strong> data is already organised</td>
+<td>Slower: parses on every query</td>
+</tr>
+<tr>
+<td><strong>New fields</strong></td>
+<td>Rejects the record until the table changes</td>
+<td>Accepts any format</td>
+</tr>
+<tr>
+<td><strong>Data quality</strong></td>
+<td>Bad data is stopped early</td>
+<td>Bad data must be cleaned later</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="4" type="1">
+<li><strong>Choice for the click stream: schema-on-read.</strong>
+<ul>
+<li>The growth from 5 to 50 fields is <strong>schema drift</strong>. Schema-on-write would reject these records and stop ingestion.</li>
+<li>A data lake keeps every record, so the pipeline continues to run.</li>
+<li>The price is slower queries and later cleanup. Stable data, such as financial transactions, still suits schema-on-write.</li>
+</ul></li>
+</ol>
+</div></details><details class="full"><summary>Q2. Hardware Walls and Scaling Strategy <span class="marks">8 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>Explain why one powerful server cannot handle big data, and compare vertical with horizontal scaling. Then find the time to scan 10 TB at 100 MB/s on 1 drive and on 100 parallel drives (1 TB = 1,000,000 MB).</strong></p>
+</div><p><strong>Core Idea:</strong> The disk usually limits big data work, so we read from many disks in parallel and pay with network traffic.</p>
+<ol type="1">
+<li><p><strong>The walls of one machine:</strong></p>
+<ul>
+<li><strong>CPU wall:</strong> heat stopped the rise of clock speeds around 2005.</li>
+<li><strong>RAM wall:</strong> price rises exponentially with size, and the path to the CPU is narrow.</li>
+<li><strong>I/O (storage) wall:</strong> the CPU works in nanoseconds, but a hard disk answers in milliseconds. The CPU sits idle and waits.</li>
+</ul></li>
+<li><p><strong>Scan time for 10 TB = 10,000,000 MB:</strong></p>
+<ul>
+<li><strong>1 drive:</strong> 10,000,000 ÷ 100 = 100,000 s = <strong>about 27.8 hours</strong></li>
+<li><strong>100 drives:</strong> 10,000,000 ÷ (100 × 100) = 1,000 s = <strong>about 16.7 minutes</strong></li>
+</ul></li>
+<li><p><strong>Two ways to scale:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Vertical (scale-up)</th>
+<th>Horizontal (scale-out)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Method</strong></td>
+<td>Bigger machine</td>
+<td>More commodity machines</td>
+</tr>
+<tr>
+<td><strong>Cost curve</strong></td>
+<td><strong>Exponential:</strong> 4x the power of a $5,000 server costs $150,000</td>
+<td><strong>Linear:</strong> 4 × $5,000 = $20,000</td>
+</tr>
+<tr>
+<td><strong>Limit</strong></td>
+<td>Motherboard slots run out</td>
+<td>Almost none; elastic</td>
+</tr>
+<tr>
+<td><strong>Failure</strong></td>
+<td>Single point of failure</td>
+<td>Other nodes take over</td>
+</tr>
+<tr>
+<td><strong>Software</strong></td>
+<td>No code change</td>
+<td>Distributed code; harder to manage</td>
+</tr>
+<tr>
+<td><strong>Choose for</strong></td>
+<td>Legacy code, small data, short deadline</td>
+<td>Petabytes, fast growth, 99.99% availability</td>
+</tr>
+</tbody>
+</table></div>
+<p>A global bank that needs 99.99% availability scales <strong>out</strong>. A lab with a one-time 512 GB job due tomorrow scales <strong>up</strong>, because rewriting the code would take months.</p>
+<ol start="4" type="1">
+<li><strong>The network tax:</strong> scale-out replaces a fast internal bus with a slow network.
+<ul>
+<li>Filtering bad records is cheap, because each node checks its own data.</li>
+<li>Revenue by city is costly, because records of one city must meet on one node. This movement is a <strong>shuffle</strong>.</li>
+<li>To reduce it, move code to the data (<strong>data locality</strong>) and send subtotals only (<strong>local aggregation</strong>).</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> Vertical cost is exponential and horizontal cost is linear. The live class once says the opposite.</p>
+</div></details>
   </article>
 
   <article class="topic" id="topic-2">
@@ -140,6 +304,111 @@
 </div>
     <p class="note trap"><b>Trap:</b> "Pick 2 of 3" is only a shortcut. CA is possible only in a system that is not distributed.</p>
     <div class="recall"><details><summary>CP or AP for an ATM during a partition?</summary><p><strong>CP.</strong> Two ATMs could pay out the same money twice.</p></details><details><summary>A 4-node cluster splits 2 and 2. Which side continues?</summary><p><strong>Neither.</strong> The quorum is 3. A witness node solves this.</p></details></div>
+    <h3>Details</h3><details class="full"><summary>Q3. Design for Failure, Fallacies, and Split Brain <span class="marks">7 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>Explain how a cluster of ordinary servers stays reliable when nodes fail. State the eight fallacies of distributed computing. Show how a majority quorum protects a 5-node banking cluster that splits into groups of 3 and 2.</strong></p>
+</div><p><strong>Core Idea:</strong> Failure is normal in a cluster, so software must recover from dead nodes and must never trust the network between them.</p>
+<ol type="1">
+<li><p><strong>Design for failure:</strong></p>
+<ul>
+<li><strong>Commodity hardware</strong> means standard, off-the-shelf servers, not low-quality ones. They give good performance per dollar and are quick to replace.</li>
+<li>The <strong>master</strong> schedules tasks and tracks where data is. <strong>Workers</strong> store data and run tasks.</li>
+<li>Each block has about <strong>3 copies</strong> on different nodes. If a worker fails, the master runs its task on a node with another copy.</li>
+<li>Three copies cost 3 × $1,000 on a cluster, but 3 × $1,000,000 on supercomputers. The price is 3 TB of disk for 1 TB of data.</li>
+</ul></li>
+<li><p><strong>The eight fallacies</strong> are false assumptions about the network:</p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th>False assumption</th>
+<th>Reality</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Performance</strong></td>
+<td>Reliable; zero latency; infinite bandwidth; zero transport cost</td>
+<td>Packets drop, distance takes time, and transfers clog links and cost money</td>
+</tr>
+<tr>
+<td><strong>Environment</strong></td>
+<td>Secure; fixed topology; one administrator; homogeneous</td>
+<td>Attacks occur, routes change, and many teams run many kinds of machines</td>
+</tr>
+</tbody>
+</table></div>
+<p>Architects therefore set timeouts, limit retries, and move little data.</p>
+<ol start="3" type="1">
+<li><p><strong>Split brain:</strong> the first fallacy can corrupt data.</p>
+<ul>
+<li>A link breaks, and each group assumes that the other one died.</li>
+<li>The isolated group elects a second leader. Both leaders accept writes to the same account, and the copies diverge.</li>
+</ul></li>
+<li><p><strong>Quorum</strong> allows only a strict majority to act: <code>quorum = floor(N / 2) + 1</code></p>
+<ul>
+<li>For N = 5: floor(5 / 2) + 1 = <strong>3 votes</strong>.</li>
+<li>The group of 3 continues. The group of 2 refuses writes.</li>
+<li>A 4-node cluster also needs 3 votes, so a 2–2 split stops both sides. A <strong>witness node</strong> adds a deciding vote. <strong>STONITH</strong> powers off the suspected false leader.</li>
+</ul></li>
+</ol>
+</div></details><details class="full"><summary>Q4. CAP, PACELC, and Choosing CP or AP <span class="marks">7 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>Explain the CAP theorem and why a distributed system cannot guarantee all three properties. Extend it with PACELC, then choose CP or AP for a bank ATM, a like counter, a video call, and Amazon on Black Friday.</strong></p>
+</div><p><strong>Core Idea:</strong> When the network splits, a node must refuse to answer or risk an old answer, and the business decides which hurts less.</p>
+<ol type="1">
+<li><p><strong>The three guarantees:</strong></p>
+<ul>
+<li><strong>Consistency (C):</strong> every read returns the latest write, or an error.</li>
+<li><strong>Availability (A):</strong> every request gets a non-error answer, which may be old.</li>
+<li><strong>Partition tolerance (P):</strong> the system still operates when messages between nodes are lost or delayed.</li>
+</ul></li>
+<li><p><strong>Why all three are impossible:</strong> Nodes A and B lose contact, and A accepts a write. A client then reads from B, which has two options:</p>
+<ul>
+<li>Refuse or wait: correct but not available (<strong>CP</strong>).</li>
+<li>Return its old local value: available but not consistent (<strong>AP</strong>).</li>
+</ul>
+<p>Networks do fail, so P is a requirement. The real choice is C or A.</p></li>
+<li><p><strong>PACELC</strong> adds the normal case: if <strong>P</strong>artition, choose <strong>A</strong> or <strong>C</strong>; <strong>E</strong>lse, choose <strong>L</strong>atency or <strong>C</strong>onsistency. Replicas need time to agree, even on a healthy network.</p>
+<ul>
+<li><strong>PA/EL:</strong> available and fast, such as social feeds.</li>
+<li><strong>PC/EC:</strong> always consistent but slower, such as financial databases.</li>
+</ul></li>
+<li><p><strong>Choices during a partition:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Choice</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ATM</strong></td>
+<td><strong>CP</strong></td>
+<td>Two ATMs could each pay out the same 1,000. A bank prefers offline to wrong.</td>
+</tr>
+<tr>
+<td><strong>Like counter</strong></td>
+<td><strong>AP</strong></td>
+<td>950 instead of 1,000 likes harms nobody.</td>
+</tr>
+<tr>
+<td><strong>Video call</strong></td>
+<td><strong>AP</strong></td>
+<td>A few lost words are better than a frozen call.</td>
+</tr>
+<tr>
+<td><strong>Black Friday</strong></td>
+<td><strong>AP</strong></td>
+<td>Few items oversell. If two sides each sell the last 5 units, 5 orders are refunded. A closed store loses far more.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Inventory can also be <strong>CP</strong> when stock must be exact, such as seat bookings. State the business goal before you choose.</p>
+<p><strong>Exam Watch-Out:</strong> "Pick 2 of 3" is only a shortcut. The choice between C and A applies <strong>during a partition</strong>. CA is possible only in a system that is not distributed.</p>
+</div></details>
   </article>
 
   <article class="topic" id="topic-3">
@@ -158,6 +427,85 @@
 </div>
     <p class="note trap"><b>Trap:</b> The rule is strictly greater than N. C in ACID means that database rules hold. C in CAP means the latest write.</p>
     <div class="recall"><details><summary>N = 5, W = 4, R = 2. Are reads up to date?</summary><p><strong>Yes</strong>, because 6 &gt; 5. It suits a read-heavy system.</p></details></div>
+    <h3>Details</h3><details class="full"><summary>Q5. ACID, BASE, and Tunable Consistency <span class="marks">8 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>Compare ACID with BASE, using a ride-booking app. Explain how replicas resolve conflicting writes. Use R + W &gt; N to decide whether (W=3, R=3), (W=4, R=2), and (W=3, R=2) give up-to-date reads on 5 nodes.</strong></p>
+</div><p><strong>Core Idea:</strong> Consistency is a dial, not a switch: stronger settings need more coordination, and weaker settings need a plan for conflicts.</p>
+<ol type="1">
+<li><strong>ACID vs BASE:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>ACID</th>
+<th>BASE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Meaning</strong></td>
+<td><strong>Atomicity</strong> (all or nothing), <strong>Consistency</strong> (rules hold), <strong>Isolation</strong> (no interference), <strong>Durability</strong> (survives a crash)</td>
+<td><strong>Basically Available</strong>, <strong>Soft state</strong> (copies change in the background), <strong>Eventual consistency</strong> (copies finally agree)</td>
+</tr>
+<tr>
+<td><strong>Cost</strong></td>
+<td>Locks and coordination limit scale-out</td>
+<td>The application must handle stale data</td>
+</tr>
+<tr>
+<td><strong>Ride app</strong></td>
+<td><strong>Charge the rider</strong> once, fully or not at all</td>
+<td><strong>Match drivers</strong>: a location a few seconds old is fine</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="2" type="1">
+<li><p><strong>Between the extremes:</strong> strong → <strong>bounded staleness</strong> (at most, say, 5 seconds old) → <strong>session</strong> (you see your own changes at once) → eventual.</p></li>
+<li><p><strong>Conflict resolution</strong> is needed when several nodes accept writes:</p>
+<ul>
+<li><strong>Last Write Wins</strong> keeps the latest timestamp. It is simple, but <strong>clock skew</strong> can discard the newer write.</li>
+<li><strong>Vector clocks</strong> keep one counter per node. [2,3] follows [2,1], so it replaces it. [2,1] and [1,3] are <strong>concurrent</strong>, so the system flags a conflict.</li>
+<li><strong>Semantic resolution</strong> gives all versions to the application, which merges them by business rules.</li>
+</ul></li>
+<li><p><strong>Quorum tuning:</strong> a write waits for W replies, and a read asks R nodes. If <code>R + W &gt; N</code>, the two sets overlap, so a read reaches at least one node with the latest write.</p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>N</th>
+<th>W</th>
+<th>R</th>
+<th>R + W</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5</td>
+<td>3</td>
+<td>3</td>
+<td>6</td>
+<td>Up to date, balanced</td>
+</tr>
+<tr>
+<td>5</td>
+<td>4</td>
+<td>2</td>
+<td>6</td>
+<td>Up to date, fast reads</td>
+</tr>
+<tr>
+<td>5</td>
+<td>3</td>
+<td>2</td>
+<td>5</td>
+<td><strong>Stale reads possible</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>W=4, R=2 suits a read-heavy catalogue. If 2 nodes fail, reads continue but writes stop, because only 3 nodes remain.</p>
+<p><strong>Exam Watch-Out:</strong> The rule is strictly greater than. Also, C in ACID means database rules, but C in CAP means the latest write.</p>
+</div></details>
   </article>
 
   <article class="topic" id="topic-4">
@@ -216,6 +564,199 @@
 </div>
     <p class="note trap"><b>Trap:</b> Sorting happens after partitioning. HDFS splits a file by size, not by content.</p>
     <div class="recall"><details><summary>Why is a combiner useful?</summary><p>It sends less data through the shuffle, which is the slowest stage.</p></details></div>
+    <h3>Details</h3><details class="full"><summary>Q6. MapReduce Data Flow <span class="marks">8 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>A company must count the visits to each URL in 10 TB of web logs stored in HDFS. Trace the data through each stage of a MapReduce job, calculate the number of map tasks for 128 MB splits, and identify the bottleneck. Then compare MapReduce with a traditional relational database (RDBMS).</strong></p>
+</div><p><strong>Core Idea:</strong> Map works on local pieces in parallel, shuffle brings equal keys together, and reduce turns each group into one answer.</p>
+<div class="mermaid-wrap"><div class="mermaid">flowchart TD
+  A[&quot;Input splits&quot;] --&gt; B[&quot;Map: (URL, 1)&quot;]
+  B --&gt; C[&quot;Combine locally&quot;]
+  C --&gt; D[&quot;Partition by hash&quot;]
+  D --&gt; E[&quot;Shuffle and sort&quot;]
+  E --&gt; F[&quot;Reduce: sum&quot;]</div></div>
+<ol type="1">
+<li><p><strong>The developer writes only two functions.</strong> The framework splits the input, schedules tasks, moves data, and re-runs failures.</p>
+<ul>
+<li><code>map(key, value) -&gt; list(key', value')</code></li>
+<li><code>reduce(key', list(value')) -&gt; list(value'')</code></li>
+</ul></li>
+<li><p><strong>Stage by stage:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>What happens</th>
+<th>Data for one URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Split</strong></td>
+<td>HDFS data is cut into 128 MB pieces, with one map task each</td>
+<td>Raw log lines</td>
+</tr>
+<tr>
+<td><strong>Map</strong></td>
+<td>Runs where the split is stored (<strong>data locality</strong>) and extracts the URL</td>
+<td><code>(index, 1) (index, 1)</code></td>
+</tr>
+<tr>
+<td><strong>Combine</strong></td>
+<td>Optional mini-reducer that adds counts on the mapper node</td>
+<td><code>(index, 2)</code></td>
+</tr>
+<tr>
+<td><strong>Partition</strong></td>
+<td><code>hash(key) % reducers</code> picks the reducer, so equal keys always meet</td>
+<td>Goes to reducer 1</td>
+</tr>
+<tr>
+<td><strong>Shuffle and sort</strong></td>
+<td>Pairs cross the network, then each reducer sorts and groups them by key</td>
+<td><code>index -&gt; [2, 1, 2]</code></td>
+</tr>
+<tr>
+<td><strong>Reduce</strong></td>
+<td>Adds the list and writes the total to HDFS</td>
+<td><code>(index, 5)</code></td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3" type="1">
+<li><p><strong>Number of map tasks:</strong></p>
+<ul>
+<li>10 TB = 10 × 1,024 × 1,024 = 10,485,760 MB</li>
+<li>10,485,760 ÷ 128 = <strong>81,920 map tasks</strong></li>
+</ul></li>
+<li><p><strong>Why map scales but shuffle does not:</strong></p>
+<ul>
+<li>Mappers never talk to each other. If data and nodes both double, map time stays about the same.</li>
+<li>In the <strong>shuffle</strong>, thousands of mappers send data to many reducers at once. This stage pays the <strong>network tax</strong> and is usually the bottleneck.</li>
+<li>Tuning therefore means sending less data: filter early in map, and use a combiner.</li>
+</ul></li>
+<li><p><strong>RDBMS vs MapReduce:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Traditional RDBMS</th>
+<th>MapReduce</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Data size</strong></td>
+<td>Gigabytes</td>
+<td>Petabytes</td>
+</tr>
+<tr>
+<td><strong>Hardware</strong></td>
+<td>High-end server, scale-up</td>
+<td>Commodity servers, scale-out</td>
+</tr>
+<tr>
+<td><strong>Processing</strong></td>
+<td>Serial or multi-threaded</td>
+<td>Massively parallel</td>
+</tr>
+<tr>
+<td><strong>Failure</strong></td>
+<td>Rollback or manual recovery</td>
+<td>Automatic re-execution of tasks</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exam Watch-Out:</strong> Sorting happens after partitioning, not when the input is split. HDFS splits a file by size, not by meaning.</p>
+</div></details><details class="full"><summary>Q7. Fill in the Blanks: MapReduce and Top-K <span class="marks">10 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>(a) Fill in blanks <code>[A]</code> to <code>[E]</code>. (b) Count the records shuffled without and with the combiner for the splits below, and explain why a combiner must not average. (c) Explain why the top 10 URLs need a second job.</strong></p>
+<pre class="code-block"><code>from collections import defaultdict
+
+def mapper(split):
+    pairs = []
+    for line in split:         # &quot;10.0.0.1 09:00 GET index&quot;
+        url = line.split()[3]
+        pairs.append(([A]))
+    return pairs
+
+def combiner(pairs):
+    local = defaultdict(int)
+    for url, count in pairs:
+        local[url] += [B]
+    return list(local.items())
+
+def shuffle(outputs, R):
+    reducers = [defaultdict(list) for _ in range(R)]
+    for output in outputs:
+        for url, count in output:
+            target = [C]
+            reducers[target][url].append(count)
+    return reducers
+
+def reducer(url, counts):
+    return url, [D]
+
+def topk_mapper(totals, k):    # Job 2: one call per Job 1 file
+    best = sorted(totals, key=lambda t: t[1], reverse=True)[:k]
+    return [([E], record) for record in best]</code></pre>
+<ul>
+<li>Split 0: index, home, index, about</li>
+<li>Split 1: home, index, products, home</li>
+<li>Split 2: index, home, index, products</li>
+</ul>
+</div><p><strong>Core Idea:</strong> Each step makes the data smaller before it crosses the network: the combiner shrinks counts, and the Top-K mapper shrinks whole files.</p>
+<p><strong>(a) Blanks</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Blank</th>
+<th>Code</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>[A]</strong></td>
+<td><code>url, 1</code></td>
+<td>One visit for this key</td>
+</tr>
+<tr>
+<td><strong>[B]</strong></td>
+<td><code>count</code></td>
+<td>Adds local counts, including pairs already combined</td>
+</tr>
+<tr>
+<td><strong>[C]</strong></td>
+<td><code>hash(url) % R</code></td>
+<td>Equal keys reach the same reducer</td>
+</tr>
+<tr>
+<td><strong>[D]</strong></td>
+<td><code>sum(counts)</code></td>
+<td>Folds the list into one total</td>
+</tr>
+<tr>
+<td><strong>[E]</strong></td>
+<td><code>"all"</code></td>
+<td>One constant key sends every record to one reducer</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>(b) Effect of the combiner</strong></p>
+<ul>
+<li>Each split has one repeated URL, so it sends 3 records instead of 4. The total falls from <strong>12 to 9</strong>, a saving of 3 ÷ 12 = <strong>25%</strong>.</li>
+<li>The results do not change: index 5, home 4, products 2, about 1.</li>
+<li>A combiner is safe only if the operation is <strong>commutative and associative</strong>, such as sum, maximum, or minimum.</li>
+<li><strong>Average fails:</strong> mapper 1 has 10, 20, 30 (average 20), and mapper 2 has 100. The average of averages is 60, but the true average is 160 ÷ 4 = <strong>40</strong>.</li>
+</ul>
+<p><strong>(c) Why Top-K needs a second job</strong></p>
+<ul>
+<li>With 50 reducers, Job 1 writes 50 files. No reducer sees all totals, so no global ranking exists.</li>
+<li>In Job 2, each mapper keeps the local top 10 of one file. One reducer sorts 50 × 10 = <strong>500 records</strong> and keeps 10.</li>
+<li>This is correct because each URL has its full total in only one file.</li>
+<li>A <strong>driver script</strong> starts Job 2 after Job 1 succeeds. The cost is extra disk I/O, because data between jobs goes through HDFS.</li>
+</ul>
+</div></details>
   </article>
 
   <article class="topic" id="topic-5">
@@ -254,6 +795,61 @@
 </div>
     <p class="note trap"><b>Trap:</b> Speculative execution makes skew worse, because the copy gets the same heavy load.</p>
     <div class="recall"><details><summary>99% of the records have the key "200 OK". Which fix?</summary><p><strong>Salting</strong>, because the cause is the data.</p></details></div>
+    <h3>Details</h3><details class="full"><summary>Q8. Skew, Stragglers, Failure, and the Move to Spark <span class="marks">8 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>Job 1 counts HTTP codes, and 99% of its records are <code>200 OK</code>. Job 2 has 1,000 mappers: 999 finish in 2 minutes, but one with a failing disk needs 20. Diagnose and fix each job. Then explain how MapReduce survives a node failure, and why its method led to Spark.</strong></p>
+</div><p><strong>Core Idea:</strong> A job is only as fast as its slowest task, and MapReduce buys its safety with slow disk writes.</p>
+<ol type="1">
+<li><strong>Same symptom, different causes:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Job 1: data skew</th>
+<th>Job 2: straggler</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cause</strong></td>
+<td><strong>Data:</strong> the hash partitioner sends every <code>200</code> record to one reducer</td>
+<td><strong>Hardware:</strong> one node is alive but slow</td>
+</tr>
+<tr>
+<td><strong>Effect</strong></td>
+<td>One reducer works for hours while the others are idle</td>
+<td>999 mappers each wait 18 minutes = 17,982 node-minutes, or <strong>about 300 node-hours</strong></td>
+</tr>
+<tr>
+<td><strong>Fix</strong></td>
+<td><strong>Salting</strong> or a <strong>custom partitioner</strong></td>
+<td><strong>Speculative execution</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ol start="2" type="1">
+<li><p><strong>How the fixes work:</strong></p>
+<ul>
+<li><strong>Salting</strong> adds a random suffix (<code>200_0</code> to <code>200_4</code>), so the hash spreads the key over several reducers. A final step adds the partial totals.</li>
+<li>A <strong>custom partitioner</strong> uses business rules, such as a split of the huge <code>.com</code> domain over several reducers.</li>
+<li><strong>Speculative execution</strong> starts a copy of the slow task on a healthy node. The first copy to finish wins, and the other is killed.</li>
+<li><strong>Its cost:</strong> copies use CPU and RAM that other jobs need. It makes Job 1 worse: the copy gets the same huge load and adds network congestion.</li>
+</ul></li>
+<li><p><strong>Recovery from a dead node:</strong></p>
+<ul>
+<li>The worker's <strong>heartbeats</strong> stop, so the master gives its tasks to healthy nodes. HDFS has other input copies.</li>
+<li>Only the lost tasks run again. Results stay correct because map and reduce are <strong>deterministic</strong>: the same input gives the same output.</li>
+<li>Stage outputs are on disk, so a failure at stage 55 restarts from the output of stage 54.</li>
+</ul></li>
+<li><p><strong>Why Spark followed:</strong> these disk writes are also the weakness.</p>
+<ul>
+<li>With 3 copies, 1 TB of intermediate data becomes 3 TB of writes (the <strong>3x write penalty</strong>). Every stage waits for disk.</li>
+<li><strong>Spark</strong> keeps intermediate data in memory where possible, so multi-stage jobs run faster, but RAM costs more.</li>
+<li>MapReduce still suits huge, static batch jobs with no time pressure.</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> The 3x write penalty is the course model. Real Hadoop keeps map output on the mapper's local disk without replication, and only final output goes to HDFS.</p>
+</div></details>
   </article>
 
   <article class="topic" id="topic-6">
@@ -273,6 +869,58 @@
 </div>
     <p class="note trap"><b>Trap:</b> Map output does not go to HDFS.</p>
     <div class="recall"><details><summary>What happens if a DataNode fails during a write?</summary><p>The pipeline skips it and continues. The NameNode later re-creates the missing copy.</p></details></div>
+    <h3>Details</h3><details class="full"><summary>Q9. HDFS Blocks, Replication, and MapReduce Data Flow <span class="marks">7 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>A client writes a 1 GB file to HDFS with 128 MB blocks and the default replication factor. Calculate the blocks, block copies, and disk space, and trace how one block is written safely. Then explain where a MapReduce job on this file reads its input and stores its output.</strong></p>
+</div><p><strong>Core Idea:</strong> HDFS (Hadoop Distributed File System) cuts files into large replicated blocks, so nodes work in parallel and code runs where the data is.</p>
+<ol type="1">
+<li><p><strong>Block Calculation:</strong></p>
+<ul>
+<li>Blocks = 1,024 MB / 128 MB = <strong>8 blocks</strong>.</li>
+<li>Copies = 8 x 3 = <strong>24 block copies</strong>. Disk space = 1 GB x 3 = <strong>3 GB</strong>.</li>
+<li><strong>Why large blocks:</strong> Disk time becomes about 99% streaming and 1% seeking, which suits batch reads.</li>
+<li><strong>Rack awareness:</strong> Copy 1 is on the local node. Copies 2 and 3 are on two nodes of a different rack. The file survives the loss of a disk, a node, or a whole rack.</li>
+</ul></li>
+<li><p><strong>Write Pipeline:</strong></p>
+<ul>
+<li>The client asks the <strong>NameNode</strong>, which checks permissions and returns a list of three DataNodes. The NameNode holds metadata only and never touches file data.</li>
+<li>The client streams 64 KB packets to DataNode 1, which forwards them to DataNode 2, then DataNode 3. The client sends each packet only once, so its network does not choke.</li>
+<li>Acknowledgements return along the same chain (3 to 2 to 1 to client).</li>
+<li>If a DataNode crashes, the pipeline skips it and continues. The NameNode later re-creates the missing copy.</li>
+</ul></li>
+<li><p><strong>MapReduce on HDFS:</strong> Hadoop follows <strong>data locality</strong>: it sends small code to the node that holds the block, instead of moving large data.</p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Reads from</th>
+<th>Writes to</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Map</strong></td>
+<td>Local HDFS block</td>
+<td><strong>Local disk</strong></td>
+<td>Output is temporary, so 3 copies would be waste</td>
+</tr>
+<tr>
+<td><strong>Shuffle and sort</strong></td>
+<td>Mappers' local disks</td>
+<td>Reducer nodes, over the network</td>
+<td>Records with the same key must meet</td>
+</tr>
+<tr>
+<td><strong>Reduce</strong></td>
+<td>Shuffled data</td>
+<td><strong>HDFS</strong>, 3 copies</td>
+<td>The final result must be durable</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exam Watch-Out:</strong> Map output does <strong>not</strong> go to HDFS. Only the final reducer output does.</p>
+</div></details>
   </article>
 
   <article class="topic" id="topic-7">
@@ -311,6 +959,116 @@
 </div>
     <p class="note trap"><b>Trap:</b> The disk cost grows linearly with iterations, not exponentially.</p>
     <div class="recall"><details><summary>You must clean 3 years of logs once. Which tool?</summary><p><strong>Hadoop.</strong></p></details></div>
+    <h3>Details</h3><details class="full"><summary>Q10. Disk I/O Bottleneck, Spark in Memory, and Total Cost <span class="marks">7 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>A K-means job runs 10 iterations over 100 GB, writing 100 GB back each time. Calculate its disk I/O on Hadoop MapReduce and explain how Spark avoids most of it. Hadoop takes 10 hours at USD 20 per hour, and Spark takes 15 minutes at USD 80 per hour: compare the costs, and state when Hadoop is still the right choice.</strong></p>
+</div><p><strong>Core Idea:</strong> MapReduce pays for disk and startup on every pass of a loop, while Spark loads the data once and keeps it in RAM.</p>
+<ol type="1">
+<li><p><strong>The Multi-Pass Problem in Hadoop:</strong></p>
+<ul>
+<li>Each iteration is a separate job, so 10 reads + 10 writes = <strong>20 disk I/O cycles</strong>.</li>
+<li>Data read = 10 x 100 GB = <strong>1,000 GB</strong>. Data written with 3 copies = 10 x 100 GB x 3 = <strong>3,000 GB</strong>.</li>
+<li><strong>Materialisation cost</strong> is the time spent saving one stage to disk before the next can start.</li>
+<li><strong>Job startup</strong> adds to it: every job allocates containers and starts new Java Virtual Machines.</li>
+<li>Together they can take over <strong>90%</strong> of the run time of an iterative job.</li>
+</ul></li>
+<li><p><strong>How Spark Removes It:</strong></p>
+<ul>
+<li><strong>Caching:</strong> Iteration 1 reads HDFS and keeps the 100 GB in RAM. Iterations 2 to 10 need no disk reads or writes.</li>
+<li><strong>DAG (Directed Acyclic Graph) plan:</strong> Spark plans the whole pipeline first, instead of a rigid map, shuffle, reduce sequence for each job.</li>
+<li>Iterative jobs can run up to <strong>100 times faster</strong>.</li>
+</ul></li>
+<li><p><strong>Total Cost of Ownership (TCO):</strong></p>
+<ul>
+<li>Hadoop = 10 h x USD 20 = <strong>USD 200</strong>. Spark = 0.25 h x USD 80 = <strong>USD 20</strong>.</li>
+<li>TCO = <strong>hardware + compute time + human time</strong>. RAM costs more than disk, but a short run cuts the cloud bill, and data scientists do not wait overnight.</li>
+</ul></li>
+<li><p><strong>Decision Rule:</strong> Ask whether the job touches the same data repeatedly.</p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Workload</th>
+<th>Choice</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clean 3 years of logs once, or archive data</td>
+<td><strong>Hadoop</strong></td>
+<td>Single pass, so the disk cost is paid once on cheap disks</td>
+</tr>
+<tr>
+<td>Train a machine learning model</td>
+<td><strong>Spark</strong></td>
+<td>Many passes over the same data</td>
+</tr>
+<tr>
+<td>Interactive exploration</td>
+<td><strong>Spark</strong></td>
+<td>Answers in seconds save human time</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exam Watch-Out:</strong> Count reads <strong>and</strong> writes: N chained jobs need 2N cycles. The disk cost grows <strong>linearly</strong> with iterations, not exponentially.</p>
+</div></details><details class="full"><summary>Q11. Architecture Case: Fraud Detection and Recommendations <span class="marks">8 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>A bank must stop card fraud while the customer is at the terminal. An e-commerce company wants recommendations from 5 years of history and the current session. As the data architect, choose Hadoop or Spark, and batch or streaming, for each client. Justify the design.</strong></p>
+</div><p><strong>Core Idea:</strong> The required response time decides between batch and streaming, and repeated work over the same data decides between Hadoop and Spark.</p>
+<ol type="1">
+<li><p><strong>Fraud Detection: Spark Streaming.</strong> An hourly batch raises the alert after the money is gone. MapReduce also starts a new job and writes to disk each time, so it cannot reach <strong>sub-second</strong> scoring. Each swipe passes four layers:</p>
+<ul>
+<li><strong>Rules:</strong> a velocity check and an <strong>impossible travel</strong> check (a swipe in Mumbai, then New York soon after).</li>
+<li><strong>Feature lookup:</strong> fetch the cardholder's usual behaviour from Redis or DynamoDB.</li>
+<li><strong>Trained model:</strong> a random forest returns a fraud score from 0 to 1.</li>
+<li><strong>Anomaly detection:</strong> an isolation forest finds unknown patterns and sends them to a human reviewer.</li>
+</ul></li>
+<li><p><strong>Cluster Size: Dynamic.</strong> A global bank has several peaks a day because of time zones. Scale out at a peak (for example, more Kubernetes pods) and scale in after it, because the cloud also bills for idle servers.</p></li>
+<li><p><strong>Recommendations: Two Spark Loops.</strong> History may say "electronics" while today the customer wants a baby stroller, so one loop is not enough.</p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th>Loop 1: Batch</th>
+<th>Loop 2: Streaming</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Input</strong></td>
+<td>Years of purchases, reviews, and searches</td>
+<td>Clicks from the last 5 to 10 minutes</td>
+</tr>
+<tr>
+<td><strong>Tools</strong></td>
+<td>Scheduled Spark jobs</td>
+<td>Kafka, then Spark Structured Streaming or Flink</td>
+</tr>
+<tr>
+<td><strong>Method</strong></td>
+<td>Collaborative filtering with ALS (Alternating Least Squares)</td>
+<td>Lighter models that read current intent</td>
+</tr>
+<tr>
+<td><strong>Refresh</strong></td>
+<td>Weekly or monthly</td>
+<td>Continuous</td>
+</tr>
+<tr>
+<td><strong>Gives</strong></td>
+<td>Deep customer profile</td>
+<td>"Shoes in the cart, so suggest socks"</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Loop 1 saves its lists in DynamoDB or Cassandra. A low-latency <strong>serving layer</strong> then combines both loops.</li>
+<li><strong>Why not MapReduce for loop 1:</strong> Model training passes over the same data many times, so Spark's memory wins. Hadoop still fits the one-time cleaning of old logs and cheap storage of history.</li>
+</ul>
+<ol start="4" type="1">
+<li><strong>Trade-Off:</strong> Streaming gives speed but needs always-running resources and lighter models. Batch gives depth but is always a little out of date.</li>
+</ol>
+</div></details>
   </article>
 
   <article class="topic" id="topic-8">
@@ -331,6 +1089,211 @@
 </div>
     <p class="note analogy"><b>Analogy:</b> Lineage is like keeping the recipe instead of spare copies of the dish.</p><p class="note trap"><b>Trap:</b> Lineage recovers more slowly than replication. It saves memory and network. <code>collect()</code> on large data can crash the driver, so use <code>take(n)</code>.</p>
     <div class="recall"><details><summary>Why does Spark not keep 3 copies in RAM?</summary><p>RAM is expensive, and sending the copies would flood the network.</p></details></div>
+    <h3>Details</h3><details class="full"><summary>Q12. RDD Properties, Immutability, and Lineage <span class="marks">7 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>Define an RDD and describe its five core properties. Explain why RDDs are immutable, and trace how Spark rebuilds a lost partition without keeping three copies of the data.</strong></p>
+</div><p><strong>Core Idea:</strong> An RDD (Resilient Distributed Dataset) is one logical collection spread over many machines, and it keeps a recipe to rebuild any lost piece.</p>
+<ol type="1">
+<li><strong>Five Core Properties:</strong> You handle one object, while Spark handles many machines through these properties.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Partitions</strong></td>
+<td>The pieces that Spark processes in parallel</td>
+</tr>
+<tr>
+<td><strong>Compute function</strong></td>
+<td>How to build a partition from its parent (such as <code>map</code> or <code>filter</code>)</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>Pointers to parent RDDs, which form the <strong>lineage graph</strong></td>
+</tr>
+<tr>
+<td><strong>Partitioner</strong> (optional)</td>
+<td>For key-value RDDs. A hash partitioner puts equal keys in the same partition</td>
+</tr>
+<tr>
+<td><strong>Preferred locations</strong> (optional)</td>
+<td>Machines that hold the data, for data locality</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="2" type="1">
+<li><p><strong>Why RDDs Are Immutable:</strong> A transformation never edits an RDD. It creates a new one.</p>
+<ul>
+<li><strong>Update cost (main reason):</strong> In-place changes across many machines would need heavy network traffic.</li>
+<li><strong>Safe sharing:</strong> Many machines can read the same data without locks.</li>
+<li><strong>Safe recovery:</strong> Parents never change, so a replay gives the same result.</li>
+</ul></li>
+<li><p><strong>Recovery Trace:</strong> A job runs HDFS file → RDD 1 (load) → RDD 2 (<code>filter</code>) → RDD 3 (<code>map</code>). The node with partition 4 of RDD 3 crashes.</p>
+<ul>
+<li>RAM is volatile, so partition 4 is gone. The driver still holds the lineage.</li>
+<li>The driver sends the steps to a healthy node, which recomputes <strong>only partition 4</strong>. Other partitions are untouched.</li>
+<li>Spark starts from the nearest parent still in memory. If there is none, it goes back to the source file on HDFS or S3.</li>
+</ul></li>
+<li><p><strong>Trade-Off with Hadoop:</strong> Hadoop keeps 3 copies on cheap disk, so recovery is only a read. Three copies in RAM would cost too much. Spark therefore spends a little <strong>CPU time</strong> after a failure to save expensive <strong>memory</strong> all the time.</p></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> The live class says Spark has "no chance of data replication". Lineage is the default, but you can ask Spark to keep a second copy of persisted data.</p>
+</div></details><details class="full"><summary>Q13. Creating RDDs, Partitions, and Data Locality <span class="marks">7 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>Give the output of each <code>print</code> line below, and state the partition count of <code>my_rdd</code> on a 4-core laptop if <code>numSlices</code> is left out. Compare <code>parallelize</code> with <code>textFile</code>, and explain how partitions control speed.</strong></p>
+<pre class="code-block"><code>my_rdd = sc.parallelize([10, 20, 30, 40, 50, 60, 70, 80, 90, 100], numSlices=4)
+print(my_rdd.getNumPartitions())        # line 1
+print(my_rdd.take(3))                   # line 2
+print(my_rdd.glom().collect())          # line 3
+
+log_rdd = sc.textFile(&quot;hdfs:///logs/web.log&quot;)    # 1 GB file, 128 MB blocks
+print(log_rdd.getNumPartitions())       # line 4</code></pre>
+</div><p><strong>Core Idea:</strong> A partition is the unit of parallel work: one core processes one partition at a time, close to where the data is stored.</p>
+<ol type="1">
+<li><strong>Code Trace:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Output</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td><code>4</code></td>
+<td><code>numSlices</code> sets the count</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td><code>[10, 20, 30]</code></td>
+<td><code>take</code> returns only the first elements</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td><code>[[10, 20], [30, 40], [50, 60], [70, 80, 90, 100]]</code></td>
+<td><code>glom</code> shows the elements inside each partition</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td><code>8</code></td>
+<td>One partition for each block: 1,024 / 128 = 8</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Without <code>numSlices</code>, local mode uses the number of CPU cores, so the laptop also gives <strong>4 partitions</strong>.</li>
+</ul>
+<ol start="2" type="1">
+<li><strong>Two Ways to Create an RDD:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th><code>sc.parallelize(list)</code></th>
+<th><code>sc.textFile(path)</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Source</strong></td>
+<td>A list in driver memory</td>
+<td>A file on HDFS, S3, or local disk</td>
+</tr>
+<tr>
+<td><strong>Limit</strong></td>
+<td>Driver RAM. A 500 GB list crashes it</td>
+<td>Petabytes, because each node reads its own part</td>
+</tr>
+<tr>
+<td><strong>Use</strong></td>
+<td>Tests and prototypes</td>
+<td>Production</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3" type="1">
+<li><p><strong>Data Locality:</strong> One partition matches one HDFS block. Spark sends the task to a server that holds the block. The code is a few KB and the data may be 10 GB, so "<strong>don't move your data, move code</strong>".</p></li>
+<li><p><strong>Partitions and Speed:</strong></p>
+<ul>
+<li>A 10-hour job on 1 core ideally takes 10 / 10 = <strong>1 hour</strong> with 10 partitions on 10 cores. With 100 partitions on 100 cores, it takes 0.1 h = <strong>6 minutes</strong>.</li>
+<li>Real scaling flattens. With fewer partitions than cores, some cores sit idle. Huge partitions do not fit in memory, and many tiny ones add overhead.</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> <code>collect()</code> brings every partition to the driver and can crash it. Use <code>take(n)</code> on large data. The 128 MB rule is a default that you can tune.</p>
+</div></details><details class="full"><summary>Q17. Lineage, Recovery Cost, and Reading the DAG <span class="marks">7 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>Explain why Spark protects RAM data with lineage and not with three copies, as HDFS does, and name the three RDD properties that make this safe. Then use the shortened <code>toDebugString()</code> output below to find the stages, and compare the recovery of one lost partition of <code>mapped</code> and of <code>grouped</code>.</strong></p>
+<pre class="code-block"><code>mapped  = sc.parallelize([&quot;apple&quot;, &quot;banana&quot;, &quot;cherry&quot;, &quot;date&quot;], 4).map(lambda x: (len(x), x))
+grouped = mapped.groupByKey()
+print(grouped.toDebugString().decode(&quot;utf-8&quot;))</code></pre>
+<pre class="code-block"><code>(4) PythonRDD[5]
+ |  MapPartitionsRDD[4]
+ |  ShuffledRDD[3]
+ +-(4) PairwiseRDD[2]
+    |  PythonRDD[1]
+    |  ParallelCollectionRDD[0]</code></pre>
+</div><p><strong>Core Idea:</strong> Spark keeps the recipe for the data, not spare copies, and reruns the recipe only for the partition that is lost.</p>
+<ol type="1">
+<li><strong>Lineage vs Replication:</strong> The <strong>lineage graph</strong> is a directed acyclic graph (DAG) of every transformation that built an RDD.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th>Replication (HDFS)</th>
+<th>Lineage (Spark)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Stores</strong></td>
+<td>3 GB for each 1 GB</td>
+<td>A few KB of metadata</td>
+</tr>
+<tr>
+<td><strong>Cost is paid</strong></td>
+<td>On every write</td>
+<td>Only after a failure</td>
+</tr>
+<tr>
+<td><strong>Recovery</strong></td>
+<td>Near-instant: use another copy</td>
+<td>Slower: recompute the partition</td>
+</tr>
+</tbody>
+</table></div>
+<p>Copies in RAM would leave little memory for computation, and sending them would flood the network.</p>
+<p>Three pillars make recovery possible:</p>
+<ul>
+<li><strong>Immutability:</strong> An RDD is read-only. Each transformation creates a new RDD.</li>
+<li><strong>Ancestry:</strong> Each RDD points to its parent, so Spark knows where to get lost data.</li>
+<li><strong>Determinism:</strong> The same code on the same input gives the same result.</li>
+</ul>
+<ol start="2" type="1">
+<li><p><strong>Reading the Output:</strong></p>
+<ul>
+<li>Read from the <strong>bottom</strong> (source) to the <strong>top</strong> (final RDD). Lines with the same indentation form one stage.</li>
+<li>The <code>+-</code> line marks a shuffle, so this job has <strong>two stages</strong>.</li>
+</ul></li>
+<li><p><strong>Recovery of One Partition:</strong></p>
+<ul>
+<li><strong><code>mapped</code> (narrow):</strong> Each child has one parent. One healthy executor reruns <code>map</code> on that parent partition, with no network traffic.</li>
+<li><strong><code>grouped</code> (wide):</strong> Key 6 holds <code>banana</code> and <code>cherry</code>, which came from two parents. Spark needs shuffled data from all four parents. If that data is gone, it must rebuild the parents first.</li>
+</ul></li>
+<li><p><strong>Recovery Cost:</strong> This is the sum of all step times since the source or the last checkpoint.</p>
+<ul>
+<li>Example: read 12 s + parse 5 s + join 40 s + remap 3 s + reduce 20 s = <strong>80 s</strong>.</li>
+<li>With a checkpoint after the join that takes 4 s to read: 4 + 3 + 20 = <strong>27 s</strong>.</li>
+<li>So save data after an expensive shuffle.</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> Lineage does not recover faster than replication. It wins on memory, network cost, and scale.</p>
+</div></details>
   </article>
 
   <article class="topic" id="topic-9">
@@ -375,6 +1338,178 @@
 </div>
     <p class="note trap"><b>Trap:</b> <code>reduceByKey</code> is a transformation, but <code>reduce</code> is an action. Catalyst does not optimize the functions inside RDD code.</p>
     <div class="recall"><details><summary>A job has 1 action and 2 shuffles. How many stages?</summary><p><strong>3.</strong></p></details></div>
+    <h3>Details</h3><details class="full"><summary>Q14. Lazy Evaluation, Actions, and Deferred Errors <span class="marks">7 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>A PySpark script defines 15 RDD transformations on 2 TB of files and reaches line 49 in 0.005 seconds. Line 50 calls <code>count()</code> and fails, although the bug is a divide-by-zero on line 5. Use lazy evaluation to explain this behaviour, compare transformations with actions, and describe how to find such bugs.</strong></p>
+</div><p><strong>Core Idea:</strong> Spark records the steps and waits for an action, so it can plan the whole job, but errors wait too.</p>
+<ol type="1">
+<li><strong>Transformations vs Actions:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th>Transformation</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>When it runs</strong></td>
+<td>Lazy: only recorded in the plan</td>
+<td>Immediately: starts a job</td>
+</tr>
+<tr>
+<td><strong>Returns</strong></td>
+<td>A new RDD or DataFrame</td>
+<td>A value to the driver, or a write to storage</td>
+</tr>
+<tr>
+<td><strong>Examples</strong></td>
+<td><code>map</code>, <code>filter</code>, <code>groupBy</code>, <code>reduceByKey</code>, <code>join</code></td>
+<td><code>count</code>, <code>collect</code>, <code>take</code>, <code>reduce</code>, <code>saveAsTextFile</code></td>
+</tr>
+</tbody>
+</table></div>
+<ol start="2" type="1">
+<li><p><strong>Why Waiting Helps:</strong> A kitchen reads the full order before it plans the cooking. In the same way, Spark can:</p>
+<ul>
+<li><strong>Optimise</strong> the whole chain, for example filter early.</li>
+<li><strong>Pipeline</strong> <code>map</code> and <code>filter</code> in one memory pass, with no disk write between them.</li>
+<li><strong>Recover</strong> a lost partition from the recorded lineage.</li>
+</ul></li>
+<li><p><strong>Why the Error Appears at Line 50:</strong> Lines 1 to 49 only build a plan, so 0.005 seconds is planning time. Spark has not opened a file or divided a number. <code>count()</code> starts the work, and then line 5 fails on a worker. Standard Python is <strong>eager</strong> and would stop at line 5.</p></li>
+<li><p><strong>How to Debug:</strong></p>
+<ul>
+<li>Read the stack trace <strong>from the bottom up</strong>. The <strong>"Caused by"</strong> line gives the real error. Then find the transformation that could cause it.</li>
+<li>During development, add <code>take(1)</code> after every few steps to force them to run. Remove these calls later, because each one starts a job.</li>
+<li>For DataFrames, call <code>printSchema()</code> to find a missing or misnamed column.</li>
+</ul></li>
+<li><p><strong>Cost of Repeated Actions:</strong> Each action reruns the chain. If the chain takes 40 s, <code>collect()</code> and then <code>count()</code> take about 40 + 40 = <strong>80 s</strong>, unless you cache the result.</p></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> <code>reduceByKey</code> is a transformation, but <code>reduce</code> is an action. A wrong path in <code>sc.textFile</code> fails only at the action, while <code>spark.read</code> normally fails at once.</p>
+</div></details><details class="full"><summary>Q15. Spark Architecture, Shuffles, Stages, and Tasks <span class="marks">8 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>The word count below runs on a 1 GB HDFS file with 128 MB blocks. Explain what the driver, cluster manager, and executors do. Compare narrow and wide dependencies, and calculate the jobs, stages, and tasks.</strong></p>
+<pre class="code-block"><code>lines  = sc.textFile(&quot;hdfs:///books.txt&quot;)
+words  = lines.flatMap(lambda line: line.split(&quot; &quot;))
+pairs  = words.map(lambda word: (word, 1))
+counts = pairs.reduceByKey(lambda a, b: a + b, 2)   # 2 reduce partitions
+counts.collect()</code></pre>
+</div><p><strong>Core Idea:</strong> An action creates a job, each shuffle cuts the job into stages, and each partition in a stage becomes one task.</p>
+<ol type="1">
+<li><p><strong>Who Does What:</strong></p>
+<ul>
+<li><strong>Driver:</strong> Turns code into a DAG (Directed Acyclic Graph), then stages and tasks. It sends each task to the node that holds the data.</li>
+<li><strong>Cluster manager (YARN, Mesos, Standalone):</strong> Allocates CPU and RAM.</li>
+<li><strong>Executors:</strong> Run tasks, cache data, and send <strong>heartbeats</strong>. If one dies, the driver reruns only its failed tasks elsewhere.</li>
+</ul></li>
+<li><p><strong>Narrow vs Wide Dependencies:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th>Narrow</th>
+<th>Wide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Parent partition feeds</strong></td>
+<td>At most one child partition</td>
+<td>Many child partitions</td>
+</tr>
+<tr>
+<td><strong>Data movement</strong></td>
+<td>None</td>
+<td><strong>Shuffle</strong> over the network</td>
+</tr>
+<tr>
+<td><strong>Stage</strong></td>
+<td>Same stage, pipelined</td>
+<td>Starts a new stage</td>
+</tr>
+<tr>
+<td><strong>Examples</strong></td>
+<td><code>map</code>, <code>filter</code>, <code>flatMap</code></td>
+<td><code>reduceByKey</code>, <code>groupByKey</code>, most joins</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3" type="1">
+<li><p><strong>Inside the Shuffle:</strong></p>
+<ul>
+<li><strong>Shuffle write:</strong> Executors hash each key to choose its target partition, and write files to <strong>local disk</strong>. This is for <strong>fault tolerance</strong>: after a crash, Spark reuses these files and need not restart the job.</li>
+<li><strong>Shuffle read:</strong> After all writes finish, new tasks pull their share from every executor.</li>
+<li>The cost is <strong>disk I/O, network I/O, and CPU serialisation</strong>. Filter rows and drop columns before the shuffle to shrink it.</li>
+</ul></li>
+<li><p><strong>Count for This Job:</strong></p>
+<ul>
+<li>Jobs = <strong>1</strong> (one action, <code>collect</code>).</li>
+<li>Stages = 1 shuffle + 1 = <strong>2</strong>. Stage 0 holds <code>textFile</code>, <code>flatMap</code>, and <code>map</code>. Stage 1 holds <code>reduceByKey</code>.</li>
+<li>Tasks = 1,024 / 128 = 8 in stage 0, plus 2 in stage 1 = <strong>10 tasks</strong>.</li>
+<li>An extra <code>filter</code> adds no stage, because it is narrow. An extra <code>count()</code> adds a second job.</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> An executor is replaceable, but the driver holds the lineage. By default it is a <strong>single point of failure</strong> with no standby.</p>
+</div></details><details class="full"><summary>Q16. Catalyst Plans and Reading the Spark UI <span class="marks">8 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong><code>users</code> has 1 million rows (10% from the USA) and <code>trans</code> has 10 million rows (20% above 100). Show how Catalyst improves the query below through its four plans, and calculate the rows saved. Another job groups sales by country, and its median task takes 2 seconds but its longest takes 45 minutes: diagnose and fix it with the Spark UI.</strong></p>
+<pre class="code-block"><code>joined = users.join(trans, &quot;user_id&quot;)
+result = joined.filter((col(&quot;country&quot;) == &quot;USA&quot;) &amp; (col(&quot;amount&quot;) &gt; 100))
+result.explain(True)</code></pre>
+</div><p><strong>Core Idea:</strong> Catalyst fixes a badly ordered query automatically, but it cannot always fix badly distributed data, so you must read the Spark UI.</p>
+<ol type="1">
+<li><p><strong>Four Plans (printed by <code>explain(True)</code>):</strong></p>
+<ul>
+<li><strong>Logical (parsed):</strong> Your steps in your order: join, then filter.</li>
+<li><strong>Analyzed logical:</strong> The same steps, with columns and types checked.</li>
+<li><strong>Optimized logical:</strong> Each filter moves below the join, onto its own table.</li>
+<li><strong>Physical:</strong> The real operations: scan, filter, exchange (shuffle), sort-merge join.</li>
+</ul></li>
+<li><p><strong>Two Main Optimisations:</strong></p>
+<ul>
+<li><strong>Predicate pushdown</strong> filters rows early. <strong>Column pruning</strong> reads only the needed columns.</li>
+<li>Join input as written = 1,000,000 + 10,000,000 = <strong>11,000,000 rows</strong>.</li>
+<li>After pushdown = 100,000 + 2,000,000 = <strong>2,100,000 rows</strong>, about <strong>81% fewer</strong> to shuffle.</li>
+<li>The order of steps changes, but the result does not.</li>
+</ul></li>
+<li><p><strong>Diagnosis in the Spark UI (port 4040):</strong> Open the <strong>Stages</strong> tab and the longest stage.</p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>What you see</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Task duration</strong></td>
+<td>Median 2 s, maximum 2,700 s (1,350 times)</td>
+<td><strong>Data skew</strong>: one partition is huge, and all other nodes wait for this <strong>straggler</strong></td>
+</tr>
+<tr>
+<td><strong>Shuffle read size</strong></td>
+<td>One task reads far more</td>
+<td>Confirms a hot key, here <code>US</code></td>
+</tr>
+<tr>
+<td><strong>Spill (memory and disk)</strong></td>
+<td>Values in GB</td>
+<td>The partition does not fit in RAM, so Spark uses slow disk</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="4" type="1">
+<li><strong>Fixes:</strong>
+<ul>
+<li><strong>Remove null keys</strong> before the shuffle, because they all go to one partition.</li>
+<li><strong>Salt the hot key:</strong> <code>US</code> becomes <code>US_0</code> to <code>US_9</code>, so up to 10 tasks share the work. For a sum, add by salted key, then combine the 10 partial totals.</li>
+<li><strong>Raise <code>spark.sql.shuffle.partitions</code></strong> when many keys share large partitions.</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> More shuffle partitions do not split one hot key, but salting does. Catalyst optimises <strong>DataFrame and SQL</strong> code, not the functions inside RDD code.</p>
+</div></details>
   </article>
 
   <article class="topic" id="topic-10">
@@ -431,6 +1566,228 @@
 </div>
     <p class="note trap"><b>Trap:</b> <code>persist(DISK_ONLY)</code> is not a checkpoint. The copy is on the executor's own disk, and the lineage stays.</p>
     <div class="recall"><details><summary>A 24-hour job fails at hour 23, with a checkpoint at hour 18. What is the total time?</summary><p>5 hours are lost, so 24 + 5 = <strong>29 hours</strong>.</p></details></div>
+    <h3>Details</h3><details class="full"><summary>Q18. Shuffle Failure, Task Retry, and Silent Corruption <span class="marks">7 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>A 3-hour fraud detection job is at 99% when the cloud provider reclaims one spot node. Spark then reruns an early stage for an hour. The job finishes, but the random IDs that a <code>map</code> step created no longer match across tables. Explain the long delay and the wrong data, and give a fix for each.</strong></p>
+</div><p><strong>Core Idea:</strong> Spark recovers by running code again, so recovery is slow if shuffle files are lost, and wrong if the code gives a new result each time.</p>
+<ol type="1">
+<li><strong>Simple Case, Task Retry:</strong> Spark reruns a failed task, not the whole job. Test this on <code>local[4,3]</code> (plain local mode allows 1 attempt):</li>
+</ol>
+<pre class="code-block"><code>if ctx.partitionId() == 2 and ctx.attemptNumber() == 0:
+    raise RuntimeError(&quot;Simulated node failure&quot;)</code></pre>
+<p>Attempt 1 succeeds. On a cluster, a task gets 4 attempts by default before the job fails.</p>
+<ol start="2" type="1">
+<li><strong>Why It Took an Hour:</strong> Map tasks write <strong>shuffle files</strong> to the local disk of their own node. Reduce tasks fetch them over the network.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Failure</th>
+<th>What is lost</th>
+<th>Recovery</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Reduce side</strong></td>
+<td>Only the running task</td>
+<td>Cheap: start it elsewhere and fetch the files again</td>
+</tr>
+<tr>
+<td><strong>Map side</strong></td>
+<td>Shuffle files on the node</td>
+<td>Expensive: <code>FetchFailedException</code>, then rerun the lost map tasks</td>
+</tr>
+</tbody>
+</table></div>
+<p>The reclaimed node also held shuffle files from earlier stages. If the input of those map tasks is gone too, Spark goes back another stage. This is the <strong>cascade effect</strong>.</p>
+<ol start="3" type="1">
+<li><p><strong>Why the Data Is Wrong:</strong> Lineage needs <strong>pure functions</strong>: the same input always gives the same output, with no side effects.</p>
+<ul>
+<li>The rerun gave the lost rows <strong>new</strong> random IDs, while surviving partitions kept the old ones.</li>
+<li>Spark reports success, so this is <strong>silent data corruption</strong>.</li>
+</ul></li>
+<li><p><strong>Fixes:</strong></p>
+<ul>
+<li><strong>Delay:</strong> Checkpoint to HDFS or S3 after the major shuffles. Like insurance, it adds about 10 minutes to the 3 hours, but it avoids 1 to 2 hours of recomputation.</li>
+<li><strong>Wrong data:</strong> Build the ID from a hash of fixed fields. If it must be random, checkpoint right after that step, so Spark reads the saved IDs.</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> <code>persist()</code> does not make random IDs safe, although the video offers it. It keeps the lineage, so a lost executor runs the random step again.</p>
+</div></details><details class="full"><summary>Q19. Lineage as a Liability and How Checkpointing Works <span class="marks">7 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>A PySpark clustering job applies transformations in a loop 500 times and then calls <code>count()</code>. The driver crashes with <code>StackOverflowError</code>, although the cluster has hundreds of GB of free RAM. Explain the crash, and show step by step how checkpointing prevents it. When would you store checkpoints on HDFS, and when on S3?</strong></p>
+</div><p><strong>Core Idea:</strong> A long loop makes the lineage dangerously deep, so a checkpoint replaces that history with saved data.</p>
+<ol type="1">
+<li><p><strong>How the Problem Builds:</strong></p>
+<ul>
+<li>Normal ETL has about 5 to 10 steps. Iterative jobs such as PageRank, K-means, and ML training have hundreds.</li>
+<li>Spark is <strong>lazy</strong>, so the loop runs nothing. It only adds layers to the DAG. This growth is <strong>lineage bloat</strong>.</li>
+</ul></li>
+<li><p><strong>Why the Driver Crashes:</strong></p>
+<ul>
+<li>At <code>count()</code>, the driver walks the lineage back to the source and serialises it. Both actions are <strong>recursive</strong>.</li>
+<li>Each layer adds a frame to the driver's fixed-size call stack. The stack overflows before any task starts.</li>
+<li>More executor RAM does not help, because the limit is stack depth in the driver.</li>
+</ul></li>
+<li><p><strong>Even Without a Crash:</strong> Recovery time grows with depth. A partition lost at stage 100 can need 99 earlier steps. The driver also spends more time on metadata than on scheduling.</p></li>
+<li><p><strong>How Checkpointing Works:</strong> It saves the RDD to reliable storage and <strong>truncates its lineage</strong>.</p>
+<ol type="1">
+<li><code>checkpoint()</code> marks the RDD.</li>
+<li>After an action, a separate job writes all partitions to the checkpoint directory.</li>
+<li>Spark replaces the RDD's list of parents with the saved files.</li>
+<li>The garbage collector removes the old parents and frees driver memory.</li>
+</ol>
+<p>The RDD is now a new starting point. In this loop, checkpoint every <strong>10 to 20 iterations</strong> and run an action, so the DAG never becomes deep.</p></li>
+<li><p><strong>Where to Store It:</strong></p>
+<ul>
+<li><strong>HDFS:</strong> On-premise clusters. Data stays near the compute, so writes are fast.</li>
+<li><strong>S3:</strong> Short-lived cloud clusters. Writes are slightly slower, but the data survives after the cluster is deleted.</li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> A checkpoint saves the <strong>data</strong> and discards the <strong>lineage</strong>. It does not keep a backup of the DAG.</p>
+</div></details><details class="full"><summary>Q20. Cache, Persist, Local Checkpoint, and Reliable Checkpoint <span class="marks">10 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>(a) Compare cache/persist, local checkpoint, and reliable checkpoint. Why is <code>persist(DISK_ONLY)</code> not a checkpoint? (6 marks)</strong></p>
+<p><strong>(b) The join below takes 60 minutes to compute and 5 minutes to write. Fill in <code>[A]</code> to <code>[C]</code>, and find the run time with and without line <code>[B]</code>. (4 marks)</strong></p>
+<pre class="code-block"><code>sc.[A](&quot;hdfs:///checkpoints/heavy_join&quot;)
+rdd = raw_logs.join(user_profiles).map(ml_step)
+rdd.[B]()
+rdd.[C]()
+rdd.count()</code></pre>
+</div><p><strong>Core Idea:</strong> Cache for speed, checkpoint for safety, and use both together so that Spark does not compute the data twice.</p>
+<p><strong>(a) Comparison</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th>Cache / persist</th>
+<th>Local checkpoint</th>
+<th>Reliable checkpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Goal</strong></td>
+<td>Fast reuse</td>
+<td>Cut lineage quickly</td>
+<td>Survive failures</td>
+</tr>
+<tr>
+<td><strong>Storage</strong></td>
+<td>Executor memory or disk</td>
+<td>Executor memory and local disk</td>
+<td>HDFS or S3</td>
+</tr>
+<tr>
+<td><strong>Lineage</strong></td>
+<td><strong>Kept</strong></td>
+<td><strong>Cut</strong></td>
+<td><strong>Cut</strong></td>
+</tr>
+<tr>
+<td><strong>IO cost</strong></td>
+<td>Low</td>
+<td>Low</td>
+<td>High: network write</td>
+</tr>
+<tr>
+<td><strong>Executor dies</strong></td>
+<td>Recompute from lineage</td>
+<td>Data and history are lost: <strong>job fails</strong></td>
+<td>Read the saved copy</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>cache()</code> uses the default storage level. <code>persist()</code> lets you choose one, such as <code>MEMORY_AND_DISK</code>.</li>
+<li><strong><code>persist(DISK_ONLY)</code> is not a checkpoint:</strong> It writes to the executor's own disk, so the copy dies with the node. It also keeps the full lineage, so the driver can still overflow.</li>
+<li><strong>Local checkpoint</strong> suits iterative jobs where failures are rare and a full restart is acceptable. It improves performance, not resilience.</li>
+</ul>
+<p><strong>(b) The Checkpoint Gotcha</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Blank</th>
+<th>Code</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>[A]</code></strong></td>
+<td><code>setCheckpointDir</code></td>
+<td>Spark must know where to write</td>
+</tr>
+<tr>
+<td><strong><code>[B]</code></strong></td>
+<td><code>cache</code></td>
+<td>Keeps the result for the second job</td>
+</tr>
+<tr>
+<td><strong><code>[C]</code></strong></td>
+<td><code>checkpoint</code></td>
+<td>Marks the RDD to be saved</td>
+</tr>
+</tbody>
+</table></div>
+<ol type="1">
+<li><code>count()</code> runs the main job. Only after it ends does Spark start a <strong>second job</strong> to write the checkpoint.</li>
+<li>Without a cache, the result is gone, so the second job computes the join again.
+<ul>
+<li>Without <code>[B]</code>: 60 + 60 + 5 = <strong>125 minutes</strong></li>
+<li>With <code>[B]</code>: 60 + 5 = <strong>65 minutes</strong></li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> The videos call checkpointing eager, but an RDD checkpoint is <strong>lazy</strong>: nothing is saved until an action runs. For <code>localCheckpoint()</code> on a PySpark RDD made with <code>map</code>, <code>count()</code> does not save the data or cut the lineage. An action such as <code>collect()</code> on small data does.</p>
+</div></details><details class="full"><summary>Q21. Checkpoint Placement and the Recompute, Persist, or Checkpoint Decision <span class="marks">8 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>A 24-hour pipeline cleans logs (hour 5), runs massive joins (hour 12), trains an ML model (from hour 18), and writes results (hour 24).</strong></p>
+<p><strong>(a) A node is lost at hour 23. Find the total time with no checkpoint and with one at hour 18. Ignore checkpoint IO. (2 marks)</strong></p>
+<p><strong>(b) Where should checkpoints go, and why not after every step? (3 marks)</strong></p>
+<p><strong>(c) In another job, a failure on 40% of nights repeats 18 hours of work. Compare recompute only, a full checkpoint (14 h of IO), and a selective checkpoint (4 h of IO). Where does <code>persist</code> fit? (3 marks)</strong></p>
+</div><p><strong>Core Idea:</strong> You pay for a checkpoint on every run, but for recomputation only after a failure, so save only what is expensive to rebuild.</p>
+<p><strong>(a) Finish Time</strong></p>
+<ul>
+<li>No checkpoint, full rerun: 23 + 24 = <strong>47 hours</strong></li>
+<li>Checkpoint at hour 18: 23 − 18 = 5 hours lost, so 24 + 5 = <strong>29 hours</strong></li>
+</ul>
+<p><strong>(b) Placement Rules</strong></p>
+<ol type="1">
+<li><strong>After wide transformations:</strong> Save the massive joins, because a shuffle is costly to repeat.</li>
+<li><strong>Before iterative or ML work:</strong> The checkpoint at hour 18 serves rules 1 and 2. Inside the loop, repeat it every <strong>10 to 20 iterations</strong>.</li>
+<li><strong>At business boundaries:</strong> Save the clean Silver data after hour 5, so a later failure does not repeat the cleaning.</li>
+</ol>
+<p><strong>Checkpoint everywhere is an anti-pattern.</strong> Terabytes cross the network after each step. The 24-hour job can take 36 to 48 hours without any failure. Spark then behaves like MapReduce. Narrow steps are cheap to recompute.</p>
+<p><strong>(c) Average Cost for Each Night</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>Average cost</th>
+<th>Best when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Recompute only</strong></td>
+<td>0.4 × 18 = <strong>7.2 h</strong></td>
+<td>Failures are rare, or a checkpoint costs almost as much as the rerun</td>
+</tr>
+<tr>
+<td><strong>Full checkpoint</strong></td>
+<td><strong>14 h</strong> every night</td>
+<td>Not worth it here</td>
+</tr>
+<tr>
+<td><strong>Selective checkpoint</strong></td>
+<td><strong>4 h</strong> every night, plus a small rerun after a failure</td>
+<td>The saved work is far more expensive than the write</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Persist</strong> has a low IO cost and gives quick reuse. It is not safe against node loss, because the data sits on the executors.</li>
+<li><strong>Decision rule:</strong> Checkpoint if <code>write time &lt; failure rate × recompute time saved</code>. Here 4 &lt; 7.2, so choose the <strong>selective checkpoint</strong>.</li>
+<li>The average hides bad nights. With a morning deadline, a predictable finish time is another reason to checkpoint.</li>
+</ul>
+</div></details>
   </article>
 
   <article class="topic" id="topic-11">
@@ -481,6 +1838,168 @@
 </div>
     <p class="note trap"><b>Trap:</b> If the two sizing rules disagree, follow the size rule.</p>
     <div class="recall"><details><summary>Sensor data with "last 24 hours" queries. Which type, and what is the risk?</summary><p><strong>Range.</strong> The newest partition takes all the writes.</p></details></div>
+    <h3>Details</h3><details class="full"><summary>Q22. Partitioning vs Replication, and Partition Size <span class="marks">7 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>(a) Compare partitioning with replication. A 10 TB dataset is on 5 nodes. Find the storage per node with partitioning only, and with 3 copies of each partition. (3 marks)</strong></p>
+<p><strong>(b) What goes wrong with too few and with too many partitions? Choose a partition count for 50 GB on 100 cores (1 GB = 1,024 MB). (4 marks)</strong></p>
+</div><p><strong>Core Idea:</strong> Partitioning is the engine, replication is the insurance policy, and the partition count decides how much of the engine you use.</p>
+<p><strong>(a) Partitioning vs Replication</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th>Partitioning</th>
+<th>Replication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Goal</strong></td>
+<td>Scale and parallel work</td>
+<td>Availability and fault tolerance</td>
+</tr>
+<tr>
+<td><strong>Each node holds</strong></td>
+<td>A different subset</td>
+<td>An identical copy</td>
+</tr>
+<tr>
+<td><strong>Writes</strong></td>
+<td>Parallel</td>
+<td>All copies must stay in sync</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Partitioning only: 10 / 5 = <strong>2 TB per node</strong></li>
+<li>With 3 copies: 10 × 3 = 30 TB in total, and 30 / 5 = <strong>6 TB per node</strong></li>
+</ul>
+<p>A real cluster uses both. Partitioning gives <strong>scalability</strong> (no machine holds everything), <strong>parallelism</strong>, and <strong>data locality</strong> (less data to move).</p>
+<p><strong>(b) Choosing the Partition Count</strong></p>
+<p>One partition becomes <strong>one task</strong>, and one core runs one task at a time. So the number of partitions limits the parallel work.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th>Too few</th>
+<th>Too many</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Example</strong></td>
+<td>500 GB in 5 partitions on 100 cores</td>
+<td>200,000 partitions of a few KB</td>
+</tr>
+<tr>
+<td><strong>Effect</strong></td>
+<td>95 cores stay idle, and each task gets 100 GB</td>
+<td>The driver must schedule 200,000 tasks</td>
+</tr>
+<tr>
+<td><strong>Failure</strong></td>
+<td>Out-of-memory crash or slow spill to disk</td>
+<td>Scheduling takes longer than the work, and small files slow later reads</td>
+</tr>
+</tbody>
+</table></div>
+<p>A stage also waits for its slowest task, the <strong>straggler</strong>. If 99 tasks take 1 minute and one takes 10, the stage takes 10 minutes. So partitions must be equal in size, not only correct in number.</p>
+<p><strong>Two sizing rules:</strong> 128 to 200 MB for each partition, and 2 to 4 partitions for each core.</p>
+<ul>
+<li>Data: 50 × 1,024 = 51,200 MB</li>
+<li>At 200 MB: 51,200 / 200 = <strong>256 partitions</strong> (about 2.6 per core)</li>
+<li>At 128 MB: 51,200 / 128 = <strong>400 partitions</strong> (4 per core)</li>
+<li><strong>Answer: 256 to 400 partitions</strong>, which meets both rules.</li>
+</ul>
+<p><strong>Exam Watch-Out:</strong> For very large data the two rules can disagree. Follow the size rule, and let the cores work through the tasks in waves.</p>
+</div></details><details class="full"><summary>Q23. Hash, Range, and Custom Partitioning <span class="marks">10 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>(a) Compare hash, range, and custom partitioning. Use the keys 101 to 104 on 4 partitions, where the hash of an integer is the integer itself. (4 marks)</strong></p>
+<p><strong>(b) Why does range partitioning on time create a hotspot for sensor data? How does Spark choose range boundaries? (3 marks)</strong></p>
+<p><strong>(c) Fill in <code>[A]</code> to <code>[C]</code>. In which partition does <code>IN</code> land? (3 marks)</strong></p>
+<pre class="code-block"><code>def region(key):
+    if key in [&quot;US&quot;, &quot;CA&quot;]: return 0
+    elif key in [&quot;UK&quot;, &quot;DE&quot;, &quot;FR&quot;]: return 1
+    else: return [A]
+
+parts = rdd.[B](3, region)
+print(parts.[C]().collect())     # one list for each partition</code></pre>
+</div><p><strong>Core Idea:</strong> Hash scatters keys for balance, range keeps neighbours together for scans, and custom follows a business rule that the other two cannot see.</p>
+<p><strong>(a) Comparison</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th>Hash</th>
+<th>Range</th>
+<th>Custom</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rule</strong></td>
+<td><code>p = hash(key) mod n</code></td>
+<td>Continuous, sorted ranges</td>
+<td>Your own function</td>
+</tr>
+<tr>
+<td><strong>Keys 101 to 104</strong></td>
+<td>Partitions 1, 2, 3, 0</td>
+<td>Usually one partition</td>
+<td>You decide</td>
+</tr>
+<tr>
+<td><strong>Best for</strong></td>
+<td>Lookup by user ID</td>
+<td>Time windows, bank statements</td>
+<td>Regions, map tiles, very uneven keys</td>
+</tr>
+<tr>
+<td><strong>Main risk</strong></td>
+<td>Range query reads all partitions; hot and null keys</td>
+<td>Uneven ranges</td>
+<td>More code to maintain</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>(b) Range Hotspots and Sampling</strong></p>
+<ol type="1">
+<li><strong>Hotspot:</strong> A "last 24 hours" query reads only the newest partitions, so range suits sensor data. But every new reading also goes to the <strong>newest partition</strong>, so one node takes all the writes.</li>
+<li><strong>Guessed boundaries fail:</strong> With names split into A–M and N–Z, the first part can hold 75% of the rows.</li>
+<li><strong>Spark samples first:</strong> For n partitions it needs n − 1 boundaries.
+<ul>
+<li>Each executor takes a small random sample (<strong>reservoir sampling</strong>).</li>
+<li>The driver sorts the sample, cuts it into equal parts, and broadcasts the boundaries.</li>
+<li>This costs seconds and can save hours of skewed work.</li>
+</ul></li>
+</ol>
+<p><strong>(c) Custom Partitioner</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Blank</th>
+<th>Code</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>[A]</code></strong></td>
+<td><code>2</code></td>
+<td>The third partition ID, for all other regions</td>
+</tr>
+<tr>
+<td><strong><code>[B]</code></strong></td>
+<td><code>partitionBy</code></td>
+<td>Moves each pair to the partition that the function returns</td>
+</tr>
+<tr>
+<td><strong><code>[C]</code></strong></td>
+<td><code>glom</code></td>
+<td>Groups each partition into one list, so you can see the layout</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>IN</code> is in neither list, so it lands in <strong>partition 2</strong>. Always keep a default branch, or an unknown key can fail the job.</p>
+</div></details>
   </article>
 
   <article class="topic" id="topic-12">
@@ -533,6 +2052,191 @@
 </div>
     <p class="note trap"><b>Trap:</b> If you salt only one table, the keys do not match, and an inner join loses the rows.</p>
     <div class="recall"><details><summary>A 10 TB table joins a 5 MB table. Which join?</summary><p><strong>Broadcast</strong>, with no shuffle.</p></details></div>
+    <h3>Details</h3><details class="full"><summary>Q24. Reducing the Shuffle: reduceByKey and Co-Partitioning <span class="marks">7 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>The shuffle is the main bottleneck in distributed processing. (a) User 1 has 1,000,000 records on four mappers (300K, 400K, 200K, 100K). Compare <code>groupByKey</code> and <code>reduceByKey</code> for a sum. (3 marks) (b) Two very large tables, <code>users</code> and <code>activity_logs</code>, are often joined on <code>tenant_id</code>, and each join takes hours. Design a join that needs no shuffle. (4 marks)</strong></p>
+</div><p><strong>Core Idea:</strong> The network is far slower than the CPU, so shrink the data before it moves, or place it so that it stays still.</p>
+<p><strong>(a) Shrink the Data: <code>reduceByKey</code></strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th><code>groupByKey</code></th>
+<th><code>reduceByKey</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Before the shuffle</strong></td>
+<td>Nothing is combined</td>
+<td>Each mapper adds its own values (<strong>map-side combine</strong>)</td>
+</tr>
+<tr>
+<td><strong>Rows sent for user 1</strong></td>
+<td>300K + 400K + 200K + 100K = <strong>1,000,000</strong></td>
+<td>One subtotal from each mapper = <strong>4</strong></td>
+</tr>
+<tr>
+<td><strong>Reducer work</strong></td>
+<td>Holds and adds 1,000,000 values</td>
+<td>Adds 4 numbers</td>
+</tr>
+<tr>
+<td><strong>Use when</strong></td>
+<td>You need every single value</td>
+<td>Sums, counts, and other results that combine in any order</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both are <strong>wide</strong>, so both shuffle. The difference is how much data crosses the network.</p>
+<p><strong>(b) Avoid the Move: Co-Partitioning</strong></p>
+<ol type="1">
+<li><strong>Why a join shuffles:</strong> Two matching rows must be in the memory of the same executor. With random layouts they sit on different nodes, so Spark must serialise, send, and regroup them.</li>
+<li><strong>Design:</strong> Hash partition both tables on <code>tenant_id</code> before the joins, and persist them:</li>
+</ol>
+<pre class="code-block"><code>users = users.partitionBy(200).persist()
+logs  = logs.partitionBy(200).persist()
+joined = users.join(logs, 200)</code></pre>
+<ol start="3" type="1">
+<li><strong>Three conditions:</strong> The <strong>same key</strong>, the <strong>same partitioner</strong>, and the <strong>same number of partitions</strong>. If one is missing, Spark must shuffle at least one table.</li>
+<li><strong>Why it works:</strong> <code>hash(key) mod n</code> now gives the same partition number in both tables. Partition 1 of <code>users</code> joins only with partition 1 of <code>logs</code>. The join drops from hours to minutes.</li>
+<li><strong>Trade-off:</strong> <code>partitionBy</code> is itself a shuffle. You pay once, so the design is worth it only if you join many times. A very large tenant can still create a hot partition.</li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> Equal partition counts alone are not enough. The video joins with a custom partitioner, but a PySpark RDD <code>join</code> accepts none, so it shuffles again. Use default hash partitioning here.</p>
+</div></details><details class="full"><summary>Q25. Data Skew, Hot Keys, and the Salted Join <span class="marks">10 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>A 500-million-row sales table joins a 200-row country table. <code>USA</code> holds 80% of the rows. The stage sticks at 99%: median task time is 12 s, maximum is 42 min. (a) Diagnose the problem and explain why more partitions do not help. (b) One task handles 50 million rows safely. How many salts does <code>USA</code> need? (c) Fill in blanks [A] to [E].</strong></p>
+<pre class="code-block"><code>N = 8
+fact = (sales
+    .withColumn(&quot;salt&quot;, F.floor(F.[A]() * N).cast(&quot;int&quot;))
+    .withColumn(&quot;k&quot;, F.concat_ws(&quot;_&quot;, &quot;country&quot;, &quot;salt&quot;)))
+dim = (countries
+    .withColumn(&quot;salt&quot;, F.[B](F.array([F.lit(i) for i in range([C])])))
+    .withColumn(&quot;k&quot;, F.concat_ws(&quot;_&quot;, &quot;country&quot;, &quot;salt&quot;))
+    .select(&quot;k&quot;, &quot;region&quot;))
+joined = fact.join(dim, on=&quot;[D]&quot;)
+total = (joined.groupBy(&quot;country&quot;, &quot;salt&quot;).agg(F.sum(&quot;amount&quot;).alias(&quot;part&quot;))
+               .groupBy(&quot;[E]&quot;).agg(F.sum(&quot;part&quot;)))</code></pre>
+</div><p><strong>Core Idea:</strong> Equal keys always hash to the same partition, so you must change the key itself to split a heavy one.</p>
+<ol type="1">
+<li><p><strong>(a) Diagnosis:</strong></p>
+<ul>
+<li><strong>Data skew</strong> means that a few partitions are much larger than the rest. The overloaded node is a <strong>hotspot</strong>.</li>
+<li>A stage ends only when its last task ends. All other cores wait for this one <strong>straggler</strong>.</li>
+<li>Compare the <strong>median with the maximum</strong>, because the average hides the slow task. High shuffle read and spill on one task confirm skew.</li>
+<li>Partition = hash(key) mod partition count. With 200 or 2,000 partitions, every <code>USA</code> row still lands in <strong>one</strong> partition.</li>
+<li><strong>Null keys</strong> behave the same way: all nulls share one hash. Filter them out, or replace each null with a random surrogate key.</li>
+</ul></li>
+<li><p><strong>(b) Salt count:</strong></p>
+<ul>
+<li><code>USA</code> rows = 80% × 500 million = 400 million.</li>
+<li>Salts = 400 million / 50 million = <strong>8</strong>.</li>
+<li>The country table grows to 200 × 8 = <strong>1,600 rows</strong>.</li>
+</ul></li>
+<li><p><strong>(c) Completed blanks:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Blank</th>
+<th>Code</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>[A]</strong></td>
+<td><code>rand</code></td>
+<td>Gives each sales row a random salt from 0 to 7.</td>
+</tr>
+<tr>
+<td><strong>[B]</strong></td>
+<td><code>explode</code></td>
+<td>Makes one copy of each country row for every salt.</td>
+</tr>
+<tr>
+<td><strong>[C]</strong></td>
+<td><code>N</code></td>
+<td>Both sides need the same salts, or rows find no match.</td>
+</tr>
+<tr>
+<td><strong>[D]</strong></td>
+<td><code>k</code></td>
+<td>The salted key, such as <code>USA_3</code>, now exists on both sides.</td>
+</tr>
+<tr>
+<td><strong>[E]</strong></td>
+<td><code>country</code></td>
+<td>The second stage removes the salt and adds the partial totals.</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="4" type="1">
+<li><strong>Trade-off:</strong> salting replaces one straggler with parallel tasks. The cost is extra code, a larger dimension table, and a second aggregation stage. Use only enough salts to break the straggler.</li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> If you salt only the fact table, <code>USA_3</code> never matches <code>USA</code>, and an inner join loses those rows.</p>
+</div></details><details class="full"><summary>Q26. Choosing a Join Strategy <span class="marks">8 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>(a) Compare shuffle, broadcast, co-located, and salted joins, and state when to choose each. (b) Calculate the traffic to broadcast a 10 MB table and a 1 GB table to 100 nodes. Explain why a forced broadcast of a 10 GB table crashes a job whose driver has 4 GB of RAM. (c) How does Adaptive Query Execution (AQE) help? (d) Which Spark UI metrics reveal a costly shuffle?</strong></p>
+</div><p><strong>Core Idea:</strong> The network is the slow part of a join, so the best strategy moves the least data that memory allows.</p>
+<ol type="1">
+<li><strong>(a) Four strategies:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>How it works</th>
+<th>Choose it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Shuffle join</strong></td>
+<td>Sends rows of both tables across the network, so equal keys meet</td>
+<td>Two large tables, joined once, with even keys</td>
+</tr>
+<tr>
+<td><strong>Broadcast join</strong></td>
+<td>Copies the small table to every executor. The large table stays in place</td>
+<td>A 10 TB fact table with a 5 MB lookup table</td>
+</tr>
+<tr>
+<td><strong>Co-located join</strong></td>
+<td>Stores both tables with the same partitioner, key, and partition count (<strong>bucketing</strong>)</td>
+<td>Two 500 GB tables, joined often on <code>user_id</code></td>
+</tr>
+<tr>
+<td><strong>Salted join</strong></td>
+<td>Splits a heavy key into several artificial keys</td>
+<td>One key holds most of the rows</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>A shuffle join is a <strong>wide dependency</strong>, with all-to-all traffic and possible disk spill.</li>
+<li>A broadcast makes it a <strong>narrow dependency</strong>. Each partition joins its local copy with <strong>zero shuffle</strong>.</li>
+<li>Co-location pays the shuffle cost once, at load time.</li>
+</ul>
+<ol start="2" type="1">
+<li><p><strong>(b) The limit of broadcasting:</strong></p>
+<ul>
+<li>Traffic = table size × nodes.</li>
+<li>10 MB × 100 = <strong>about 1 GB</strong>, acceptable.</li>
+<li>1 GB × 100 = <strong>100 GB</strong>, a new bottleneck.</li>
+<li><strong>Driver out-of-memory (OOM):</strong> workers first send every piece of the table to the <strong>driver</strong>, which assembles it. A 10 GB table does not fit in 4 GB. The driver coordinates the application, so the <strong>whole application fails</strong>.</li>
+<li>Spark broadcasts automatically only below <strong>10 MB</strong> (<code>spark.sql.autoBroadcastJoinThreshold</code>).</li>
+</ul></li>
+<li><p><strong>(c) AQE</strong> (on by default from Spark 3.2):</p>
+<ul>
+<li>A static plan uses only file sizes, so it cannot see skew or filter results.</li>
+<li>AQE <strong>re-plans after each shuffle map stage</strong> with the real partition sizes. It splits skewed partitions, merges tiny ones, and can switch to a broadcast join.</li>
+</ul></li>
+<li><p><strong>(d) Shuffle metrics:</strong></p>
+<ul>
+<li><strong>Shuffle read/write bytes</strong> far above the input size: an inefficient join or an unnecessary shuffle.</li>
+<li><strong>High fetch wait time:</strong> tasks sit idle for remote data, so the network is the bottleneck.</li>
+<li><strong>High remote bytes read</strong> after co-location: the bucketing is not working.</li>
+</ul></li>
+</ol>
+</div></details>
   </article>
 
   <article class="topic" id="topic-13">
@@ -600,6 +2304,393 @@
 </div>
     <p class="note trap"><b>Trap:</b> For old CPUs mixed with new GPUs on an unstable network, the expected answer is the parameter server with a staleness limit.</p>
     <div class="recall"><details><summary>Seven GPUs take 1.2 s and one takes 4.5 s. How long is a synchronous step?</summary><p><strong>4.5 s</strong>, the time of the slowest GPU. Utilization is only 35.8%.</p></details></div>
+    <h3>Details</h3><details class="full"><summary>Q27. Scaling ML: Data Parallelism, Model Parallelism, and ZeRO <span class="marks">10 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>(a) Why does training on 10 GPUs not run 10 times faster? (b) Compare data parallelism with model parallelism, and choose one for a 200-feature fraud model with 500 million rows. (c) A model has 7 billion FP32 parameters, and Adam keeps two values for each. Calculate the memory per GPU without ZeRO and at each ZeRO stage on 8 GPUs.</strong></p>
+</div><p><strong>Core Idea:</strong> Distributed training must fit the model in memory and also keep every GPU synchronized over a slow network.</p>
+<ol type="1">
+<li><p><strong>(a) Why scaling is not linear:</strong></p>
+<ul>
+<li>Batch analytics can process partitions independently. Training is <strong>iterative and stateful</strong>: each step needs the weights from the previous step.</li>
+<li>So workers exchange gradients at <strong>every step</strong>. For 7 billion FP32 values, that is 7 × 4 = <strong>28 GB</strong> per worker.</li>
+<li>GPUs finish in milliseconds and then wait for the network (<strong>starvation</strong>). Communication can take up to 70% of training time.</li>
+</ul></li>
+<li><p><strong>(b) Comparison:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Data parallelism</th>
+<th>Model parallelism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Splits</strong></td>
+<td>The dataset</td>
+<td>The model</td>
+</tr>
+<tr>
+<td><strong>Each worker holds</strong></td>
+<td>A full model copy and one data shard</td>
+<td>One part of the model</td>
+</tr>
+<tr>
+<td><strong>Network carries</strong></td>
+<td>Gradients</td>
+<td>Activations</td>
+</tr>
+<tr>
+<td><strong>Use when</strong></td>
+<td>Data is huge and the model fits</td>
+<td>The model exceeds one GPU</td>
+</tr>
+<tr>
+<td><strong>Weakness</strong></td>
+<td>Repeated memory, gradient traffic</td>
+<td>Idle GPUs, complex communication</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Pipeline parallelism</strong> splits the model by layers. Later layers wait for earlier ones, which creates a <strong>pipeline bubble</strong>.</li>
+<li><strong>Tensor parallelism</strong> splits the matrix operations inside one layer.</li>
+<li><strong>Fraud model: data parallelism.</strong> 200 features make a small model, so only the rows need sharding.</li>
+</ul>
+<ol start="3" type="1">
+<li><strong>(c) ZeRO (Zero Redundancy Optimizer):</strong> data parallelism repeats the full training state on every GPU. ZeRO gives each GPU only a slice.
+<ul>
+<li>Weights = 28 GB, gradients = 28 GB, optimizer states = 2 × 28 = 56 GB.</li>
+</ul></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Sharded across 8 GPUs</th>
+<th>Calculation (GB)</th>
+<th>Per GPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>None</td>
+<td>Nothing</td>
+<td>28 + 28 + 56</td>
+<td><strong>112 GB</strong></td>
+</tr>
+<tr>
+<td>1</td>
+<td>Optimizer states</td>
+<td>28 + 28 + 7</td>
+<td><strong>63 GB</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>+ Gradients</td>
+<td>28 + 3.5 + 7</td>
+<td><strong>38.5 GB</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td>+ Weights</td>
+<td>3.5 + 3.5 + 7</td>
+<td><strong>14 GB</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>At stage 3, a GPU borrows the missing weights just in time, computes the layer, and deletes them.</li>
+<li>ZeRO gives the memory savings of model parallelism with the simplicity of data parallelism.</li>
+</ul>
+</div></details><details class="full"><summary>Q28. Distributed SGD and the Large Batch Dilemma <span class="marks">8 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>(a) Trace one distributed stochastic gradient descent (SGD) step as a MapReduce job, and name the TensorFlow call for each stage. (b) Three workers hold weights [1.5, −2.0] and compute gradients [0.2, 0.1], [0.1, 0.2], and [0.3, 0.0]. The learning rate is 0.01. Calculate the new weights. (c) Training moves from 1 to 64 workers, each with a batch of 32. Training accuracy stays high but test accuracy falls. Explain why, and fix it.</strong></p>
+</div><p><strong>Core Idea:</strong> Workers compute gradients on different data, and averaging them acts like one step on a much larger batch.</p>
+<ol type="1">
+<li><p><strong>(a) One step:</strong></p>
+<ol type="1">
+<li><strong>Shard:</strong> each worker gets different data but the <strong>same</strong> weights, sent by broadcast. <code>strategy.scope()</code> creates these mirrored variables.</li>
+<li><strong>Map:</strong> each worker runs the forward and backward pass on its mini-batch. <code>strategy.run()</code> starts this on all devices at once.</li>
+<li><strong>Reduce:</strong> the system averages the local gradients. <code>strategy.reduce()</code> sums or averages values across replicas.</li>
+<li><strong>Update:</strong> new weights = old weights − learning rate × average gradient. <code>optimizer.apply_gradients()</code> updates every copy identically.</li>
+</ol>
+<ul>
+<li>The gradient of a sum equals the sum of the gradients (<strong>linearity</strong>). So a worker adds its own 1,000 record gradients first and sends <strong>one</strong> vector. This works like a MapReduce combiner.</li>
+</ul></li>
+<li><p><strong>(b) Calculation:</strong></p>
+<ul>
+<li>Average = [(0.2 + 0.1 + 0.3) / 3, (0.1 + 0.2 + 0.0) / 3] = <strong>[0.2, 0.1]</strong>.</li>
+<li>Weight 1 = 1.5 − 0.01 × 0.2 = 1.498.</li>
+<li>Weight 2 = −2.0 − 0.01 × 0.1 = −2.001.</li>
+<li><strong>New weights = [1.498, −2.001]</strong>.</li>
+</ul></li>
+<li><p><strong>(c) Large batch dilemma:</strong></p>
+<ul>
+<li>Global batch = 32 × 64 = <strong>2,048</strong>, so there are 64 times fewer updates in each epoch.</li>
+</ul></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Small batch</th>
+<th>Very large batch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Gradient</strong></td>
+<td>Noisy</td>
+<td>Smooth</td>
+</tr>
+<tr>
+<td><strong>Ends in</strong></td>
+<td><strong>Flat minimum</strong> (wide valley)</td>
+<td><strong>Sharp minimum</strong> (narrow valley)</td>
+</tr>
+<tr>
+<td><strong>Test data</strong></td>
+<td>Generalizes well</td>
+<td>Error jumps after a small shift</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Noise helps a small batch bounce out of narrow valleys. The smooth large-batch gradient drops into the nearest one. This is the <strong>generalization gap</strong>.</li>
+<li><strong>Linear scaling rule:</strong> if the batch grows k times, multiply the learning rate by k. New rate = 0.01 × 64 = <strong>0.64</strong>.</li>
+<li><strong>Warm-up:</strong> a sudden 0.64 can make training diverge. Start at 0.01 and raise the rate over the first few epochs.</li>
+</ul>
+<p><strong>Exam Watch-Out:</strong> An <strong>epoch</strong> is one full pass over the data. An <strong>iteration</strong> is one weight update. In real mirrored code, <code>apply_gradients()</code> also combines the gradients, and <code>reduce()</code> usually collects the loss.</p>
+</div></details><details class="full"><summary>Q29. Synchronous vs Asynchronous Training <span class="marks">8 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>Eight GPUs train one model. Seven finish a batch in 1.2 s, but one overheats and takes 4.5 s. (a) Compare synchronous training, asynchronous training, and local SGD. (b) Calculate GPU utilization in synchronous mode, and the throughput of synchronous and asynchronous modes. (c) How can you control stragglers and stale gradients without choosing either extreme?</strong></p>
+</div><p><strong>Core Idea:</strong> Synchronous training pays for stability with waiting time, and asynchronous training pays for speed with outdated gradients.</p>
+<ol type="1">
+<li><strong>(a) Comparison:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Synchronous</th>
+<th>Asynchronous</th>
+<th>Local SGD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rule</strong></td>
+<td>Wait for all workers, then update once</td>
+<td>Each worker pushes and pulls when it finishes</td>
+<td>Many local steps, then synchronize</td>
+</tr>
+<tr>
+<td><strong>Strength</strong></td>
+<td>Same weights everywhere, stable convergence</td>
+<td>No idle GPUs, high throughput</td>
+<td>Far less communication</td>
+</tr>
+<tr>
+<td><strong>Weakness</strong></td>
+<td>One <strong>straggler</strong> delays everyone</td>
+<td><strong>Stale gradients</strong>, lower or slower accuracy</td>
+<td><strong>Model drift</strong>: local models diverge</td>
+</tr>
+<tr>
+<td><strong>Best for</strong></td>
+<td>Equal, reliable hardware</td>
+<td>Uneven or unreliable hardware</td>
+<td>Slow networks</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>How a stale gradient arises:</strong> the slow GPU pulls the weights and starts its batch. The others update the model many times before it finishes. It then pushes a gradient computed on <strong>old weights</strong>.</li>
+<li>This adds noise and can make training diverge.</li>
+</ul>
+<ol start="2" type="1">
+<li><p><strong>(b) Calculation:</strong></p>
+<ul>
+<li>Synchronous step = slowest GPU = 4.5 s.</li>
+<li>Utilization = (7 × 1.2 + 4.5) / (8 × 4.5) = 12.9 / 36 = <strong>35.8%</strong>.</li>
+<li>Synchronous throughput = 8 / 4.5 = <strong>1.78 batches/s</strong>.</li>
+<li>Asynchronous throughput = 7 / 1.2 + 1 / 4.5 = <strong>6.06 batches/s</strong>, about 3.4 times higher.</li>
+</ul></li>
+<li><p><strong>(c) Four controls between the extremes:</strong></p>
+<ul>
+<li><strong>Backup workers:</strong> use the first gradients that arrive and ignore the slowest few.</li>
+<li><strong>Dynamic batch sizing:</strong> give slow nodes smaller batches, so all nodes finish together. This is load balancing for mixed hardware.</li>
+<li><strong>Stale synchronous parallel (SSP):</strong> fast workers run ahead only up to a limit. With a threshold of 3, a worker at step 5 pauses while the slowest is at step 1, because the gap is 4.</li>
+<li><strong>Gradient discounting:</strong> shrink old updates. If staleness 5 has a factor of 0.5, a gradient of 2.0 counts as 1.0.</li>
+</ul></li>
+<li><p><strong>Decision here:</strong> repair or replace the hot GPU first. Accept asynchronous training if the model tolerates noise and is retrained regularly. Avoid it if accuracy is critical.</p></li>
+</ol>
+</div></details><details class="full"><summary>Q30. Parameter Server vs Ring-AllReduce <span class="marks">10 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>(a) Explain how a parameter server and Ring-AllReduce combine gradients, and compare them. (b) For 100 workers with 4 GB of gradients each, calculate the traffic at a single parameter server and per node in a ring. (c) A step on 8 GPUs takes 800 ms of compute and 100 ms of communication. On 64 GPUs, compute falls 8 times but communication does not change. Calculate the speedup, and suggest three remedies.</strong></p>
+</div><p><strong>Core Idea:</strong> A central server is flexible but can choke, while a ring shares the traffic but runs only as fast as its slowest node.</p>
+<ol type="1">
+<li><strong>(a) Two architectures:</strong>
+<ul>
+<li><strong>Parameter server:</strong> servers store the weights. Workers pull weights, compute, and push gradients. The server applies the update.</li>
+<li><strong>Ring-AllReduce:</strong> each node talks only to its neighbor. Gradients are cut into N chunks.
+<ul>
+<li><strong>Scatter-reduce (N − 1 steps):</strong> chunks are summed as they travel, until each node holds one complete chunk.</li>
+<li><strong>All-gather (N − 1 steps):</strong> the complete chunks travel around the ring, until every node has them all.</li>
+</ul></li>
+</ul></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Parameter server</th>
+<th>Ring-AllReduce</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Design</strong></td>
+<td>Central hub</td>
+<td>No center, all nodes equal</td>
+</tr>
+<tr>
+<td><strong>Usual mode</strong></td>
+<td>Asynchronous</td>
+<td>Synchronous</td>
+</tr>
+<tr>
+<td><strong>Best model</strong></td>
+<td>Large <strong>sparse</strong> (recommendation embeddings)</td>
+<td><strong>Dense</strong> (vision, language)</td>
+</tr>
+<tr>
+<td><strong>Hardware</strong></td>
+<td>Mixed machines, unstable network</td>
+<td>Equal machines, fast links</td>
+</tr>
+<tr>
+<td><strong>Limit</strong></td>
+<td>Server bandwidth</td>
+<td>Slowest node or link</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="2" type="1">
+<li><p><strong>(b) Traffic:</strong></p>
+<ul>
+<li>Parameter server: 100 × 4 = <strong>400 GB in and 400 GB out</strong>.</li>
+<li>Ring: 2 × (N − 1) / N × size = 2 × 99/100 × 4 = <strong>7.92 GB per node</strong>. This stays below 8 GB for any number of nodes.</li>
+</ul></li>
+<li><p><strong>(c) Compute-bound to communication-bound:</strong></p>
+<ul>
+<li>8 GPUs: 800 + 100 = 900 ms. Communication is 11% of the step, so training is <strong>compute-bound</strong>.</li>
+<li>64 GPUs: 100 + 100 = 200 ms. Communication is now 50%, and more GPUs help less and less.</li>
+<li>Speedup = 900 / 200 = <strong>4.5 times</strong>, not 8.</li>
+<li><strong>Remedies:</strong>
+<ul>
+<li><strong>Compress gradients:</strong> 16-bit values halve communication to 50 ms, so a step takes 150 ms.</li>
+<li><strong>Overlap:</strong> send the gradients of finished layers while others still compute.</li>
+<li><strong>Larger batch per worker:</strong> synchronize less often, but watch convergence.</li>
+</ul></li>
+</ul></li>
+</ol>
+<p><strong>Exam Watch-Out:</strong> For old CPUs mixed with new GPUs on an unstable network, the expected answer is the <strong>parameter server</strong>. Add a staleness limit to protect accuracy.</p>
+</div></details><details class="full"><summary>Q31. TensorFlow Distribution Strategies and Device Placement <span class="marks">10 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>(a) Choose a TensorFlow strategy for: (i) one machine with 8 GPUs; (ii) a dense vision model that fits in GPU memory, on 20 machines; (iii) a recommender with 200 million users and 256-dimension FP32 embeddings, on 80 GB GPUs. (b) Fill in blanks [A] to [E]. This code runs on the second of two machines. (c) How does TensorFlow run one graph across devices?</strong></p>
+<pre class="code-block"><code>os.environ[&quot;[A]&quot;] = json.dumps({
+    &quot;cluster&quot;: {&quot;worker&quot;: [&quot;10.1.10.58:12345&quot;, &quot;10.1.10.250:12345&quot;]},
+    &quot;task&quot;: {&quot;type&quot;: &quot;worker&quot;, &quot;index&quot;: [B]}})
+strategy = tf.distribute.[C]()       # synchronous, many machines
+with strategy.[D]():
+    model = build_and_compile_model()
+
+# Separate program: manual placement
+with tf.device(&quot;/CPU:0&quot;):
+    a = tf.constant([[1.0, 2.0], [3.0, 4.0]])
+with tf.device(&quot;[E]&quot;):               # heavy math
+    c = tf.matmul(a, a)</code></pre>
+</div><p><strong>Core Idea:</strong> The strategy depends on where the model fits: one machine, a full copy on many machines, or too large to copy at all.</p>
+<ol type="1">
+<li><strong>(a) Strategy choice:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Strategy</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(i)</td>
+<td><code>MirroredStrategy</code></td>
+<td>Copies the model to every GPU in one machine. Updates are synchronous.</td>
+</tr>
+<tr>
+<td>(ii)</td>
+<td><code>MultiWorkerMirroredStrategy</code></td>
+<td>Same idea across machines, with all-reduce over the network.</td>
+</tr>
+<tr>
+<td>(iii)</td>
+<td><code>ParameterServerStrategy</code></td>
+<td>Shards the variables over servers. Workers usually run asynchronously.</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>For (iii), the table needs 200 million × 256 × 4 bytes = <strong>204.8 GB</strong>. A mirrored strategy needs a full copy on each 80 GB GPU, so it runs out of memory.</li>
+<li>With servers, a worker pulls only the rows for its batch and pushes back <strong>sparse updates</strong>.</li>
+</ul>
+<ol start="2" type="1">
+<li><strong>(b) Completed blanks:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Blank</th>
+<th>Code</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>[A]</strong></td>
+<td><code>TF_CONFIG</code></td>
+<td>Tells each machine the cluster layout and its own role.</td>
+</tr>
+<tr>
+<td><strong>[B]</strong></td>
+<td><code>1</code></td>
+<td>Indexes start at 0. The <code>cluster</code> part is the same on every machine.</td>
+</tr>
+<tr>
+<td><strong>[C]</strong></td>
+<td><code>MultiWorkerMirroredStrategy</code></td>
+<td>Synchronous training across machines.</td>
+</tr>
+<tr>
+<td><strong>[D]</strong></td>
+<td><code>scope</code></td>
+<td>Variables created inside are mirrored on every replica.</td>
+</tr>
+<tr>
+<td><strong>[E]</strong></td>
+<td><code>/GPU:0</code></td>
+<td>Matrix multiplication suits a GPU.</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3" type="1">
+<li><strong>(c) Graph and device placement:</strong>
+<ul>
+<li>A model is a <strong>directed acyclic graph</strong> of operations. TensorFlow assigns each operation to a device and cuts the graph into one <strong>subgraph</strong> per device.</li>
+<li>It inserts a <strong>Send</strong> node and a <strong>Recv</strong> node wherever data crosses devices. Here, <code>a</code> moves from RAM to the GPU.</li>
+<li>Mixing CPU and GPU operations in a tight loop creates hundreds of hidden transfers. Avoid such <strong>chatty loops</strong>.</li>
+<li>If a device is missing, hard placement raises an error. <strong>Soft placement</strong> falls back to an available device.</li>
+</ul></li>
+</ol>
+</div></details>
   </article>
 
   <article class="topic" id="topic-14">
@@ -649,6 +2740,260 @@
 </div>
     <p class="note trap"><b>Trap:</b> In <code>complete</code> mode, Spark keeps every window, so the watermark drops nothing.</p>
     <div class="recall"><details><summary>A score happens at 8:55 and arrives at 9:10. Which hour counts by event time?</summary><p><strong>8:00 to 9:00.</strong></p></details><details><summary>A small team has a Kafka log with one year of events. Lambda or Kappa?</summary><p><strong>Kappa</strong>: one code base, and the log can be replayed.</p></details></div>
+    <h3>Details</h3><details class="full"><summary>Q32. Batch vs Stream, Windows, Time, and Watermarks <span class="marks">10 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>(a) Compare batch and stream processing. Why not move every workload to streaming? (b) Compare the three window types, and state when you need global state. (c) A player scores at 8:55 but the server receives it at 9:10. Which hourly leaderboard gets the score under event time and processing time? (d) A job uses 5-minute tumbling windows and a 10-minute watermark. The latest event time is 12:20. What happens to late events from 12:11 and 12:09?</strong></p>
+</div><p><strong>Core Idea:</strong> A stream never ends, so windows cut it into finite groups, and a watermark decides how long each group waits for late data.</p>
+<ol type="1">
+<li><strong>(a) Batch vs stream:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Batch</th>
+<th>Stream</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Data</strong></td>
+<td>Bounded, static</td>
+<td>Unbounded, in motion</td>
+</tr>
+<tr>
+<td><strong>Latency</strong></td>
+<td>Hours or days</td>
+<td>Milliseconds to seconds</td>
+</tr>
+<tr>
+<td><strong>Difficulty</strong></td>
+<td>Volume</td>
+<td>Velocity and changing state</td>
+</tr>
+<tr>
+<td><strong>Example</strong></td>
+<td>Quarterly dashboard</td>
+<td>Card fraud check</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Streaming uses compute all day, and some work needs full history. Transit time between two PIN codes, for example, comes from all past shipments and stays valid for days.</li>
+<li><strong>Rule:</strong> start from the delay that the business can tolerate. Fraud needs under 1 second, but surge pricing can wait about 5 minutes.</li>
+</ul>
+<ol start="2" type="1">
+<li><p><strong>(b) Windows and state:</strong></p>
+<ul>
+<li><strong>Tumbling:</strong> fixed size, no overlap. Sales for each 5 minutes.</li>
+<li><strong>Sliding:</strong> fixed size, overlapping. The average of the last 10 minutes, updated every minute.</li>
+<li><strong>Session:</strong> closes after a gap with no activity. One website visit.</li>
+<li><strong>Global state</strong> lives as long as the stream. Use it for running totals, shopping carts, or customer history.</li>
+</ul></li>
+<li><p><strong>(c) Two clocks:</strong></p>
+<ul>
+<li><strong>Event time</strong> (when it happened): the score counts in <strong>8:00–9:00</strong>, which is correct. Use it for billing and fraud. It needs more waiting.</li>
+<li><strong>Processing time</strong> (when it arrived): the score counts in <strong>9:00–10:00</strong>, which is wrong. It is simple and fast, so it suits live CPU monitoring.</li>
+</ul></li>
+<li><p><strong>(d) Watermark:</strong></p>
+<ul>
+<li>Watermark = latest event time − allowed delay = 12:20 − 10 min = <strong>12:10</strong>. Windows that end by 12:10 are closed.</li>
+<li><strong>12:11</strong> belongs to 12:10–12:15, which is still open: <strong>counted</strong>.</li>
+<li><strong>12:09</strong> belongs to 12:05–12:10, which is closed: <strong>dropped</strong>.</li>
+<li><strong>Trade-off:</strong> a longer delay catches more late data but holds more state in memory.</li>
+</ul></li>
+</ol>
+</div></details><details class="full"><summary>Q33. Kafka and Storm Fraud Pipeline, and Delivery Semantics <span class="marks">10 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>A bank finds card fraud in a nightly batch job, after the money is gone. (a) Design a streaming pipeline that blocks fraud before authorization, and explain the roles of Kafka and Storm. (b) After a brief network failure, a customer is charged twice. Trace the cause and give two fixes. (c) Compare the three delivery semantics, with a use case for each.</strong></p>
+</div><p><strong>Core Idea:</strong> Kafka keeps events safe, Storm acts on each one at once, and the delivery semantic decides what a failure costs you.</p>
+<ol type="1">
+<li><strong>(a) Pipeline:</strong></li>
+</ol>
+<div class="mermaid-wrap"><div class="mermaid">flowchart TD
+  A[&quot;Payment gateway (producer)&quot;] --&gt; B[&quot;Kafka topic&quot;]
+  B --&gt; C[&quot;Storm: score the swipe&quot;]
+  S[&quot;Global state: customer history&quot;] --&gt; C
+  C --&gt; D[&quot;Approve or reject&quot;]
+  D --&gt; A</div></div>
+<ul>
+<li><strong>Kafka stores.</strong> Producers push events, <strong>brokers</strong> keep replicated copies on disk, and consumers read at their own pace. This <strong>decouples</strong> the systems. If Storm fails, the events are still safe.</li>
+<li><strong>Storm processes.</strong> A <strong>topology</strong> is a directed acyclic graph that runs until you stop it. <strong>Spouts</strong> read the stream from Kafka. <strong>Bolts</strong> filter, join, aggregate, or call the fraud model.</li>
+<li>The decision returns to the gateway in <strong>under 1 second</strong>, before the payment is authorized.</li>
+<li>To run 24×7, use a replication factor above 1, durable state, and autoscaling for spikes.</li>
+<li>The same pattern supports dynamic pricing and ride-hailing arrival times.</li>
+</ul>
+<ol start="2" type="1">
+<li><p><strong>(b) Double charge under at-least-once delivery:</strong></p>
+<ol type="1">
+<li>The node charges the card.</li>
+<li>The network fails before its acknowledgment (ACK) returns.</li>
+<li>The sender times out and sends the message again.</li>
+<li>The node charges the card again.</li>
+</ol>
+<ul>
+<li><strong>Fix 1:</strong> make processing <strong>idempotent</strong>. Check the transaction ID, and skip a payment that is already done.</li>
+<li><strong>Fix 2:</strong> use <strong>exactly-once</strong> processing.</li>
+</ul></li>
+<li><p><strong>(c) Delivery semantics:</strong></p></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Semantic</th>
+<th>Mechanism</th>
+<th>Risk</th>
+<th>Use case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>At-most-once</strong></td>
+<td>Send once, no ACK check</td>
+<td>Lost data</td>
+<td>Live video calls</td>
+</tr>
+<tr>
+<td><strong>At-least-once</strong></td>
+<td>ACK, and resend on timeout</td>
+<td>Duplicates</td>
+<td>Sensor averages, notifications</td>
+</tr>
+<tr>
+<td><strong>Exactly-once</strong></td>
+<td>Read, process, and write in one atomic transaction</td>
+<td>Latency and complexity</td>
+<td>Billing</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>How exactly-once works:</strong> <strong>idempotent producers</strong> make a resend harmless. <strong>Two-phase commit</strong> makes every step commit together or roll back. A <strong>state store</strong> records the transaction state.</li>
+<li>Do not use exactly-once everywhere. It must track transactions, state, and rollbacks, so pay for it only where accuracy is critical.</li>
+</ul>
+</div></details><details class="full"><summary>Q34. Lambda vs Kappa, and Structured Streaming Word Count <span class="marks">10 marks</span></summary>
+      <div class="body"><div class="prompt"><p><strong>(a) Compare the Lambda and Kappa architectures, and recommend one for a small team whose Kafka log keeps one year of events. (b) Fill in blanks [A] to [E] in this Spark word count. Windows are 10 seconds wide, and a new one starts every 5 seconds. (c) <code>hello</code> arrives at 12:00:03 and at 12:00:07. Give its count in each window.</strong></p>
+<pre class="code-block"><code>lines = (spark.[A].format(&quot;socket&quot;)
+    .option(&quot;host&quot;, &quot;localhost&quot;).option(&quot;port&quot;, 9999)
+    .option(&quot;includeTimestamp&quot;, True).load())
+
+words = lines.select(
+    [B](split(lines.value, &quot; &quot;)).alias(&quot;word&quot;), lines.timestamp)
+
+counts = (words.[C](&quot;timestamp&quot;, &quot;10 minutes&quot;)
+    .groupBy(window(&quot;timestamp&quot;, &quot;10 seconds&quot;, &quot;[D]&quot;), &quot;word&quot;)
+    .count())
+
+query = (counts.writeStream.outputMode(&quot;[E]&quot;)   # print the full table
+    .format(&quot;console&quot;).start())
+query.awaitTermination()</code></pre>
+</div><p><strong>Core Idea:</strong> Lambda runs batch and streaming side by side, while Kappa treats all data as one stream that you can replay.</p>
+<ol type="1">
+<li><strong>(a) Lambda vs Kappa:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Lambda</th>
+<th>Kappa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Paths</strong></td>
+<td><strong>Batch layer</strong> (accurate, slow) and <strong>speed layer</strong> (fast, approximate), merged in a <strong>serving layer</strong></td>
+<td>One stream engine</td>
+</tr>
+<tr>
+<td><strong>Correcting errors</strong></td>
+<td>The next batch run overwrites them</td>
+<td>Replay the Kafka log from the start</td>
+</tr>
+<tr>
+<td><strong>Code</strong></td>
+<td>Same logic written twice</td>
+<td>One code base</td>
+</tr>
+<tr>
+<td><strong>Best for</strong></td>
+<td>Massive historical joins</td>
+<td>Most new real-time systems</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Lambda's main weakness is this <strong>code duplication</strong>: two versions are costly to keep in sync.</li>
+<li><strong>Recommendation: Kappa.</strong> One code base suits a small team, and the log can replay a full year. Choose Lambda for heavy historical joins or history older than the log.</li>
+</ul>
+<ol start="2" type="1">
+<li><strong>(b) Completed blanks:</strong></li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Blank</th>
+<th>Code</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>[A]</strong></td>
+<td><code>readStream</code></td>
+<td>Reads unbounded data. <code>read</code> loads a static dataset once.</td>
+</tr>
+<tr>
+<td><strong>[B]</strong></td>
+<td><code>explode</code></td>
+<td>Makes one row for each word.</td>
+</tr>
+<tr>
+<td><strong>[C]</strong></td>
+<td><code>withWatermark</code></td>
+<td>Sets how long Spark waits for late data.</td>
+</tr>
+<tr>
+<td><strong>[D]</strong></td>
+<td><code>5 seconds</code></td>
+<td>The slide is shorter than the window, so windows overlap.</td>
+</tr>
+<tr>
+<td><strong>[E]</strong></td>
+<td><code>complete</code></td>
+<td>Prints the whole result table at every trigger.</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3" type="1">
+<li><strong>(c) Window trace:</strong> each event falls in 10 / 5 = <strong>2 windows</strong>.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Window</th>
+<th>Events</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>11:59:55–12:00:05</td>
+<td>12:00:03</td>
+<td><strong>1</strong></td>
+</tr>
+<tr>
+<td>12:00:00–12:00:10</td>
+<td>both</td>
+<td><strong>2</strong></td>
+</tr>
+<tr>
+<td>12:00:05–12:00:15</td>
+<td>12:00:07</td>
+<td><strong>1</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exam Watch-Out:</strong> <code>complete</code> mode keeps every old window, so the watermark drops nothing here. Use <code>update</code> or <code>append</code> to drop late data and free memory.</p>
+</div></details>
   </article>
 
   <article class="topic" id="topic-15">
@@ -726,6 +3071,7 @@
 </div>
     <p class="note trap"><b>Trap:</b> Use 1 GB = 1,024 MB for blocks and partitions, unless the question gives another value.</p>
     <div class="recall"><details><summary>7 billion FP32 parameters. How large are the weights?</summary><p>7 x 4 = <strong>28 GB</strong>.</p></details><details><summary>8 GPUs: 800 ms compute + 100 ms communication. On 64 GPUs, compute is 100 ms. Speedup?</summary><p>900 / 200 = <strong>4.5x</strong>, not 8x.</p></details></div>
+    
   </article>
 </main>
 <script>
@@ -749,6 +3095,23 @@
   });
   document.querySelectorAll(".idea").forEach((idea) => idea.addEventListener("click", () => {
     if (document.body.classList.contains("testing")) idea.parentNode.classList.toggle("peek");
+  }));
+  let library;
+  const loadMermaid = () => library ??= new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "assets/mermaid/mermaid.min.js";
+    script.onload = () => {
+      mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: "neutral" });
+      resolve();
+    };
+    script.onerror = reject;
+    document.head.append(script);
+  });
+  document.querySelectorAll(".full").forEach((answer) => answer.addEventListener("toggle", async () => {
+    const nodes = answer.querySelectorAll(".mermaid:not([data-processed])");
+    if (!answer.open || !nodes.length) return;
+    await loadMermaid();
+    mermaid.run({ nodes });
   }));
 </script>
 </body>
