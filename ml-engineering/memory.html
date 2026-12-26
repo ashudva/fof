@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ML Model Engineering: Memory Walk</title>
+<style>
+  @font-face { font-family: "Lato"; font-weight: 400; src: url(assets/wonder-blocks/fonts/LatoLatin-Regular.woff2) format("woff2"); }
+  @font-face { font-family: "Lato"; font-weight: 700; src: url(assets/wonder-blocks/fonts/LatoLatin-Bold.woff2) format("woff2"); }
+  :root { --ink: #21242c; --muted: #5f6167; --line: #dbdcdd; --canvas: #f7f8fa; --accent: #1865f2; }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 6.4rem; }
+  body { margin: 0; background: var(--canvas); color: var(--ink); font: 400 17px/1.55 Lato, system-ui, sans-serif; }
+  .bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; padding: 0.7rem 1rem; background: #fff; border-bottom: 1px solid var(--line); }
+  .bar b { margin-right: auto; }
+  .bar a, .bar button { padding: 0.45rem 0.8rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); font: 700 0.9rem Lato, sans-serif; text-decoration: none; cursor: pointer; }
+  .bar button { background: var(--accent); border-color: var(--accent); color: #fff; }
+  main { max-width: 780px; margin: 0 auto; padding: 1.2rem 1rem 4rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; margin: 0.4rem 0; }
+  .walk { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 0.4rem; margin: 1.2rem 0 1.6rem; padding: 0; list-style: none; }
+  .walk a { display: block; padding: 0.5rem 0.7rem; background: #fff; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 0.95rem; }
+  .walk a.is-done { color: var(--muted); text-decoration: line-through; }
+  .room { margin: 0 0 1.4rem; padding: 1.2rem 1.3rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+  .room header { display: flex; gap: 0.9rem; align-items: center; }
+  .room header div { flex: 1; min-width: 0; }
+  .icon { font-size: 2.3rem; line-height: 1; }
+  h2 { margin: 0; font-size: 1.3rem; line-height: 1.25; }
+  .meta { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.88rem; }
+  .priority { padding: 0.1rem 0.5rem; border-radius: 99px; background: #eceef1; color: var(--ink); font-weight: 700; }
+  .priority.high { background: #dfeaff; color: #0b2149; }
+  .done { flex: none; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+  .done input { width: 1.1rem; height: 1.1rem; vertical-align: -0.15rem; }
+  .picture { margin: 1rem 0; padding: 0.9rem 1.1rem; border-radius: 8px; background: #fff6e0; font-size: 1.08rem; }
+  .hook { margin: 0.9rem 0 0.5rem; padding: 0.7rem 1.1rem; border-radius: 8px; background: #e8f5ea; }
+  .trap { margin: 0.5rem 0; padding: 0.7rem 1.1rem; border-radius: 8px; background: #fdebe6; }
+  .picture > b:first-child, .hook > b:first-child, .trap > b:first-child { display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  ul { margin: 0.6rem 0; padding-left: 1.2rem; } li { margin-bottom: 0.4rem; }
+  code { font-size: 0.88em; padding: 0.1rem 0.3rem; border-radius: 4px; background: #eff0f2; overflow-wrap: anywhere; }
+  .table-wrap { overflow-x: auto; margin: 0.8rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  th, td { padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-size: 0.85rem; }
+  details { margin-top: 0.5rem; border: 1px solid var(--line); border-radius: 8px; }
+  summary { padding: 0.6rem 0.9rem; font-weight: 700; cursor: pointer; }
+  details p { margin: 0; padding: 0 0.9rem 0.8rem; }
+  .testing .facts, .testing .hook, .testing .trap { display: none; }
+  .testing .room.peek .facts, .testing .room.peek .hook, .testing .room.peek .trap { display: block; }
+  .testing .picture { cursor: pointer; }
+  .testing .room:not(.peek) .picture::after { content: "Say the facts aloud, then tap here to check."; display: block; margin-top: 0.4rem; font-size: 0.9rem; color: var(--muted); }
+  @media (max-width: 560px) { body { font-size: 16px; } .room { padding: 1rem; } .icon { font-size: 1.9rem; } .bar b { width: 100%; } th, td { padding: 0.4rem; } }
+  @media print { .bar, .done, .walk { display: none; } .room { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="bar"><b>ML Model Engineering: Memory Walk</b><a href="index.html">Full answers</a><button type="button" id="test">Test me</button></div>
+<main>
+<h1>ML Model Engineering: Memory Walk</h1>
+<p>One restaurant, fifteen rooms, Questions 12 to 41 (with 7 and 8 repeated, because they are likely in the exam). The <strong>model is the chef</strong>. The <strong>data is the ingredients</strong>. The <strong>predictions are the dishes</strong>. Read the picture, close your eyes and see it, then read the facts.</p>
+
+<ol class="walk"><li><a href="#room-1">🩺 1. The Health Check</a></li><li><a href="#room-2">🌊 2. The Town Changes</a></li><li><a href="#room-3">🔁 3. When to Retrain the Chef</a></li><li><a href="#room-4">🥊 4. The New Chef's Audition</a></li><li><a href="#room-5">📖 5. The Recipe Binder</a></li><li><a href="#room-6">🎒 6. Packing the Food Truck</a></li><li><a href="#room-7">⏱️ 7. The 100 ms Promise</a></li><li><a href="#room-8">🏃 8. The Rush Hour</a></li><li><a href="#room-9">🗺️ 9. Where to Cook</a></li><li><a href="#room-10">🫙 10. The Pantry</a></li><li><a href="#room-11">🚚 11. The Delivery Trucks</a></li><li><a href="#room-12">🔐 12. The Locks and the Labels</a></li><li><a href="#room-13">🏬 13. The Food Court</a></li><li><a href="#room-14">📐 14. The Blueprint</a></li><li><a href="#room-15">🧮 15. The Cash Register</a></li></ol>
+  <article class="room" id="room-1">
+    <header>
+      <span class="icon" aria-hidden="true">🩺</span>
+      <div><h2>1. The Health Check</h2><p class="meta"><span class="priority high">Learn first</span> Q12</p></div>
+      <label class="done"><input type="checkbox" data-room="1"> Got it</label>
+    </header>
+    <p class="picture"><b>See it</b> Food arrives in 2 minutes and every plate is full. The waiters say "all fine". But the food tastes wrong. <strong>Fast service is not good food.</strong></p>
+    <div class="facts"><p>Check the restaurant from the bottom up:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>In the restaurant</th>
+<th>In ML</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. System</strong></td>
+<td>Is the kitchen running?</td>
+<td>p95 latency, errors, CPU</td>
+</tr>
+<tr>
+<td><strong>2. Data</strong></td>
+<td>Are the ingredients fresh?</td>
+<td>Missing values, schema, drift</td>
+</tr>
+<tr>
+<td><strong>3. Prediction</strong></td>
+<td>Is the food good?</td>
+<td>Recall, AUC, business KPIs</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Silent failure:</strong> the system is healthy, the answers are wrong, and no alarm rings.</li>
+<li><strong>Logs</strong> = one order slip. <strong>Metrics</strong> = the weekly totals. <strong>Traces</strong> = one order followed from station to station, to find the slow step.</li>
+<li>Labels come late, so watch the <strong>score histogram</strong> as the early sign.</li>
+</ul>
+</div>
+    <p class="hook"><b>Hook</b> <strong>S-D-P: "Stove, Danger, Plate"</strong> = System, Data, Prediction.</p>
+    <p class="trap"><b>Trap</b> System green and nobody measures quality? Say <strong>"cannot tell"</strong>, not "the model is fine".</p>
+    <div class="recall"><details><summary>Latency is good but recall fell from 91% to 63%. What is this called?</summary><p>A <strong>silent failure</strong>. The system is healthy, but the model is broken.</p></details><details><summary>Which pillar tells you which step was slow?</summary><p><strong>Traces</strong>.</p></details></div>
+  </article>
+
+  <article class="room" id="room-2">
+    <header>
+      <span class="icon" aria-hidden="true">🌊</span>
+      <div><h2>2. The Town Changes</h2><p class="meta"><span class="priority high">Learn first</span> Q13, Q14</p></div>
+      <label class="done"><input type="checkbox" data-room="2"> Got it</label>
+    </header>
+    <p class="picture"><b>See it</b> The chef is the same, but the town is not. <strong>New people</strong> move in. Then everyone starts to order <strong>dessert</strong>. Then the old customers say "spicy" and <strong>mean something else</strong>.</p>
+    <div class="facts"><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Drift</th>
+<th>In the town</th>
+<th>What changes</th>
+<th>Labels needed?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Covariate (data)</strong></td>
+<td>New people walk in</td>
+<td>Inputs, P(X)</td>
+<td>No, so it is the <strong>early warning</strong></td>
+</tr>
+<tr>
+<td><strong>Label</strong></td>
+<td>More dessert orders</td>
+<td>Outcome mix, P(Y)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Concept</strong></td>
+<td>Same word, new meaning</td>
+<td>Link from input to answer, P(Y given X)</td>
+<td>Yes, and it is the <strong>hardest</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Which test?</strong> Number: <strong>KS</strong>. Category: <strong>chi-square</strong>. Model score: <strong>PSI</strong>.</li>
+<li><strong>PSI bands:</strong> below 0.1 stable, 0.1 to 0.2 watch, above 0.2 act.</li>
+<li><strong>An alert is a smoke alarm.</strong> It says "stop and look", not "rebuild the kitchen". The steps are <strong>Detect, Investigate, Decide</strong>.</li>
+<li>A pipeline was deployed 3 hours ago and the alarm rings now? Suspect the pipeline. <strong>Roll it back</strong>, do not retrain.</li>
+<li><strong>Good alerts:</strong> fire on a <strong>sustained</strong> problem, have an owner, and have a <strong>runbook</strong>.</li>
+<li><strong>Prometheus metrics:</strong> Counter = a turnstile (only up). Gauge = a thermometer (up and down). Histogram = buckets (for p95).</li>
+</ul>
+</div>
+    <p class="hook"><b>Hook</b> The order gets harder: <strong>"New faces, new favourites, new meanings"</strong> = Covariate, Label, Concept.</p>
+    <p class="trap"><b>Trap</b> Some sources use 0.25 as the act limit. Use the bands in the question, or state yours.</p>
+    <div class="recall"><details><summary>Which drift can you see without labels?</summary><p><strong>Covariate (data) drift</strong>, because only the inputs change.</p></details><details><summary>PSI is 0.24. What do you do first?</summary><p><strong>Investigate</strong>: is it a real change, a bug, or a season? Retrain only if the change is real and the data is valid.</p></details></div>
+  </article>
+
+  <article class="room" id="room-3">
+    <header>
+      <span class="icon" aria-hidden="true">🔁</span>
+      <div><h2>3. When to Retrain the Chef</h2><p class="meta"><span class="priority high">Learn first</span> Q15</p></div>
+      <label class="done"><input type="checkbox" data-room="3"> Got it</label>
+    </header>
+    <p class="picture"><b>See it</b> Four bells hang on the wall, and any of them can send the chef back to training: <strong>bad reviews</strong>, <strong>new customers</strong>, <strong>the calendar</strong>, and <strong>a new food law</strong>.</p>
+    <div class="facts"><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Bell</th>
+<th>Trigger</th>
+<th>It cannot see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bad reviews</td>
+<td><strong>Performance</strong> drops (AUC below 0.80)</td>
+<td>Must wait for labels</td>
+</tr>
+<tr>
+<td>New customers</td>
+<td><strong>Drift</strong> (PSI above 0.2)</td>
+<td>Whether performance really fell</td>
+</tr>
+<tr>
+<td>Calendar</td>
+<td><strong>Time</strong> (every month)</td>
+<td>Sudden change between dates</td>
+</tr>
+<tr>
+<td>New law</td>
+<td><strong>Policy</strong> or product change</td>
+<td>Nothing alerts you; a person must report it</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Label lag:</strong> the reviews arrive 90 days late. At 2,000 decisions a day, that is 90 x 2,000 = <strong>180,000 decisions</strong> before you know.</li>
+<li><strong>Best answer: hybrid.</strong> React to events, and keep a minimum schedule.</li>
+<li><strong>Rotten ingredients? Do not retrain the chef.</strong> Fix the pipeline first.</li>
+</ul>
+</div>
+    <p class="hook"><b>Hook</b> <strong>"People Don't Trust Politicians"</strong> = Performance, Drift, Time, Policy.</p>
+    <p class="trap"><b>Trap</b> Drift does not prove that the model is worse. It only says that the inputs changed.</p>
+    <div class="recall"><details><summary>When is retraining the wrong response?</summary><p>When the cause is a <strong>pipeline bug</strong> or <strong>changed labelling rules</strong>. Training on broken data makes it worse.</p></details></div>
+  </article>
+
+  <article class="room" id="room-4">
+    <header>
+      <span class="icon" aria-hidden="true">🥊</span>
+      <div><h2>4. The New Chef's Audition</h2><p class="meta"><span class="priority high">Learn first</span> Q7, Q16</p></div>
+      <label class="done"><input type="checkbox" data-room="4"> Got it</label>
+    </header>
+    <p class="picture"><b>See it</b> The <strong>champion</strong> cooks tonight. A <strong>challenger</strong> wants the job, and must pass five steps, each with a little more risk.</p>
+    <div class="facts"><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>In the restaurant</th>
+<th>User risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Backtest</strong></td>
+<td>Cooks last year's orders</td>
+<td>None</td>
+</tr>
+<tr>
+<td><strong>Shadow</strong></td>
+<td>Cooks tonight's orders too, but the plates go in the bin</td>
+<td>None, but 2x compute</td>
+</tr>
+<tr>
+<td><strong>Canary</strong></td>
+<td>Serves one small table (5 to 10%)</td>
+<td>Small</td>
+</tr>
+<tr>
+<td><strong>A/B test</strong></td>
+<td>Half the room each. Who gets better tips?</td>
+<td>Some</td>
+</tr>
+<tr>
+<td><strong>Full rollout</strong></td>
+<td>Runs the kitchen</td>
+<td>All</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Blue-green</strong> = two full kitchens and one switch. Instant rollback, but double the cost.</li>
+<li><strong>Four behaviour tests:</strong> <strong>Smoke</strong> (known dish, known result), <strong>Invariance</strong> (a new napkin must not change the taste), <strong>Directional</strong> (more chilli must be hotter), <strong>Minimum</strong> (it is edible: probability in 0 to 1, nulls handled).</li>
+<li><strong>Promote only if</strong> the average, <strong>every segment</strong>, and the latency SLO all pass. A better average cannot hide harm to one group.</li>
+</ul>
+</div>
+    <p class="hook"><b>Hook</b> Order: <strong>"Big Sharks Can Attack Fast"</strong> = Backtest, Shadow, Canary, A/B, Full.</p>
+    <p class="trap"><b>Trap</b> Canary asks <strong>"Is it safe?"</strong> A/B asks <strong>"Is it better for the business?"</strong></p>
+    <div class="recall"><details><summary>AUC rises by 0.02, but recall for new customers falls 9 points. Promote?</summary><p><strong>No.</strong> A better average cannot hide harm to a segment.</p></details><details><summary>What can shadow testing never show?</summary><p><strong>How users react</strong>, because they never see its output.</p></details></div>
+  </article>
+
+  <article class="room" id="room-5">
+    <header>
+      <span class="icon" aria-hidden="true">📖</span>
+      <div><h2>5. The Recipe Binder</h2><p class="meta"><span class="priority high">Learn first</span> Q17</p></div>
+      <label class="done"><input type="checkbox" data-room="5"> Got it</label>
+    </header>
+    <p class="picture"><b>See it</b> Every recipe version is in one binder. A yellow sticky note says <strong>"@champion"</strong>. The kitchen always cooks the page with the note. To go back, you <strong>move the note</strong>.</p>
+    <div class="facts"><ul>
+<li><strong>Registry</strong> = the binder: versions, metrics, and file locations. No more <code>model_final2.pkl</code>.</li>
+<li><strong>Serving asks for <code>@champion</code></strong>, never for a version number. So the live model changes with no code change.</li>
+<li><strong>Governance = A-T-C:</strong> <strong>Accountability</strong> (who approved), <strong>Traceability</strong> (audit trail), <strong>Controlled risk</strong> (human review).</li>
+<li><strong>Rollback in 4 moves:</strong> move the <strong>alias</strong>, revert the <strong>feature pipeline</strong>, clear the <strong>cache</strong>, <strong>tell</strong> people and find the cause.</li>
+<li><strong>Guardrails:</strong> rate limits, output checks, a <strong>kill switch</strong>, human review of unsure cases.</li>
+<li><strong>Code:</strong> <code>register_model</code>, load <code>@champion</code>, promote only if <code>&gt;</code>, else alias <code>"challenger"</code>, with <code>new.version</code>.</li>
+</ul>
+</div>
+    <p class="hook"><b>Hook</b> Rollback: <strong>"A Fast Clean Turn"</strong> = Alias, Features, Cache, Tell.</p>
+    <p class="trap"><b>Trap</b> Rollback works only if the old versions are still stored.</p>
+    <div class="recall"><details><summary>After a rollback, predictions are still wrong. What did you forget?</summary><p>The <strong>prediction cache</strong> or the matching <strong>feature pipeline</strong> version.</p></details></div>
+  </article>
+
+  <article class="room" id="room-6">
+    <header>
+      <span class="icon" aria-hidden="true">🎒</span>
+      <div><h2>6. Packing the Food Truck</h2><p class="meta"><span class="priority high">Learn first</span> Q18, Q19, Q20, Q21</p></div>
+      <label class="done"><input type="checkbox" data-room="6"> Got it</label>
+    </header>
+    <p class="picture"><b>See it</b> The big kitchen must fit into a small truck. You need <strong>a standard box</strong>, <strong>smaller contents</strong>, and <strong>a good engine</strong>.</p>
+    <div class="facts"><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Tool</th>
+<th>In the truck</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runs only in one place</td>
+<td><strong>Format</strong> (ONNX, TensorFlow Lite, OpenVINO)</td>
+<td>A standard box that fits any truck</td>
+</tr>
+<tr>
+<td>Too big</td>
+<td><strong>Compression</strong></td>
+<td>Pack less</td>
+</tr>
+<tr>
+<td>Too slow</td>
+<td><strong>Runtime</strong> (ONNX Runtime, TensorRT, XLA)</td>
+<td>A better engine</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three ways to pack less:</p>
+<ul>
+<li><p><strong>Quantization = round the numbers.</strong> 3.14159 becomes 3. Same count, fewer bytes.</p></li>
+<li><p><strong>Pruning = remove items.</strong> <strong>Structured</strong> removes whole shelves, so normal hardware is faster. <strong>Unstructured</strong> leaves holes, so it needs special kernels.</p></li>
+<li><p><strong>Distillation = the master teaches an apprentice.</strong> The student learns from <strong>soft labels</strong> (80% cat, 15% fox), not only "cat".</p></li>
+<li><p><strong>Size = parameters x bytes.</strong> FP32 = <strong>4</strong>, FP16 = <strong>2</strong>, INT8 = <strong>1</strong>. FP32 to INT8 = <strong>4x</strong> smaller.</p></li>
+<li><p><strong>PTQ</strong> = alter a finished suit (fast, try it first). <strong>QAT</strong> = sew it to size from the start (better accuracy, needs training).</p></li>
+<li><p><strong>Order:</strong> train, compress, <strong>validate</strong>, export, run, deploy.</p></li>
+<li><p><strong>Fair benchmark:</strong> same hardware, warm up first, 100 runs, report <strong>p95</strong>.</p></li>
+</ul>
+</div>
+    <p class="hook"><b>Hook</b> <strong>"Box, Bag, Engine"</strong> = Format, Compression, Runtime.</p>
+    <p class="trap"><b>Trap</b> ONNX does <strong>not</strong> make the file smaller. It only makes it portable. Setting filters to zero does not shrink the file either; you must remove them.</p>
+    <div class="recall"><details><summary>60 million FP32 parameters, prune 30%, then INT8. New size?</summary><p>60 x 0.70 x 1 = <strong>42 MB</strong>, from 240 MB. That is <strong>5.7x</strong> smaller.</p></details><details><summary>Deadline on Friday, no training budget: PTQ or QAT?</summary><p><strong>PTQ.</strong></p></details></div>
+  </article>
+
+  <article class="room" id="room-7">
+    <header>
+      <span class="icon" aria-hidden="true">⏱️</span>
+      <div><h2>7. The 100 ms Promise</h2><p class="meta"><span class="priority high">Learn first</span> Q22, Q24</p></div>
+      <label class="done"><input type="checkbox" data-room="7"> Got it</label>
+    </header>
+    <p class="picture"><b>See it</b> You promise the dish in 100 seconds. The walk takes 12, the pantry 8, and the plate 5. <strong>The chef gets only what is left: 75.</strong></p>
+    <div class="facts"><ul>
+<li><strong>Latency budget</strong> = total - fixed steps. 100 - 25 = <strong>75 ms</strong>. Pick the <strong>most accurate model that fits</strong>, not the fastest.</li>
+<li><strong>Four forces:</strong> Accuracy, Latency, Cost, User experience. Improve one and another one pays.</li>
+<li><strong>Ready-made or fresh?</strong> Precomputed = a buffet (fast, may be old). Real-time = cooked to order (fresh, slow). <strong>Hybrid</strong> = buffet plus a fresh topping.</li>
+</ul>
+<p>Three ways to pay for machines:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Price model</th>
+<th>Like</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>On-demand</strong></td>
+<td>A taxi</td>
+<td>Unpredictable live traffic</td>
+</tr>
+<tr>
+<td><strong>Reserved</strong></td>
+<td>A yearly lease</td>
+<td>Steady base load</td>
+</tr>
+<tr>
+<td><strong>Spot</strong></td>
+<td>A standby plane ticket: cheap, but you can lose the seat</td>
+<td>Batch jobs and training, with checkpoints</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Batching = a lift.</strong> It waits for more people, so each trip is cheaper. Set a <strong>maximum wait</strong>, or one person waits forever at night.</li>
+</ul>
+</div>
+    <p class="hook"><b>Hook</b> <strong>"ALCU: All Lunches Cost Us"</strong> = Accuracy, Latency, Cost, User experience.</p>
+    <p class="trap"><b>Trap</b> Never run a live API only on spot. Compare the model with the <strong>remaining</strong> budget, not with the full 100 ms.</p>
+    <div class="recall"><details><summary>Budget 100 ms. Network 15, features 10, post-processing 5. What is left?</summary><p><strong>70 ms</strong> for the model.</p></details><details><summary>Which batch size do you choose?</summary><p>The one with the <strong>highest throughput that still fits</strong> the allowed delay.</p></details></div>
+  </article>
+
+  <article class="room" id="room-8">
+    <header>
+      <span class="icon" aria-hidden="true">🏃</span>
+      <div><h2>8. The Rush Hour</h2><p class="meta"><span class="priority high">Learn first</span> Q8, Q23</p></div>
+      <label class="done"><input type="checkbox" data-room="8"> Got it</label>
+    </header>
+    <p class="picture"><b>See it</b> The manager hires a cook at every noise and fires one at every silence. Each new cook needs 90 seconds to <strong>heat the oven</strong>.</p>
+    <div class="facts"><ul>
+<li><strong>Horizontal</strong> = more cooks. <strong>Vertical</strong> = one stronger cook.</li>
+<li><strong>Flapping</strong> = hire, fire, hire, fire. <strong>Fix:</strong> a <strong>cooldown</strong> and a <strong>rolling average</strong>. Scale up fast, scale down slowly. Set a minimum and a maximum.</li>
+<li><strong>Cold start</strong> = the oven is cold. <strong>Fix:</strong> a <strong>warm pool</strong>, or put the model inside the container image.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Signal</th>
+<th>Like</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Reactive</strong></td>
+<td>Live CPU, requests, p95</td>
+<td>Call help when the queue grows</td>
+</tr>
+<tr>
+<td><strong>Predictive</strong></td>
+<td>Past traffic</td>
+<td>Extra staff every Friday at 8 PM</td>
+</tr>
+<tr>
+<td><strong>Queue depth</strong></td>
+<td>Size of the backlog</td>
+<td>For batch jobs, where nobody waits</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Serverless</strong> = a cook who is paid per dish. <strong>Good for rare use.</strong> Bad for steady, live traffic, because of cold starts.</li>
+</ul>
+</div>
+    <p class="hook"><b>Hook</b> <strong>"Flapping needs calm, cold needs warm."</strong></p>
+    <p class="trap"><b>Trap</b> Always round replicas <strong>up</strong>, and add the headroom <strong>before</strong> you divide.</p>
+    <div class="recall"><details><summary>900 requests per second, 120 per replica, 25% headroom?</summary><p>900 x 1.25 = 1,125. 1,125 / 120 = 9.4, so <strong>10 replicas</strong>.</p></details></div>
+  </article>
+
+  <article class="room" id="room-9">
+    <header>
+      <span class="icon" aria-hidden="true">🗺️</span>
+      <div><h2>9. Where to Cook</h2><p class="meta"><span class="priority high">Learn first</span> Q25</p></div>
+      <label class="done"><input type="checkbox" data-room="9"> Got it</label>
+    </header>
+    <p class="picture"><b>See it</b> A rented kitchen in the city, your own kitchen at home, both, or a stove <strong>at the customer's table</strong>.</p>
+    <div class="facts"><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Place</th>
+<th>Like</th>
+<th>Choose it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cloud</strong></td>
+<td>Rented kitchen</td>
+<td>Traffic grows and shrinks; pay as you go</td>
+</tr>
+<tr>
+<td><strong>On-premises</strong></td>
+<td>Your own locked kitchen</td>
+<td>Data must not leave the building</td>
+</tr>
+<tr>
+<td><strong>Hybrid</strong></td>
+<td>Both</td>
+<td>Sensitive data stays, the rest scales</td>
+</tr>
+<tr>
+<td><strong>Edge</strong></td>
+<td>Stove at the table</td>
+<td>No network, or an instant answer</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Start from the rule you cannot break</strong>: no signal = edge. Data may not leave = on-premises.</li>
+<li><strong>Edge means compression.</strong> Phones have little memory and battery.</li>
+</ul>
+</div>
+    <p class="hook"><b>Hook</b> <strong>"No signal, no cloud. No permission, no cloud."</strong></p>
+    <p class="trap"><b>Trap</b> "Cloud, because it scales" is a weak answer if the data may not leave the site.</p>
+    <div class="recall"><details><summary>A farmer's phone has no signal. Where does the model run?</summary><p><strong>Edge</strong>, after compression, with TensorFlow Lite or ONNX.</p></details></div>
+  </article>
+
+  <article class="room" id="room-10">
+    <header>
+      <span class="icon" aria-hidden="true">🫙</span>
+      <div><h2>10. The Pantry</h2><p class="meta"><span class="priority high">Learn first</span> Q26, Q27</p></div>
+      <label class="done"><input type="checkbox" data-room="10"> Got it</label>
+    </header>
+    <p class="picture"><b>See it</b> Four cooks make "tomato sauce" in four ways, so the dishes never match. The pantry writes <strong>one recipe</strong>, and keeps the sauce in <strong>two places</strong>: a huge cellar and a small jar on the counter.</p>
+    <div class="facts"><div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Offline store = the cellar</th>
+<th>Online store = the jar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Holds</strong></td>
+<td>Years of history</td>
+<td>Only the latest value</td>
+</tr>
+<tr>
+<td><strong>Used for</strong></td>
+<td>Training</td>
+<td>Live prediction</td>
+</tr>
+<tr>
+<td><strong>Speed</strong></td>
+<td>Minutes to hours</td>
+<td>A few milliseconds</td>
+</tr>
+<tr>
+<td><strong>Example</strong></td>
+<td>Parquet, BigQuery</td>
+<td>Redis, DynamoDB</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Materialization</strong> = fill the jar from the cellar.</li>
+<li><strong>Registry</strong> = the recipe card (the definition). The store holds the <strong>values</strong>.</li>
+<li><strong>Training-serving skew</strong> = practise with grams, serve with spoons. Training used 30 days, live used 7. Nothing crashes, and the result is bad.</li>
+<li><strong>Point-in-time join</strong> = no peeking at tomorrow's newspaper. Use the latest value known <strong>on or before</strong> the label date. Anything later is <strong>data leakage</strong>.</li>
+<li><strong>Feast in order:</strong> <code>FeatureView</code>, <code>apply</code>, <code>get_historical_features</code> (training), <code>materialize_incremental</code>, <code>get_online_features</code> (live).</li>
+</ul>
+</div>
+    <p class="hook"><b>Hook</b> Feast: <strong>"View, Apply, History, Fill, Serve."</strong></p>
+    <p class="trap"><b>Trap</b> Historical features need IDs <strong>with timestamps</strong>. Online features need only IDs.</p>
+    <div class="recall"><details><summary>The label is 10 March. Values: 400 (1 March), 650 (8 March), 900 (15 March). Which one?</summary><p><strong>650</strong>. The 900 did not exist yet.</p></details><details><summary>AUC is 94% offline and bad live, with no errors. First suspect?</summary><p><strong>Training-serving skew.</strong></p></details></div>
+  </article>
+
+  <article class="room" id="room-11">
+    <header>
+      <span class="icon" aria-hidden="true">🚚</span>
+      <div><h2>11. The Delivery Trucks</h2><p class="meta"><span class="priority medium">Learn next</span> Q28, Q29, Q30</p></div>
+      <label class="done"><input type="checkbox" data-room="11"> Got it</label>
+    </header>
+    <p class="picture"><b>See it</b> Ingredients come by a <strong>daily truck</strong>, a <strong>van every few minutes</strong>, or a <strong>running tap</strong>.</p>
+    <div class="facts"><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Like</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Batch</strong></td>
+<td>Daily truck</td>
+<td>Nightly training data</td>
+</tr>
+<tr>
+<td><strong>Micro-batch</strong></td>
+<td>Van every 5 minutes</td>
+<td>Risk scores</td>
+</tr>
+<tr>
+<td><strong>Streaming</strong></td>
+<td>Running tap: fresh, and always on</td>
+<td>Fraud at checkout</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>ETL</strong> = wash the vegetables <strong>outside</strong>, then bring them in (mask personal data first). <strong>ELT</strong> = bring in everything, wash it <strong>inside</strong> (raw data stays).</li>
+<li><strong>Latency</strong> = how fast you cook. <strong>Freshness</strong> = how old the food is. A 300 ms pipeline with 10-minute windows still serves 10-minute-old data.</li>
+<li><strong>Kafka = a belt with lanes.</strong> One lane (<strong>partition</strong>) has one picker (<strong>consumer</strong>) in a group. 6 lanes and 8 pickers means <strong>2 stand idle</strong>.</li>
+<li><strong>Tumbling window</strong> = train coaches, no overlap. <strong>Sliding</strong> = a moving spotlight, with overlap.</li>
+<li><strong>Engines:</strong> Flink = event by event, fastest. Spark = micro-batches. Beam = write once, run on any engine.</li>
+<li><strong>Data contract</strong> = the deal with the supplier. <strong>Adding</strong> an optional field is safe. <strong>Renaming</strong> one breaks things.</li>
+<li><strong>Idempotent</strong> = press the lift button twice, and one lift comes. Save the <strong>data first, the state second</strong>.</li>
+</ul>
+</div>
+    <p class="hook"><b>Hook</b> <strong>"Add is safe, rename is pain."</strong></p>
+    <p class="trap"><b>Trap</b> Extra consumers in <strong>one</strong> group sit idle. Extra <strong>groups</strong> each read everything.</p>
+    <div class="recall"><details><summary>2,700 events per second, 500 per consumer, 6 partitions. How many consumers?</summary><p>2,700 / 500 = 5.4, so <strong>6</strong>.</p></details></div>
+  </article>
+
+  <article class="room" id="room-12">
+    <header>
+      <span class="icon" aria-hidden="true">🔐</span>
+      <div><h2>12. The Locks and the Labels</h2><p class="meta"><span class="priority low">Quick look</span> Q31, Q32, Q33</p></div>
+      <label class="done"><input type="checkbox" data-room="12"> Got it</label>
+    </header>
+    <p class="picture"><b>See it</b> Four thieves visit: one <strong>poisons the flour</strong>, one wears a <strong>disguise</strong>, one <strong>copies your recipe</strong> by tasting every dish, and one <strong>steals the keys</strong>.</p>
+    <div class="facts"><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Thief</th>
+<th>Attack</th>
+<th>Defence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Poisons the flour</td>
+<td><strong>Poisoning</strong> (data)</td>
+<td>Validate data, track its source</td>
+</tr>
+<tr>
+<td>Disguise</td>
+<td><strong>Evasion</strong> (input)</td>
+<td>Input checks, adversarial training</td>
+</tr>
+<tr>
+<td>Copies the recipe</td>
+<td><strong>Extraction</strong> (model)</td>
+<td>Rate limits, rounded scores</td>
+</tr>
+<tr>
+<td>Steals the keys</td>
+<td><strong>Leaked API key</strong> (infrastructure)</td>
+<td>Secrets vault, least privilege</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Membership inference</strong> asks "Was this person in the training data?"</li>
+<li><strong>Removing names is not anonymous.</strong> Age + PIN can still find a person. <strong>k</strong> = the size of the <strong>smallest</strong> group that looks the same. k = 1 means unique.</li>
+</ul>
+<p><strong>Learn these two for the exam, because the guide lists bias and explainability:</strong></p>
+<ul>
+<li><strong>Bias:</strong> compare groups, not the average. <strong>Demographic parity</strong> = gap in selection rate. <strong>Equalized odds</strong> = the larger gap of TPR and FPR.</li>
+<li><strong>Explainability:</strong> <strong>local</strong> = why this one decision? <strong>Global</strong> = what drives the whole model? <strong>SHAP</strong> gives both. It is an approximation, not a cause.</li>
+</ul>
+</div>
+    <p class="hook"><b>Hook</b> Thieves: <strong>"Poison, Mask, Copy, Key."</strong></p>
+    <p class="trap"><b>Trap</b> Fidelity = agreement with the <strong>stolen model</strong>. Accuracy = agreement with the <strong>truth</strong>.</p>
+    <div class="recall"><details><summary>A customer asks why the payment was blocked. Local or global?</summary><p><strong>Local.</strong></p></details></div>
+  </article>
+
+  <article class="room" id="room-13">
+    <header>
+      <span class="icon" aria-hidden="true">🏬</span>
+      <div><h2>13. The Food Court</h2><p class="meta"><span class="priority medium">Learn next</span> Q34, Q35, Q36, Q37</p></div>
+      <label class="done"><input type="checkbox" data-room="13"> Got it</label>
+    </header>
+    <p class="picture"><b>See it</b> One restaurant becomes a food court with many chefs. Someone must decide <strong>who cooks what</strong>.</p>
+    <div class="facts"><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>In the food court</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Routing</strong></td>
+<td>A receptionist sends you to <strong>one</strong> right counter</td>
+</tr>
+<tr>
+<td><strong>Fallback</strong></td>
+<td>The main chef is ill, so a simple cook serves you</td>
+</tr>
+<tr>
+<td><strong>Ensemble</strong></td>
+<td><strong>Several</strong> judges taste, then vote</td>
+</tr>
+<tr>
+<td><strong>Cascade</strong></td>
+<td>The junior tries first. Only hard cases go to the senior</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Cascade cost:</strong> you pay <strong>every</strong> chef who touched the order. A then B costs A + B.</li>
+<li><strong>Cache</strong> = ready dishes (avoid the work). <strong>Sharding</strong> = each counter serves a <strong>different</strong> area (divide the work). <strong>Replication</strong> = more copies of the <strong>same</strong> counter.</li>
+<li><strong>Cache key</strong> = clean input <strong>+ model version</strong>, or you serve old answers.</li>
+<li><strong>Noisy neighbour</strong> = one table orders 500 dishes and everybody waits. <strong>Fix:</strong> quotas, priorities, fair turns. An external bank gets a <strong>separate cluster</strong>.</li>
+<li><strong>RAG = an open-book exam.</strong> Find the right page (<strong>embedding + vector search</strong>), then write the answer. New documents? Update the <strong>index</strong>, do not retrain.</li>
+</ul>
+</div>
+    <p class="hook"><b>Hook</b> <strong>"Cache avoids, shard divides, replica copies."</strong></p>
+    <p class="trap"><b>Trap</b> A cascade goes <strong>up</strong> to a stronger model by design. A fallback goes <strong>down</strong> to a simpler one after a failure.</p>
+    <div class="recall"><details><summary>Weekly changing documents: RAG or fine-tuning?</summary><p><strong>RAG.</strong> It needs only an index update.</p></details><details><summary>60% hits at 4 ms, misses at 120 ms. Average?</summary><p>0.6 x 4 + 0.4 x 120 = <strong>50.4 ms</strong>.</p></details></div>
+  </article>
+
+  <article class="room" id="room-14">
+    <header>
+      <span class="icon" aria-hidden="true">📐</span>
+      <div><h2>14. The Blueprint</h2><p class="meta"><span class="priority medium">Learn next</span> Q38, Q39, Q40</p></div>
+      <label class="done"><input type="checkbox" data-room="14"> Got it</label>
+    </header>
+    <p class="picture"><b>See it</b> You are the architect. You <strong>ask questions before you draw a line</strong>.</p>
+    <div class="facts"><ul>
+<li><strong>Design steps:</strong> Clarify, Metrics, Data, Model, Serving, Monitoring, Trade-offs. <strong>Never start with the model.</strong></li>
+<li><strong>Five floors, bottom to top:</strong> Data, Features, Training, Serving, Monitoring.</li>
+<li><strong>Recommendation = hiring.</strong> First a quick CV filter: millions to a few hundred (<strong>candidate generation, recall</strong>). Then real interviews: a few hundred to 10 (<strong>ranking, order</strong>). Then business rules.</li>
+<li><strong>Fraud = two roads.</strong> <strong>Hot path</strong> (under 100 ms): features, rules + model, then approve, step-up (OTP), or block. <strong>Cold path:</strong> store, train, improve.</li>
+<li><strong>Accuracy lies with rare events.</strong> If 1 in 500 is fraud, "approve all" is 99.8% accurate and catches nothing. Use <strong>recall</strong> or <strong>PR-AUC</strong>.</li>
+<li><strong>Choose the threshold by cost:</strong> misses x cost + wrong blocks x cost. The lowest total wins.</li>
+<li><strong>When parts fail, step down the stairs:</strong> full, rules + ML, rules only, OTP for everyone. <strong>Fail toward friction, not loss.</strong></li>
+<li><strong>Downtime a year:</strong> 99.9% = <strong>8.76 hours</strong>. 99.99% = <strong>about 53 minutes</strong>.</li>
+</ul>
+</div>
+    <p class="hook"><b>Hook</b> Design: <strong>"Clever Managers Don't Make Silly Mistakes Twice."</strong> Floors: <strong>"Dogs Find Tasty Snacks Monthly."</strong></p>
+    <p class="trap"><b>Trap</b> The 100 ms covers the <strong>whole path</strong>, not only the model.</p>
+    <div class="recall"><details><summary>Why two stages in recommendation?</summary><p>A strong model cannot score millions of items in 200 ms, and a cheap model alone orders them badly.</p></details></div>
+  </article>
+
+  <article class="room" id="room-15">
+    <header>
+      <span class="icon" aria-hidden="true">🧮</span>
+      <div><h2>15. The Cash Register</h2><p class="meta"><span class="priority high">Learn first</span> Q41</p></div>
+      <label class="done"><input type="checkbox" data-room="15"> Got it</label>
+    </header>
+    <p class="picture"><b>See it</b> One till with six buttons. Calculations are only about 5 to 6 marks, but they are <strong>easy marks</strong>. Write the formula, then the units, then round.</p>
+    <div class="facts"><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Formula</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Replicas</strong></td>
+<td>load x (1 + headroom) / capacity, round <strong>up</strong></td>
+<td>1,500 x 1.3 / 160 = 12.2, so <strong>13</strong></td>
+</tr>
+<tr>
+<td><strong>Server capacity</strong></td>
+<td>1,000 / ms per request</td>
+<td>1,000 / 40 = <strong>25</strong> per second</td>
+</tr>
+<tr>
+<td><strong>Batching</strong></td>
+<td>(1,000 / batch ms) x batch size</td>
+<td>25 x 24 = <strong>600</strong> per second</td>
+</tr>
+<tr>
+<td><strong>Model size</strong></td>
+<td>parameters x bytes</td>
+<td>45M x 4 = <strong>180 MB</strong></td>
+</tr>
+<tr>
+<td><strong>Cost</strong></td>
+<td>instances x hours x price</td>
+<td>20 x 10 x $2 = <strong>$400</strong></td>
+</tr>
+<tr>
+<td><strong>Saving</strong></td>
+<td>(old - new) / old</td>
+<td>260 / 400 = <strong>65%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Percentiles:</strong> sort first. Position = 1 + (p / 100) x (n - 1). <strong>p50</strong> is the middle.</li>
+<li><strong>Why not the average?</strong> Two slow requests pull it up, and it hides the slow tail. Report p95 and p99.</li>
+<li><strong>Prune 30%</strong> means multiply by <strong>0.70</strong>.</li>
+</ul>
+</div>
+    <p class="hook"><b>Hook</b> <strong>"Formula, Units, Round, Meaning."</strong></p>
+    <p class="trap"><b>Trap</b> Approximate answers are accepted, but show the steps. The approach earns the marks.</p>
+    <div class="recall"><details><summary>720 requests per second, 40 ms each. How many servers?</summary><p>1,000 / 40 = 25 per second. 720 / 25 = 28.8, so <strong>29 servers</strong>.</p></details><details><summary>Times: 38, 40, 39, 41, 180, 37, 42, 40, 39, 230. What is p50?</summary><p>Sorted: 37, 38, 39, 39, <strong>40, 40</strong>, 41, 42, 180, 230. p50 = <strong>40 ms</strong>.</p></details></div>
+  </article>
+</main>
+<script>
+  const key = "memory-walk:" + document.title;
+  const done = new Set(JSON.parse(localStorage.getItem(key) || "[]"));
+  const mark = (room, value) => document.querySelector('.walk a[href="#room-' + room + '"]').classList.toggle("is-done", value);
+  document.querySelectorAll(".done input").forEach((box) => {
+    box.checked = done.has(box.dataset.room);
+    mark(box.dataset.room, box.checked);
+    box.addEventListener("change", () => {
+      done[box.checked ? "add" : "delete"](box.dataset.room);
+      localStorage.setItem(key, JSON.stringify([...done]));
+      mark(box.dataset.room, box.checked);
+    });
+  });
+  const button = document.getElementById("test");
+  button.addEventListener("click", () => {
+    const testing = document.body.classList.toggle("testing");
+    button.textContent = testing ? "Show the facts" : "Test me";
+    document.querySelectorAll(".peek").forEach((room) => room.classList.remove("peek"));
+  });
+  document.querySelectorAll(".picture").forEach((picture) => picture.addEventListener("click", () => {
+    if (document.body.classList.contains("testing")) picture.parentNode.classList.toggle("peek");
+  }));
+</script>
+</body>
+</html>
