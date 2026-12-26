@@ -236,7 +236,7 @@
 </tr>
 <tr>
 <td><strong>A/B test</strong></td>
-<td>Half the room each. Who gets better tips?</td>
+<td>Split the room in a fixed ratio. Who gets better tips?</td>
 <td>Some</td>
 </tr>
 <tr>
@@ -248,6 +248,7 @@
 </table></div>
 <ul>
 <li><strong>Blue-green</strong> = two full kitchens and one switch. Instant rollback, but double the cost.</li>
+<li><strong>Canary check:</strong> compare error rates in <strong>percentage points</strong>: 0.47% - 0.40% = +0.07 points. Compare p95 as a <strong>% rise</strong>. If one limit breaks, roll back.</li>
 <li><strong>Four behaviour tests:</strong> <strong>Smoke</strong> (known dish, known result), <strong>Invariance</strong> (a new napkin must not change the taste), <strong>Directional</strong> (more chilli must be hotter), <strong>Minimum</strong> (it is edible: probability in 0 to 1, nulls handled).</li>
 <li><strong>Promote only if</strong> the average, <strong>every segment</strong>, and the latency SLO all pass. A better average cannot hide harm to one group.</li>
 </ul>
@@ -317,7 +318,8 @@
 <li><p><strong>Pruning = remove items.</strong> <strong>Structured</strong> removes whole shelves, so normal hardware is faster. <strong>Unstructured</strong> leaves holes, so it needs special kernels.</p></li>
 <li><p><strong>Distillation = the master teaches an apprentice.</strong> The student learns from <strong>soft labels</strong> (80% cat, 15% fox), not only "cat".</p></li>
 <li><p><strong>Size = parameters x bytes.</strong> FP32 = <strong>4</strong>, FP16 = <strong>2</strong>, INT8 = <strong>1</strong>. FP32 to INT8 = <strong>4x</strong> smaller.</p></li>
-<li><p><strong>PTQ</strong> = alter a finished suit (fast, try it first). <strong>QAT</strong> = sew it to size from the start (better accuracy, needs training).</p></li>
+<li><p><strong>PTQ</strong> = alter a finished suit (fast, try it first). <strong>QAT</strong> = fittings while you sew: rounding is <strong>simulated during training or fine-tuning</strong> (better accuracy, needs training).</p></li>
+<li><p><strong>ONNX export code:</strong> <code>eval</code>, <code>dynamic_axes</code>, <code>check_model</code>, <code>InferenceSession</code>.</p></li>
 <li><p><strong>Order:</strong> train, compress, <strong>validate</strong>, export, run, deploy.</p></li>
 <li><p><strong>Fair benchmark:</strong> same hardware, warm up first, 100 runs, report <strong>p95</strong>.</p></li>
 </ul>
@@ -385,6 +387,7 @@
     <div class="facts"><ul>
 <li><strong>Horizontal</strong> = more cooks. <strong>Vertical</strong> = one stronger cook.</li>
 <li><strong>Flapping</strong> = hire, fire, hire, fire. <strong>Fix:</strong> a <strong>cooldown</strong> and a <strong>rolling average</strong>. Scale up fast, scale down slowly. Set a minimum and a maximum.</li>
+<li><strong>Autoscaler sum:</strong> replicas needed = current replicas x current load / target load, round <strong>up</strong>. 6 x 85 / 60 = 8.5, so <strong>9</strong>.</li>
 <li><strong>Cold start</strong> = the oven is cold. <strong>Fix:</strong> a <strong>warm pool</strong>, or put the model inside the container image.</li>
 </ul>
 <div class="table-wrap"><table>
@@ -560,6 +563,7 @@
 <li><strong>Kafka = a belt with lanes.</strong> One lane (<strong>partition</strong>) has one picker (<strong>consumer</strong>) in a group. 6 lanes and 8 pickers means <strong>2 stand idle</strong>.</li>
 <li><strong>Tumbling window</strong> = train coaches, no overlap. <strong>Sliding</strong> = a moving spotlight, with overlap.</li>
 <li><strong>Engines:</strong> Flink = event by event, fastest. Spark = micro-batches. Beam = write once, run on any engine.</li>
+<li><strong>Four checks at the door:</strong> <strong>duplicates</strong> (same ID twice), <strong>missing events</strong> (count too low), <strong>bad values</strong> (range, null rate), <strong>late events</strong> (event time).</li>
 <li><strong>Data contract</strong> = the deal with the supplier. <strong>Adding</strong> an optional field is safe. <strong>Renaming</strong> one breaks things.</li>
 <li><strong>Idempotent</strong> = press the lift button twice, and one lift comes. Save the <strong>data first, the state second</strong>.</li>
 </ul>
@@ -614,11 +618,12 @@
 <p><strong>Learn these two for the exam, because the guide lists bias and explainability:</strong></p>
 <ul>
 <li><strong>Bias:</strong> compare groups, not the average. <strong>Demographic parity</strong> = gap in selection rate. <strong>Equalized odds</strong> = the larger gap of TPR and FPR.</li>
+<li><strong>Rates:</strong> selection = (TP + FP) / total. TPR = TP / (TP + FN). FPR = FP / (FP + TN).</li>
 <li><strong>Explainability:</strong> <strong>local</strong> = why this one decision? <strong>Global</strong> = what drives the whole model? <strong>SHAP</strong> gives both. It is an approximation, not a cause.</li>
 </ul>
 </div>
     <p class="hook"><b>Hook</b> Thieves: <strong>"Poison, Mask, Copy, Key."</strong></p>
-    <p class="trap"><b>Trap</b> Fidelity = agreement with the <strong>stolen model</strong>. Accuracy = agreement with the <strong>truth</strong>.</p>
+    <p class="trap"><b>Trap</b> Fidelity = how often the thief's <strong>copy</strong> agrees with the <strong>original model</strong>. Accuracy = agreement with the <strong>truth</strong>.</p>
     <div class="recall"><details><summary>A customer asks why the payment was blocked. Local or global?</summary><p><strong>Local.</strong></p></details></div>
   </article>
 
@@ -680,7 +685,7 @@
 <li><strong>Five floors, bottom to top:</strong> Data, Features, Training, Serving, Monitoring.</li>
 <li><strong>Recommendation = hiring.</strong> First a quick CV filter: millions to a few hundred (<strong>candidate generation, recall</strong>). Then real interviews: a few hundred to 10 (<strong>ranking, order</strong>). Then business rules.</li>
 <li><strong>Fraud = two roads.</strong> <strong>Hot path</strong> (under 100 ms): features, rules + model, then approve, step-up (OTP), or block. <strong>Cold path:</strong> store, train, improve.</li>
-<li><strong>Accuracy lies with rare events.</strong> If 1 in 500 is fraud, "approve all" is 99.8% accurate and catches nothing. Use <strong>recall</strong> or <strong>PR-AUC</strong>.</li>
+<li><strong>Accuracy lies with rare events.</strong> If 1 in 500 is fraud, "approve all" is 99.8% accurate and catches nothing. Use <strong>PR-AUC</strong>, or <strong>recall at a fixed false-positive rate</strong>.</li>
 <li><strong>Choose the threshold by cost:</strong> misses x cost + wrong blocks x cost. The lowest total wins.</li>
 <li><strong>When parts fail, step down the stairs:</strong> full, rules + ML, rules only, OTP for everyone. <strong>Fail toward friction, not loss.</strong></li>
 <li><strong>Downtime a year:</strong> 99.9% = <strong>8.76 hours</strong>. 99.99% = <strong>about 53 minutes</strong>.</li>
